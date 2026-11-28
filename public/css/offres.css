@@ -40,3 +40,7 @@ button.outline { background: white; color: #05685d; border-color: #05685d; }
 button.outline:hover { background: #e7f5f4; }
 button:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #cf7d00; outline-offset: 3px; }
 @media (max-width: 650px) { .demo-layout { grid-template-columns: 1fr; } }
+.video-intro { margin-bottom: 18px; }
+#video-language { display: block; margin-top: 6px; }
+.demo-video { width: 100%; display: block; background: #063d55; border-radius: 10px; }
+.video-links { display: flex; flex-wrap: wrap; gap: 18px; padding-block: 16px 40px; }

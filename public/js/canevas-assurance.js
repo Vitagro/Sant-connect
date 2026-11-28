@@ -75,11 +75,12 @@ function fullSections() {
   return [...form.querySelectorAll('fieldset')].map(fieldset => ({
     title: fieldset.querySelector('legend').textContent.trim(),
     layout: 'grid',
-    rows: [...fieldset.querySelectorAll('label')].map(label => {
+    rows: [...fieldset.querySelectorAll('label')].filter(label => !label.closest('.insurance-marks')).map(label => {
       const field = label.querySelector('input, textarea');
       return [label.textContent.trim(), formValue(field), field.tagName === 'TEXTAREA'];
     }),
     signature: Boolean(fieldset.querySelector('.signature')),
+    artifacts: typeof marks !== 'undefined' ? marks.get(fieldset) : null,
   }));
 }
 
@@ -192,11 +193,22 @@ function renderPages(title, sections) {
       });
     }
     if (section.signature) {
-      if (y + 72 > height - 105) { nextPage(); heading(section.title + ' (suite)'); }
-      text('Signature et cachet', margin + 16, y, 21, true, '#4e6174');
-      ctx.strokeStyle = '#9fadb9';
-      ctx.strokeRect(margin + 16, y + 30, width - margin * 2 - 32, 46);
-      y += 86;
+      if (y + 151 > height - 105) { nextPage(); heading(section.title + ' (suite)'); }
+      const boxWidth = (width - margin * 2 - 56) / 2;
+      for (const [index, [kind, label]] of [['signature','Signature'],['stamp','Cachet']].entries()) {
+        const x = margin + 16 + index * (boxWidth + 24);
+        text(label, x, y, 21, true, '#4e6174');
+        ctx.strokeStyle = '#9fadb9';
+        ctx.strokeRect(x, y + 30, boxWidth, 96);
+        const entry = section.artifacts?.[kind];
+        if (entry?.filled) {
+          const scale = Math.min((boxWidth - 10) / entry.canvas.width, 86 / entry.canvas.height);
+          const w = entry.canvas.width * scale;
+          const h = entry.canvas.height * scale;
+          ctx.drawImage(entry.canvas, x + (boxWidth - w) / 2, y + 30 + (96 - h) / 2, w, h);
+        }
+      }
+      y += 144;
     }
     y += 24;
   }
@@ -246,6 +258,7 @@ recapExport.addEventListener('click', () => void download(true));
 print.addEventListener('click', () => { drawSummary(); window.print(); });
 window.addEventListener('pagehide', () => {
   form.reset();
+  if (typeof markControls !== 'undefined') markControls.forEach(clear => clear());
   drawSummary();
 });
 drawSummary();

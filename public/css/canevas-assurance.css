@@ -43,3 +43,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #insurance-summary dt,#insurance-summary dd{padding:6px 4px;border-bottom:1px solid #dee6ec;margin:0}
 #insurance-summary dd{text-align:right}
 #insurance-summary dt:last-of-type,#insurance-summary dd:last-of-type{font-weight:750}
+.insurance-marks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.insurance-mark{display:grid;gap:6px}
+.insurance-mark canvas{width:100%;display:block;height:auto;border:1px solid #aebbc6;border-radius:4px;background:white}
+.insurance-mark .draw-signature{touch-action:none;cursor:crosshair}
+.insurance-mark button{justify-self:start}
+.insurance-mark [role=status]:empty,#delivery-status:empty{display:none}
+#insurance-delivery{margin-block:14px;padding:14px;background:white;border:1px solid #9fadb9;border-radius:8px}
+#insurance-delivery summary{cursor:pointer;font-weight:700}
+#insurance-delivery [hidden]{display:none!important}
+#insurance-delivery select{padding:7px;border:1px solid #aebbc6;border-radius:4px}
+.delivery-consent{display:flex;align-items:start;gap:8px}
+#delivery-list{padding-inline-start:20px}
+#delivery-list li{margin-block:8px}
+#delivery-list button{margin-inline-start:8px}
+@media(max-width:550px){.insurance-marks{grid-template-columns:1fr}}
+@media print{.insurance-mark input,.insurance-mark button,.insurance-mark [role=status]{display:none!important}.insurance-marks{grid-template-columns:1fr 1fr}}

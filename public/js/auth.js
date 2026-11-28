@@ -246,11 +246,13 @@ function renderUsersTable(users) {
     toggle.addEventListener('click', () => toggleUserActive(user.id, !user.is_active));
     const actions = row.insertCell();
     actions.append(toggle);
-    if (['medecin', 'pharmacie', 'labo'].includes(user.role)) {
+    if (['medecin', 'pharmacie', 'labo', 'assurance'].includes(user.role)) {
       const authorization = document.createElement('button');
       authorization.type = 'button';
       authorization.className = 'btn-sm';
-      authorization.textContent = user.care_authorized ? 'Retirer l’habilitation soins' : 'Habiliter aux soins';
+      authorization.textContent = user.role === 'assurance'
+        ? (user.care_authorized ? 'Retirer l’habilitation mutuelle' : 'Habiliter à recevoir des dossiers')
+        : (user.care_authorized ? 'Retirer l’habilitation soins' : 'Habiliter aux soins');
       authorization.addEventListener('click', async () => {
         if (!user.care_authorized && !window.confirm('Confirmez-vous avoir vérifié l’identité professionnelle de ce compte ?')) return;
         authorization.disabled = true;

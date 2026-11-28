@@ -19,3 +19,24 @@ article li + li { margin-top: 5px; }
 a:focus-visible { outline: 3px solid #cf7d00; outline-offset: 4px; }
 .help { margin: 20px 0 45px; color: #365564; }
 @media (max-width: 650px) { .offers { grid-template-columns: 1fr; } }
+.intro .button { display: inline-block; }
+.public-offer { background: #e7f5f4; }
+.commercial-terms { margin: 24px 0 44px; border-top: 1px solid #cbdde3; padding-top: 18px; }
+select { font: inherit; color: inherit; border: 1px solid #79929c; border-radius: 6px; padding: 7px; max-width: 100%; }
+#demo-route { display: block; margin-top: 6px; }
+.demo-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 16px; }
+.demo-layout ol { padding-left: 20px; margin-bottom: 0; }
+.demo-layout li { padding: 4px; }
+.demo-layout [aria-current="step"] { font-weight: 750; color: #05685d; }
+.demo-role { font-weight: 750; color: #05685d; }
+.demo-screen dl { width: 100%; margin: 4px 0 15px; }
+.demo-screen dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; border-bottom: 1px solid #d9e5eb; padding: 7px 0; }
+.demo-screen dt { font-weight: 700; }
+.demo-screen dd { margin: 0; overflow-wrap: anywhere; }
+.demo-result { min-height: 1.55em; color: #05685d; font-weight: 650; }
+.demo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+button.button { font: inherit; font-weight: 650; text-align: left; border: 1px solid transparent; cursor: pointer; }
+button.outline { background: white; color: #05685d; border-color: #05685d; }
+button.outline:hover { background: #e7f5f4; }
+button:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #cf7d00; outline-offset: 3px; }
+@media (max-width: 650px) { .demo-layout { grid-template-columns: 1fr; } }

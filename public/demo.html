@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Démonstration guidée | SantéConnect</title>
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="stylesheet" href="/css/offres.css">
+  <script src="/js/demo.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><a href="/offres.html"><img src="/icon-192.png" alt="" width="36" height="36"> Offres SantéConnect</a></div></header>
+  <main class="wrap">
+    <section class="intro">
+      <h1>Démonstration SantéConnect</h1>
+      <p>Simulation interactive sur un dossier fictif. Les actions restent dans cette page et n’envoient aucun dossier.</p>
+      <label for="demo-route">Parcours à présenter</label>
+      <select id="demo-route">
+        <option value="clinique">Clinique et cabinet</option>
+        <option value="laboratoire">Laboratoire et pharmacie</option>
+        <option value="assurance">Entreprise et mutuelle</option>
+      </select>
+    </section>
+    <section class="demo-layout" aria-label="Simulation">
+      <article class="demo-steps">
+        <h2>Étapes</h2>
+        <ol id="demo-steps"></ol>
+      </article>
+      <article class="demo-screen">
+        <p class="demo-role" id="demo-role"></p>
+        <h2 id="demo-title" tabindex="-1"></h2>
+        <p id="demo-context"></p>
+        <dl id="demo-facts"></dl>
+        <p id="demo-result" class="demo-result" role="status"></p>
+        <div class="demo-actions">
+          <button type="button" class="button" id="demo-act"></button>
+          <button type="button" class="button outline" id="demo-reset">Recommencer</button>
+        </div>
+      </article>
+    </section>
+    <details class="commercial-terms">
+      <summary><strong>Notes de présentation · 20 minutes</strong></summary>
+      <p id="demo-pitch"></p>
+      <p><a href="/guide-demonstration.txt" download>Télécharger le déroulé et les questions pour le prospect</a></p>
+    </details>
+    <noscript>Activez JavaScript pour manipuler le dossier fictif. <a href="/guide-demonstration.txt" download>Télécharger le déroulé de la démonstration</a>.</noscript>
+  </main>
+</body>
+</html>

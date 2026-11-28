@@ -1,0 +1,31 @@
+SANTÉCONNECT — DÉMONSTRATION COMMERCIALE (20 MINUTES)
+Accès : https://santeconnect-vita.vercel.app/demo.html
+Offres : https://santeconnect-vita.vercel.app/offres.html
+
+0–3 MIN · DÉCOUVERTE
+Demander qui traite les demandes aujourd’hui, quel canal est utilisé et à quel moment
+les équipes perdent le plus de temps. Choisir un seul parcours selon la réponse.
+
+3–6 MIN · PRÉSENTATION
+Phrase d’ouverture : « Je vous propose de suivre un dossier fictif, côté patient et
+côté équipe, puis de choisir ce qui mérite d’être testé sur votre site. »
+La simulation fonctionne sans compte et ne transmet aucune donnée.
+
+6–14 MIN · PARCOURS À L’ÉCRAN
+Clinique : réserver, montrer la notification à l’assistante, signaler l’arrivée.
+Laboratoire ou pharmacie : choix du partenaire, réponse, dépôt du canevas.
+Entreprise ou mutuelle : affiliation, visa, validation RH, réception.
+Au dernier écran, demander qui prendrait en charge chaque étape dans l’établissement.
+
+14–18 MIN · PROPOSITION DE PILOTE
+Choisir un site, un responsable et un point de départ mesurable. Par exemple :
+– Clinique Ibn Khaldoun : temps d’accueil ou appels liés aux rendez-vous.
+– LABOMAC : délai de réponse à une demande adressée au laboratoire.
+– CIM Santé : dossiers complets au premier dépôt et délai de réception.
+– Wafa Assurance : délai entre visa du salarié et réception du dossier.
+– Prospect public : un site, des données fictives, des critères de validation écrits.
+
+18–20 MIN · CONCLUSION
+Demander : « Qui devrait participer au cadrage du pilote et quand pouvons-nous
+convenir du périmètre ? » Ouvrir la page Offres, puis télécharger la demande de devis
+ou la fiche de cadrage avec le prospect.

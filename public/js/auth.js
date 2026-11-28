@@ -118,7 +118,9 @@ function onAuthSuccess() {
   document.getElementById('nav-username').classList.remove('hidden');
 
   const staff = ['assistant', 'infirmier'].includes(currentUser.role);
-  document.getElementById('appointment-calendar').classList.toggle('hidden', !staff && !['medecin','patient'].includes(currentUser.role));
+  document.getElementById('appointment-calendar').classList.toggle('hidden', !staff && !['medecin','patient','labo'].includes(currentUser.role));
+  document.getElementById('care-flow').classList.toggle('hidden', !['medecin', 'patient', 'pharmacie', 'labo'].includes(currentUser.role));
+  window.dispatchEvent(new Event('santeconnect-session'));
   document.getElementById('doctor-team').classList.toggle('hidden', currentUser.role !== 'medecin');
   document.getElementById('staff-workspace').classList.toggle('hidden', !staff);
   if (!staff) void loadPharmaciesLabos();
@@ -240,7 +242,28 @@ function renderUsersTable(users) {
     toggle.className = 'btn-sm';
     toggle.textContent = user.is_active ? t('admin_deactivate') : t('admin_activate');
     toggle.addEventListener('click', () => toggleUserActive(user.id, !user.is_active));
-    row.insertCell().append(toggle);
+    const actions = row.insertCell();
+    actions.append(toggle);
+    if (['medecin', 'pharmacie', 'labo'].includes(user.role)) {
+      const authorization = document.createElement('button');
+      authorization.type = 'button';
+      authorization.className = 'btn-sm';
+      authorization.textContent = user.care_authorized ? 'Retirer l’habilitation soins' : 'Habiliter aux soins';
+      authorization.addEventListener('click', async () => {
+        if (!user.care_authorized && !window.confirm('Confirmez-vous avoir vérifié l’identité professionnelle de ce compte ?')) return;
+        authorization.disabled = true;
+        try {
+          await apiAuthFetch('/admin/users/' + user.id, { method: 'PUT',
+            body: JSON.stringify({ care_authorized: !user.care_authorized }) });
+          await loadSuperAdminPanel();
+        } catch (err) {
+          showToast(err.message, true);
+        } finally {
+          authorization.disabled = false;
+        }
+      });
+      actions.append(authorization);
+    }
   }
   document.getElementById('users-table').replaceChildren(table);
 }

@@ -154,13 +154,43 @@
     </div>
   </section>
 
+  <details class="card account-security hidden" id="care-flow">
+    <summary>Ordonnances et suivi des soins <span id="care-badge" hidden></span></summary>
+    <div class="card-body calendar-stack">
+      <section aria-labelledby="care-notification-title">
+        <h3 id="care-notification-title">Notifications</h3>
+        <ul id="care-notifications" class="calendar-list"></ul>
+        <button type="button" class="btn btn-outline" id="care-mark-read" hidden>Marquer comme lues</button>
+      </section>
+      <section id="care-patient-code" hidden>
+        <h3>Code à communiquer à votre médecin</h3>
+        <p>Ce code permet d’envoyer une ordonnance à votre compte. Partagez-le uniquement avec votre médecin.</p>
+        <code id="care-code-value"></code>
+        <button type="button" class="btn btn-outline" id="care-copy-code">Copier</button>
+      </section>
+      <section id="care-doctor-publish" hidden>
+        <h3>Déposer une ordonnance dans le compte patient</h3>
+        <p>Renseignez les médicaments et analyses dans le formulaire médecin, puis utilisez le code communiqué par le patient.</p>
+        <form id="care-publish-form" class="calendar-stack">
+          <div class="form-group"><label for="care-patient-key">Code patient</label><input id="care-patient-key" name="patientCode" required autocomplete="off" maxlength="36"></div>
+          <div><button class="btn btn-primary" type="submit">Envoyer au compte patient</button></div>
+        </form>
+      </section>
+      <button type="button" class="btn btn-outline" id="care-refresh">Actualiser le suivi</button>
+      <p role="status" id="care-status"></p>
+      <div id="care-items" class="calendar-stack"></div>
+    </div>
+  </details>
+
   <details class="card account-security hidden" id="appointment-calendar">
     <summary>Rendez-vous</summary>
     <div class="card-body calendar-stack">
-      <p>Heures du Maroc · créneaux de 30 minutes</p>
+      <p>Heures du Maroc</p>
       <section id="calendar-patient" hidden>
+        <div class="form-group"><label for="calendar-kind">Type de rendez-vous</label><select id="calendar-kind"><option value="medecin">Médecin</option><option value="labo">Laboratoire</option></select></div>
+        <p id="calendar-mode-info"></p>
         <div class="form-grid-2">
-          <div class="form-group"><label for="calendar-doctor">Médecin</label><select id="calendar-doctor"></select></div>
+          <div class="form-group"><label for="calendar-doctor">Médecin ou laboratoire</label><select id="calendar-doctor"></select></div>
           <div class="form-group"><label for="calendar-date">Date du rendez-vous</label><input type="date" id="calendar-date"></div>
         </div>
         <h3>Créneaux disponibles</h3>
@@ -169,6 +199,13 @@
         <ul id="calendar-mine" class="calendar-list"></ul>
       </section>
       <section id="calendar-planner" hidden>
+        <form id="calendar-modes" class="calendar-stack">
+          <fieldset><legend>Mode d’accueil</legend>
+            <label><input type="checkbox" name="booking"> Sur rendez-vous</label>
+            <label><input type="checkbox" name="walk_in"> Sans rendez-vous</label>
+          </fieldset>
+          <div><button type="submit" class="btn btn-outline">Enregistrer les modes d’accueil</button></div>
+        </form>
         <form id="calendar-range" class="calendar-stack">
           <div class="form-grid-2">
             <div class="form-group"><label for="planner-date">Journée à gérer</label><input type="date" id="planner-date" name="day" required></div>
@@ -176,6 +213,7 @@
             <div class="form-group"><label for="calendar-start">Début</label><select id="calendar-start" name="start" required></select></div>
             <div class="form-group"><label for="calendar-end">Fin</label><select id="calendar-end" name="end" required></select></div>
           </div>
+          <div class="form-group"><label for="calendar-minutes">Durée par rendez-vous</label><select id="calendar-minutes" name="minutes"><option value="30">30 minutes</option><option value="60">1 heure</option></select></div>
           <p>Les créneaux déjà réservés restent confirmés lors d’une modification de plage.</p>
           <div><button type="submit" class="btn btn-primary">Appliquer à la plage</button></div>
         </form>
@@ -601,6 +639,7 @@
         <div class="form-actions" style="margin-top:16px">
           <button class="btn btn-ghost" onclick="showToast('💾 Brouillon enregistré')">💾 <span data-t="save_draft">Brouillon</span></button>
           <button class="btn btn-outline" onclick="previewOrdo()">👁 <span data-t="preview_ordo">Aperçu</span></button>
+          <button type="button" class="btn btn-primary" id="care-open-publish">Envoyer au compte patient</button>
           <button class="btn btn-wa" onclick="previewOrdo()">💬 <span data-t="send_ordo">Envoyer + Notifier WhatsApp</span></button>
         </div>
       </div>
@@ -911,6 +950,7 @@
 <script src="js/account-security.js"></script>
 <script src="js/doctor-team.js"></script>
 <script src="js/appointments.js"></script>
+<script src="js/care-flow.js"></script>
 
 <!-- ── VITA TECH FOOTER ── -->
 <footer style="background:#063D55;color:rgba(255,255,255,.55);text-align:center;padding:18px 24px;font-size:11px;border-top:2px solid #00C9A7;margin-top:0">

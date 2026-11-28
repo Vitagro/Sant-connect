@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
   <title>Canevas assurance — SantéConnect</title>
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="stylesheet" href="/css/canevas-assurance.css">
   <script src="/api/document-assets/pdf-lib.min.js" defer></script>
   <script src="/js/canevas-assurance.js" defer></script>
+  <script src="/js/insurance-marks-delivery.js" defer></script>
 </head>
 <body>
   <main>
@@ -16,11 +17,12 @@
       <a href="/" class="screen-only">← SantéConnect</a>
       <h1>Canevas de dossier d’assurance</h1>
       <p>Document de préparation complémentaire. Utilisez le formulaire officiel exigé par votre organisme pour le dépôt du dossier.</p>
-      <p class="screen-only">Les informations restent dans cet onglet. Remplissez les rubriques puis téléchargez le dossier ou son récapitulatif en PDF.</p>
+      <p class="screen-only">Les informations restent dans cet onglet jusqu’à ce que vous confirmiez un envoi. Vous pouvez télécharger le dossier ou son récapitulatif en PDF.</p>
     </header>
     <div class="toolbar screen-only">
       <button type="button" id="insurance-download">Télécharger le dossier PDF</button>
       <button type="button" id="insurance-download-summary" class="secondary">Télécharger le récapitulatif PDF</button>
+      <button type="button" id="insurance-open-delivery" class="secondary">Envoi à la mutuelle</button>
       <button type="button" id="insurance-print" class="secondary">Imprimer</button>
       <a href="https://www.cnops.org.ma/mon_compte" target="_blank" rel="noopener noreferrer">Espace assuré CNOPS</a>
     </div>
@@ -66,6 +68,17 @@
         <label>Autres pièces<textarea rows="2" maxlength="500"></textarea></label>
       </fieldset>
     </form>
+    <details id="insurance-delivery" class="screen-only">
+      <summary>Envoyer à la mutuelle et suivre les dépôts</summary>
+      <p id="delivery-status" role="status"></p>
+      <form id="delivery-form" hidden>
+        <label>Mutuelle destinataire<select name="recipient" required></select></label>
+        <label class="delivery-consent"><input type="checkbox" name="consent" required> J’autorise l’envoi du dossier rempli, cachets et signatures inclus, à cette mutuelle.</label>
+        <button type="submit">Envoyer à la mutuelle</button>
+      </form>
+      <h2 id="delivery-list-title" hidden>Dossiers</h2>
+      <ul id="delivery-list"></ul>
+    </details>
     <section id="insurance-summary" aria-labelledby="insurance-summary-title">
       <h2 id="insurance-summary-title">Récapitulatif des frais et pièces</h2>
       <dl></dl>

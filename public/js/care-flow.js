@@ -24,6 +24,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (value) element.textContent = value;
     return element;
   };
+  function claimLink(id, role) {
+    const link = document.createElement('a');
+    link.className = 'btn btn-outline';
+    link.href = '/canevas-assurance.html?ordonnance=' + encodeURIComponent(id);
+    link.textContent = role === 'patient' ? 'Relire et viser le dossier assurance' : 'Compléter ma rubrique assurance';
+    return link;
+  }
+
   function button(label, action) {
     const btn = node('button', label);
     btn.type = 'button';
@@ -193,6 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const order of data.prescriptions || []) {
       const section = node('article');
       section.className = 'care-order calendar-stack';
+      section.append(claimLink(order.id, role));
       section.append(node('h3', 'Ordonnance du ' + formatDate(order.created_at)));
       listLines(section, 'Médicaments', order.medications);
       listLines(section, 'Analyses', order.analyses);
@@ -207,6 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const request of data.requests || []) {
       const section = node('article');
       section.className = 'care-order calendar-stack';
+      section.append(claimLink(request.prescription_id, role));
       section.append(node('h3', 'Demande du ' + formatDate(request.created_at)));
       const meds = request.prescription?.medications;
       listLines(section, 'Médicaments', meds);

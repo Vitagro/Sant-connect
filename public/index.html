@@ -160,6 +160,21 @@
     <div class="card-body calendar-stack">
       <section id="employment-patient" hidden>
         <h3>Demander une confirmation à votre entreprise</h3>
+        <details>
+          <summary>Compléter mon profil privé</summary>
+          <p>Ces renseignements restent dans votre compte et ne sont pas transmis aux RH.</p>
+          <form id="employment-private-profile" class="calendar-stack">
+            <label>Date de naissance<input name="birthDate" type="date" min="1900-01-01"></label>
+            <label>Antécédents médicaux<textarea name="history" maxlength="3000" rows="3"></textarea></label>
+            <label>Conjoint couvert<select name="spouse"><option value="">Non renseigné</option><option value="yes">Oui</option><option value="no">Non</option></select></label>
+            <label>Nombre d’enfants couverts<input name="children" type="number" min="0" max="20" step="1"></label>
+            <button class="btn btn-outline" type="submit">Enregistrer mon profil</button>
+          </form>
+        </details>
+        <form id="employment-redeem" class="calendar-stack">
+          <div class="form-group"><label>Code d’invitation RH<input name="code" maxlength="32" autocomplete="off" required></label></div>
+          <button class="btn btn-outline" type="submit">Activer mon affiliation</button>
+        </form>
         <form id="employment-request" class="calendar-stack">
           <div class="form-group"><label for="employment-company">Entreprise</label><select id="employment-company" name="employerId" required></select></div>
           <div class="form-group"><label for="employment-name">Nom et prénom utilisés dans l’entreprise</label><input id="employment-name" name="employeeName" maxlength="120" required></div>
@@ -168,7 +183,19 @@
           <div><button type="submit" class="btn btn-primary">Envoyer la demande</button></div>
         </form>
       </section>
-      <section id="employment-hr" hidden><h3 id="employment-hr-company">Demandes RH</h3><p>Vérifiez l’identité du demandeur dans votre registre du personnel avant de répondre.</p></section>
+      <section id="employment-hr" hidden><h3 id="employment-hr-company">Demandes RH</h3>
+        <h4>Préparer l’affiliation d’un salarié</h4>
+        <form id="employment-invite" class="calendar-stack">
+          <label>Nom et prénom<input name="employeeName" required maxlength="120"></label>
+          <label>E-mail du salarié<input name="email" type="email" required maxlength="200"></label>
+          <label>Matricule<input name="employeeReference" maxlength="60"></label>
+          <label>Numéro de police<input name="policy" maxlength="80" required></label>
+          <label>Numéro d’affiliation<input name="affiliation" maxlength="80" required></label>
+          <button class="btn btn-outline" type="submit">Créer l’invitation</button>
+        </form>
+        <p id="employment-invite-result" role="status"></p>
+        <h4>Dossiers à valider pour l’assurance</h4>
+        <ul id="employment-insurance-queue" class="calendar-list"></ul><p>Vérifiez l’identité du demandeur dans votre registre du personnel avant de répondre.</p></section>
       <section id="employment-admin" hidden>
         <h3>Rattacher un compte RH à une entreprise</h3>
         <form id="employment-assign" class="calendar-stack">
@@ -228,6 +255,9 @@
         <div class="form-group"><label for="calendar-kind">Type de rendez-vous</label><select id="calendar-kind"><option value="medecin">Médecin</option><option value="labo">Laboratoire</option></select></div>
         <p id="calendar-mode-info"></p>
         <div class="form-grid-2">
+          <div class="form-group"><label for="calendar-reason">Motif de consultation</label><select id="calendar-reason"><option value="general">Consultation générale</option><option value="followup">Suivi</option><option value="pain">Douleur</option><option value="respiratory">Trouble respiratoire</option><option value="digestive">Trouble digestif</option><option value="skin">Problème de peau</option><option value="other">Autre</option></select></div>
+          <div class="form-group"><label for="calendar-region">Région</label><select id="calendar-region"><option value="">Toutes les régions</option></select></div>
+          <div class="form-group"><label for="calendar-city">Ville du professionnel</label><select id="calendar-city"><option value="">Toutes les villes</option></select></div>
           <div class="form-group"><label for="calendar-doctor">Médecin ou laboratoire</label><select id="calendar-doctor"></select></div>
           <div class="form-group"><label for="calendar-date">Date du rendez-vous</label><input type="date" id="calendar-date"></div>
         </div>
@@ -238,6 +268,7 @@
       </section>
       <section id="calendar-planner" hidden>
         <form id="calendar-modes" class="calendar-stack">
+          <label>Région du cabinet ou du laboratoire<select name="region"><option value="">Région non renseignée</option></select></label>
           <fieldset><legend>Mode d’accueil</legend>
             <label><input type="checkbox" name="booking"> Sur rendez-vous</label>
             <label><input type="checkbox" name="walk_in"> Sans rendez-vous</label>
@@ -256,6 +287,9 @@
           <div><button type="submit" class="btn btn-primary">Appliquer à la plage</button></div>
         </form>
         <h3>Horaires de la journée</h3>
+        <p id="calendar-totals"></p>
+        <h4>Notifications de rendez-vous</h4>
+        <ul id="calendar-notices" class="calendar-list"></ul>
         <ul id="calendar-schedule" class="calendar-list"></ul>
       </section>
       <p id="calendar-status" role="status"></p>

@@ -1,0 +1,16 @@
+SANTÉCONNECT — FICHE DE CADRAGE D’UN PILOTE INSTITUTIONNEL
+
+Organisme et interlocuteur projet :
+Sites et équipes du pilote :
+Parcours à tester (agenda, ordonnance, coordination, dossier d’assurance) :
+Systèmes à interfacer :
+Environnement de démonstration (données fictives) :
+Contraintes d’hébergement, d’accès et de portabilité :
+Exigences de sécurité et responsabilités sur le traitement des données :
+Formation et assistance :
+Durée et critères de validation :
+
+Indicateurs possibles : temps de traitement d’un dossier, taux de dossiers complets, délai d’accusé de réception et adoption par les équipes.
+
+Périmètre à chiffrer : pilote, intégration, licence de déploiement, formation, support et maintenance.
+Si une cession est envisagée : identifier les droits concernés, le code à remettre, la documentation, la transition et les composants tiers.

@@ -44,3 +44,10 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px
 #video-language { display: block; margin-top: 6px; }
 .demo-video { width: 100%; display: block; background: #063d55; border-radius: 10px; }
 .video-links { display: flex; flex-wrap: wrap; gap: 18px; padding-block: 16px 40px; }
+.role-video-select { display: flex; flex-wrap: wrap; gap: 20px; }
+.role-video-select select { display: block; margin-top: 6px; }
+.role-video-layout { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); margin-bottom: 38px; }
+.role-video-layout[hidden] { display: none; }
+.role-video-layout .demo-video { margin-top: 16px; }
+.role-video-layout .video-links { padding-bottom: 12px; }
+@media (max-width: 720px) { .role-video-layout { grid-template-columns: 1fr; } }

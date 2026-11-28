@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>Les rôles en vidéo | SantéConnect</title>
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="stylesheet" href="/css/offres.css">
+  <script src="/js/role-videos.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><a href="/demo.html"><img src="/icon-192.png" alt="" width="36" height="36"> Démonstration SantéConnect</a></div></header>
+  <main class="wrap">
+    <section class="intro video-intro">
+      <h1>Les rôles en vidéo</h1>
+      <p>Choisissez un rôle pour découvrir ses actions et les échanges avec les autres comptes.</p>
+      <div class="role-video-select">
+        <label for="role-choice">Rôle<select id="role-choice" disabled></select></label>
+        <label for="role-language">Langue de narration / <span lang="ar">لغة التعليق</span>
+          <select id="role-language">
+            <option value="fr" lang="fr">Français</option>
+            <option value="ar" lang="ar">العربية الفصحى</option>
+            <option value="ary" lang="ary">الدارجة المغربية</option>
+          </select>
+        </label>
+      </div>
+      <p id="role-video-status" role="status"></p>
+    </section>
+    <section class="demo-layout role-video-layout" id="role-view" hidden>
+      <article class="demo-screen">
+        <h2 id="role-video-title"></h2>
+        <video class="demo-video" id="role-video" controls playsinline preload="metadata" aria-labelledby="role-video-title"></video>
+        <div class="video-links"><a id="role-video-download" download>Télécharger la vidéo MP4</a></div>
+        <details><summary>Lire la narration</summary><p id="role-transcript"></p></details>
+      </article>
+      <article>
+        <h2>Échanges avec les autres rôles</h2>
+        <ul id="role-relations"></ul>
+        <a href="/demo-video.html">Voir le dossier complet, du RH à la mutuelle</a>
+      </article>
+    </section>
+    <noscript>Activez JavaScript pour choisir un rôle et une langue.</noscript>
+  </main>
+</body>
+</html>

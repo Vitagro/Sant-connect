@@ -18,6 +18,7 @@ function request(asset) {
 
 test('document assets are limited to known local browser modules and OCR dictionaries', () => {
   for (const [name, type] of [
+    ['pdf-lib.min.js', 'js'],
     ['pdf.mjs', 'js'], ['pdf.worker.mjs', 'js'], ['tesseract.mjs', 'js'],
     ['ocr.worker.js', 'js'], ['tesseract-core-lstm.wasm.js', 'js'],
     ['tesseract-core-lstm.wasm', 'wasm'], ['fra.traineddata.gz', 'application/gzip'],

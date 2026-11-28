@@ -15,6 +15,7 @@ const { generateRecoveryCode, resetPassword, changePassword } = require('../lib/
 const { getWorkspace, evidenceTopics } = require('../lib/evidence-topics');
 const team = require('../lib/doctor-team');
 const appointments = require('../lib/appointments');
+const careFlow = require('../lib/care-flow');
 const { isTeamRole, isEmailRequiredForRole, hashPassword, comparePassword, signToken, requireAuth, requireRole } = require('../lib/auth');
 
 // Reserve the administrative username for operator-managed accounts.
@@ -59,6 +60,7 @@ app.use('/api/', rateLimit({ windowMs: 15*60*1000, max: 100, standardHeaders: tr
 app.use('/api/auth/', rateLimit({ windowMs: 15*60*1000, max: 5, skipSuccessfulRequests: true }));
 app.use('/api/paiements/', rateLimit({ windowMs: 60*60*1000, max: 10 }));
 app.use('/api/appointments', appointments);
+app.use('/api/care', careFlow);
 
 function evidenceNoCache(req, res, next) {
   res.set('Cache-Control', 'no-store');
@@ -580,20 +582,25 @@ app.put('/api/admin/permissions/:role', requireAuth, requireRole('super_admin'),
 // ── ADMIN: USER LIST (Super Admin) ────────────────────────────
 app.get('/api/admin/users', requireAuth, requireRole('super_admin'), requireDatabase, async (req, res) => {
   const { data, error } = await supabase.from('users')
-    .select('id, username, email, role, nom, prenom, telephone, is_active, created_at')
+    .select('id, username, email, role, nom, prenom, telephone, is_active, care_authorized, created_at')
     .order('created_at', { ascending: false });
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 });
 
 app.put('/api/admin/users/:id', requireAuth, requireRole('super_admin'), requireDatabase, async (req, res) => {
-  const { role, is_active } = req.body;
+  const { role, is_active, care_authorized } = req.body;
   const updates = {};
-  if (role && PUBLIC_ROLES.includes(role)) updates.role = role;
+  if (role && PUBLIC_ROLES.includes(role)) {
+    updates.role = role;
+    updates.care_authorized = false;
+  } else if (typeof care_authorized === 'boolean') {
+    updates.care_authorized = care_authorized;
+  }
   if (typeof is_active === 'boolean') updates.is_active = is_active;
 
   const { data, error } = await supabase.from('users').update(updates).eq('id', req.params.id)
-    .select('id, username, email, role, is_active').single();
+    .select('id, username, email, role, is_active, care_authorized').single();
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 });

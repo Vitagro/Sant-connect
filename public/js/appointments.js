@@ -3,6 +3,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const patient = document.getElementById('calendar-patient');
   const planner = document.getElementById('calendar-planner');
   const doctor = document.getElementById('calendar-doctor');
+  const kind = document.getElementById('calendar-kind');
+  const modeInfo = document.getElementById('calendar-mode-info');
+  const modes = document.getElementById('calendar-modes');
+  let directory = [];
+  let directoryRead = 0;
+  let preferredProvider = '';
   const pickDate = document.getElementById('calendar-date');
   const planDate = document.getElementById('planner-date');
   const status = document.getElementById('calendar-status');
@@ -50,8 +56,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function readAvailable() {
     const read = ++availabilityRead;
-    const params = new URLSearchParams({ doctor: doctor.value, day: pickDate.value });
+    const params = new URLSearchParams({ doctor: doctor.value, day: pickDate.value, kind: kind.value });
     available.replaceChildren();
+    const selected = directory.find(entry => entry.id === doctor.value);
+    modeInfo.textContent = selected ? [selected.booking ? 'Sur rendez-vous' : '', selected.walk_in ? 'Sans rendez-vous accepté' : ''].filter(Boolean).join(' · ') : '';
+    if (selected && !selected.booking) {
+      available.append(element('p', 'Ce professionnel reçoit sans réservation en ligne.'));
+      return;
+    }
     if (!doctor.value || !pickDate.value || !pickDate.validity.valid) {
       available.append(element('p', 'Choisissez un médecin et une date valide.'));
       return;
@@ -61,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (read !== availabilityRead) return;
       if (!slots.length) available.append(element('p', 'Aucun créneau disponible à cette date.'));
       for (const slot of slots) {
-        const label = hour.format(new Date(slot.starts_at));
+        const label = hour.format(new Date(slot.starts_at)) + ' – ' + hour.format(new Date(slot.ends_at));
         available.append(button(label, async () => {
           if (!window.confirm('Réserver le ' + fullDate.format(new Date(slot.starts_at)) + ' ?')) return;
           await changePatient('/book/' + slot.id, 'Rendez-vous confirmé.');
@@ -104,13 +116,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  async function patientView() {
-    const selected = doctor.value;
+  async function patientView(preferred = preferredProvider || doctor.value) {
+    const selected = preferred;
+    const read = ++directoryRead;
     try {
-      const doctors = await fetchCalendar('/doctors');
-      doctor.replaceChildren(new Option(doctors.length ? 'Sélectionner un médecin' : 'Aucun agenda publié', ''));
+      const doctors = await fetchCalendar('/doctors?' + new URLSearchParams({ kind: kind.value }));
+      if (read !== directoryRead) return;
+      directory = doctors;
+      doctor.replaceChildren(new Option(doctors.length ? 'Sélectionner un professionnel' : 'Aucun professionnel disponible', ''));
       for (const entry of doctors) doctor.add(new Option(entry.name, entry.id));
       if (doctors.some(entry => entry.id === selected)) doctor.value = selected;
+      preferredProvider = '';
       await Promise.all([readAvailable(), readMine()]);
     } catch (err) {
       status.textContent = err.message;
@@ -127,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!slots.length) schedule.append(element('li', 'Aucun horaire publié ou bloqué pour cette journée.'));
       const states = { available: 'Disponible', blocked: 'Bloqué', booked: 'Réservé' };
       for (const slot of slots) {
-        schedule.append(element('li', [hour.format(new Date(slot.starts_at)), states[slot.status], slot.patient_name].filter(Boolean).join(' · ')));
+        schedule.append(element('li', [hour.format(new Date(slot.starts_at)) + ' – ' + hour.format(new Date(slot.ends_at)), states[slot.status], slot.patient_name].filter(Boolean).join(' · ')));
       }
     } catch (err) {
       if (read === scheduleRead) status.textContent = err.message;
@@ -137,10 +153,32 @@ document.addEventListener('DOMContentLoaded', () => {
   panel.addEventListener('toggle', () => {
     if (!panel.open) return;
     patient.hidden = currentUser?.role !== 'patient';
-    planner.hidden = !['medecin', 'assistant', 'infirmier'].includes(currentUser?.role);
+    planner.hidden = !['medecin', 'assistant', 'infirmier', 'labo'].includes(currentUser?.role);
     if (!patient.hidden) void patientView();
-    if (!planner.hidden) void readSchedule();
+    if (!planner.hidden) { void readSchedule(); void readModes(); }
   });
+  async function readModes() {
+    try {
+      const value = await fetchCalendar('/modes');
+      modes.elements.booking.checked = value.booking;
+      modes.elements.walk_in.checked = value.walk_in;
+    } catch (err) { status.textContent = err.message; }
+  }
+  modes.addEventListener('submit', async event => {
+    event.preventDefault();
+    try {
+      await fetchCalendar('/modes', { method: 'PUT', body: JSON.stringify({
+        booking: modes.elements.booking.checked, walk_in: modes.elements.walk_in.checked,
+      }) });
+      status.textContent = 'Modes d’accueil enregistrés.';
+    } catch (err) { status.textContent = err.message; }
+  });
+  panel.addEventListener('calendar-lab', event => {
+    kind.value = 'labo';
+    preferredProvider = event.detail;
+    void patientView();
+  });
+  kind.addEventListener('change', () => { preferredProvider = ''; void patientView(''); });
   doctor.addEventListener('change', () => void readAvailable());
   pickDate.addEventListener('change', () => void readAvailable());
   planDate.addEventListener('change', () => void readSchedule());

@@ -16,11 +16,12 @@ const { getWorkspace, evidenceTopics } = require('../lib/evidence-topics');
 const team = require('../lib/doctor-team');
 const appointments = require('../lib/appointments');
 const careFlow = require('../lib/care-flow');
+const employment = require('../lib/employment');
 const { isTeamRole, isEmailRequiredForRole, hashPassword, comparePassword, signToken, requireAuth, requireRole } = require('../lib/auth');
 
 // Reserve the administrative username for operator-managed accounts.
 const SUPERADMIN_USERNAME = process.env.SUPERADMIN_USERNAME || 'superadmin';
-const PUBLIC_ROLES = ['medecin', 'patient', 'labo', 'pharmacie', 'assurance'];
+const PUBLIC_ROLES = ['medecin', 'patient', 'labo', 'pharmacie', 'assurance', 'rh'];
 
 const app = express();
 
@@ -61,6 +62,7 @@ app.use('/api/auth/', rateLimit({ windowMs: 15*60*1000, max: 5, skipSuccessfulRe
 app.use('/api/paiements/', rateLimit({ windowMs: 60*60*1000, max: 10 }));
 app.use('/api/appointments', appointments);
 app.use('/api/care', careFlow);
+app.use('/api/employment', employment);
 
 function evidenceNoCache(req, res, next) {
   res.set('Cache-Control', 'no-store');
@@ -107,7 +109,7 @@ app.get('/api/status', async (req, res) => {
 });
 
 function excludeTeamAccounts(req, res, next) {
-  if (isTeamRole(req.user.role)) return res.status(403).json({ error: 'Accès réservé aux comptes habilités.' });
+  if (isTeamRole(req.user.role) || req.user.role === 'rh') return res.status(403).json({ error: 'Accès réservé aux comptes habilités.' });
   next();
 }
 
@@ -594,6 +596,7 @@ app.put('/api/admin/users/:id', requireAuth, requireRole('super_admin'), require
   if (role && PUBLIC_ROLES.includes(role)) {
     updates.role = role;
     updates.care_authorized = false;
+    if (role !== 'rh') updates.employer_id = null;
   } else if (typeof care_authorized === 'boolean') {
     updates.care_authorized = care_authorized;
   }

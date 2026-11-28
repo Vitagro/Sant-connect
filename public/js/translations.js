@@ -1,6 +1,8 @@
 // SantéConnect v3 — Translations FR / AR / EN
 const LANG = {
 fr: {
+  role_rh: "Ressources humaines",
+  role_rh_sub: "Vérification des demandes des salariés",
   role_assistant: "Assistant(e) médical(e)",
   role_infirmier: "Infirmier(ère)",
   role_assistant_sub: "Équipe du cabinet",
@@ -234,6 +236,8 @@ fr: {
 },
 
 ar: {
+  role_rh: "الموارد البشرية",
+  role_rh_sub: "التحقق من علاقة العمل",
   role_assistant: "مساعد طبي",
   role_infirmier: "ممرض",
   role_assistant_sub: "Équipe du cabinet",
@@ -438,6 +442,8 @@ ar: {
 },
 
 en: {
+  role_rh: "Human resources",
+  role_rh_sub: "Employment verification",
   role_assistant: "Medical assistant",
   role_infirmier: "Nurse",
   role_assistant_sub: "Équipe du cabinet",
@@ -642,6 +648,8 @@ en: {
 },
 
 darija: {
+  role_rh: "الموارد البشرية",
+  role_rh_sub: "التأكد من الخدمة فالشركة",
   role_assistant: "مساعد طبي",
   role_infirmier: "ممرض",
   role_assistant_sub: "Équipe du cabinet",

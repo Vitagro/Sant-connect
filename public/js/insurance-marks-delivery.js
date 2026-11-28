@@ -153,8 +153,96 @@ function deliveryAction(label, run) {
   return control;
 }
 
+const selectedOrder = document.getElementById('delivery-prescription');
+const orderPanel = document.getElementById('delivery-care-order');
+const contributionsList = document.getElementById('delivery-contributions');
+const contribute = document.getElementById('delivery-contribute');
+const professionalLabels = { medecin: 'Médecin', pharmacie: 'Pharmacie', labo: 'Laboratoire' };
+let careRole;
+let contributionRead = 0;
+let contributionIds = [];
+let reviewPending = false;
+
+async function readContributions() {
+  const read = ++contributionRead;
+  contributionIds = [];
+  reviewPending = Boolean(selectedOrder.value && careRole === 'patient');
+  contributionsList.replaceChildren();
+  deliveryForm.elements.consent.checked = false;
+  if (!reviewPending) return;
+  try {
+    const entries = await (await deliveryFetch('/contributions?order=' + encodeURIComponent(selectedOrder.value))).json();
+    if (read !== contributionRead) return;
+    contributionIds = entries.map(entry => entry.id);
+    for (const entry of entries) {
+      const row = document.createElement('li');
+      append(row, 'span', professionalLabels[entry.role] + ' · ' + new Date(entry.created_at).toLocaleDateString('fr-MA'));
+      row.append(deliveryAction('Relire le PDF', async () => {
+        const result = await deliveryFetch('/contributions/' + entry.id + '/file');
+        saveBlob(await result.blob(), 'Piece-professionnelle-SanteConnect.pdf');
+      }));
+      contributionsList.append(row);
+    }
+    if (!entries.length) append(contributionsList, 'li', 'Aucune pièce professionnelle pour cette ordonnance.');
+    reviewPending = false;
+  } catch (error) { if (read === contributionRead) deliveryStatus.textContent = error.message; }
+}
+
+const visaButton = deliveryForm.querySelector('button[type=submit]');
+deliveryForm.elements.employment.addEventListener('change', () => {
+  visaButton.textContent = deliveryForm.elements.employment.value ? 'Viser et soumettre au RH' : 'Envoyer à la mutuelle';
+  deliveryForm.elements.consent.checked = false;
+});
+selectedOrder.addEventListener('change', () => void readContributions());
+
+async function setupCareOrder() {
+  const { role, orders } = await (await deliveryFetch('/care-orders')).json();
+  careRole = role;
+  const previous = selectedOrder.value || new URLSearchParams(location.search).get('ordonnance');
+  selectedOrder.replaceChildren(new Option('Choisir une ordonnance', ''));
+  for (const entry of orders) {
+    const label = new Date(entry.created_at).toLocaleString('fr-MA') + ' · ' + entry.id.slice(0, 8);
+    selectedOrder.add(new Option(label, entry.id));
+  }
+  if (orders.some(entry => entry.id === previous)) selectedOrder.value = previous;
+  orderPanel.hidden = false;
+  contribute.hidden = !professionalLabels[role];
+  if (role === 'patient') await readContributions();
+}
+
+contribute.addEventListener('click', async () => {
+  if (!selectedOrder.value) {
+    deliveryStatus.textContent = 'Sélectionnez une ordonnance.';
+    return;
+  }
+  const fieldset = form.querySelector('[data-contributor="' + careRole + '"]');
+  const index = Array.from(form.querySelectorAll('fieldset')).indexOf(fieldset);
+  if (index < 0 || ![...fieldset.querySelectorAll('input[type=text],textarea')].some(field => field.value.trim())) {
+    deliveryStatus.textContent = 'Remplissez votre rubrique avant de l’envoyer.';
+    return;
+  }
+  if (!window.confirm('Mettre cette rubrique à disposition du patient pour revue et visa ?')) return;
+  contribute.disabled = true;
+  try {
+    const pages = claimPages([fullSections()[index]]);
+    await deliveryFetch('/contributions', { method: 'POST', body: JSON.stringify({ prescriptionId: selectedOrder.value, pages }) });
+    deliveryStatus.textContent = 'Rubrique soumise. Le patient peut la relire dans son dossier.';
+  } catch (error) { deliveryStatus.textContent = error.message; }
+  finally { contribute.disabled = false; }
+});
+
+function claimPages(sections) {
+  return renderPages('Canevas de dossier d’assurance', sections)
+    .map(canvas => canvas.toDataURL('image/jpeg', 0.9).split(',')[1]);
+}
+
 async function refreshDelivery() {
   try {
+    if (!careRole) {
+      try { await setupCareOrder(); }
+      catch (error) { if (new URLSearchParams(location.search).has('ordonnance')) throw error; }
+    }
+    if (professionalLabels[careRole]) return;
     const { role, submissions } = await (await deliveryFetch('/submissions')).json();
     document.getElementById('delivery-list-title').hidden = false;
     deliveryList.replaceChildren();
@@ -163,7 +251,7 @@ async function refreshDelivery() {
       const row = document.createElement('li');
       const other = role === 'patient' ? item.recipient_name : item.sender_name;
       append(row, 'span', other + ' · ' + new Date(item.created_at).toLocaleDateString('fr-MA') + ' · ' +
-        (item.acknowledged_at ? 'Réception confirmée' : 'Déposé'));
+        (item.acknowledged_at ? 'Réception confirmée' : item.released_at ? 'Déposé' : 'En attente de validation RH'));
       row.append(deliveryAction('Télécharger le dossier', async () => {
         const response = await deliveryFetch('/submissions/' + item.id + '/file');
         saveBlob(await response.blob(), 'Dossier-assurance-SanteConnect.pdf');
@@ -178,7 +266,15 @@ async function refreshDelivery() {
     if (role === 'patient') {
       const select = deliveryForm.elements.recipient;
       const selected = select.value;
-      const recipients = await (await deliveryFetch('/recipients')).json();
+      const [recipients, employments] = await Promise.all(['/recipients', '/employments']
+        .map(async path => (await deliveryFetch(path)).json()));
+      const affiliation = deliveryForm.elements.employment;
+      const prior = affiliation.value;
+      affiliation.replaceChildren(new Option('Dépôt individuel auprès de la mutuelle', ''));
+      for (const entry of employments) affiliation.add(new Option(
+        entry.employer.name + ' · Police ' + entry.policy_number + ' · Affiliation ' + entry.affiliation_number, entry.id));
+      if (employments.some(entry => entry.id === prior)) affiliation.value = prior;
+      visaButton.textContent = affiliation.value ? 'Viser et soumettre au RH' : 'Envoyer à la mutuelle';
       select.replaceChildren(new Option(recipients.length ? 'Sélectionner une mutuelle' : 'Aucune mutuelle habilitée', ''));
       for (const recipient of recipients) select.add(new Option(recipient.name, recipient.id));
       if (recipients.some(recipient => recipient.id === selected)) select.value = selected;
@@ -201,6 +297,7 @@ delivery.addEventListener('toggle', () => {
 deliveryForm.addEventListener('submit', async event => {
   event.preventDefault();
   if (sending) return;
+  if (reviewPending) { deliveryStatus.textContent = 'Attendez le chargement des pièces ou resélectionnez l’ordonnance.'; return; }
   const select = deliveryForm.elements.recipient;
   if (!select.value || !deliveryForm.elements.consent.checked) return;
   const data = overview();
@@ -212,22 +309,28 @@ deliveryForm.addEventListener('submit', async event => {
     deliveryStatus.textContent = 'Renseignez le nom de l’assuré et son organisme avant l’envoi.';
     return;
   }
-  if (!window.confirm('Déposer le dossier auprès de « ' + select.selectedOptions[0].textContent + ' » ?')) return;
+  const employmentId = deliveryForm.elements.employment.value || null;
+  if (employmentId && !selectedOrder.value) {
+    deliveryStatus.textContent = 'Sélectionnez l’ordonnance liée au dossier salarié.';
+    return;
+  }
+  if (!window.confirm((employmentId ? 'Viser le dossier et le soumettre à la validation administrative RH avant dépôt auprès de « ' : 'Déposer le dossier auprès de « ') + select.selectedOptions[0].textContent + ' » ?')) return;
   const button = deliveryForm.querySelector('button');
   sending = button.disabled = true;
   deliveryStatus.textContent = 'Dépôt en cours…';
   try {
-    const pages = renderPages('Canevas de dossier d’assurance', [...fullSections(), ...recapSections(data).slice(1, 2)])
-      .map(canvas => canvas.toDataURL('image/jpeg', 0.9).split(',')[1]);
+    const pages = claimPages([...fullSections(), ...recapSections(data).slice(1, 2)]);
     await deliveryFetch('/send', {
-      method: 'POST', body: JSON.stringify({ recipientId: select.value, pages, consent: true }),
+      method: 'POST', body: JSON.stringify({ recipientId: select.value, pages, consent: true, employmentId, prescriptionId: selectedOrder.value || null, contributionIds }),
     });
     deliveryForm.elements.consent.checked = false;
     await refreshDelivery();
-    deliveryStatus.textContent = 'Dossier déposé dans l’espace de la mutuelle.';
+    deliveryStatus.textContent = employmentId ? 'Dossier visé et soumis à la validation RH.' : 'Dossier déposé dans l’espace de la mutuelle.';
   } catch (error) {
     deliveryStatus.textContent = error.message;
   } finally {
     sending = button.disabled = false;
   }
 });
+
+if (new URLSearchParams(location.search).has('ordonnance')) delivery.open = true;

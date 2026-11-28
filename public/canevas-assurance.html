@@ -38,17 +38,17 @@
           <label>Référence d’accord préalable, si applicable<input name="approval" type="text" maxlength="120"></label>
         </div>
       </fieldset>
-    <fieldset><legend>Médecin ou prescripteur</legend>
+    <fieldset data-contributor="medecin"><legend>Médecin ou prescripteur</legend>
       <div class="grid"><label>Nom du professionnel ou de l’établissement<input name="doctor-name" type="text" maxlength="120"></label><label>Identifiant professionnel / INPE si applicable<input name="doctor-id" type="text" maxlength="120"></label><label>Date de la prestation<input name="doctor-date" type="date" maxlength="120"></label><label>Référence de l’ordonnance ou de la facture<input name="doctor-ref" type="text" maxlength="120"></label><label>Montant acquitté (MAD)<input name="doctor-amount" type="text" inputmode="decimal" maxlength="12"></label></div>
       <label>Actes réalisés et référence de la prescription<textarea name="doctor-services" rows="3" maxlength="500"></textarea></label>
       <p class="signature">Signature et cachet</p>
     </fieldset>
-    <fieldset><legend>Pharmacie</legend>
+    <fieldset data-contributor="pharmacie"><legend>Pharmacie</legend>
       <div class="grid"><label>Nom du professionnel ou de l’établissement<input name="pharmacy-name" type="text" maxlength="120"></label><label>Identifiant professionnel / INPE si applicable<input name="pharmacy-id" type="text" maxlength="120"></label><label>Date de la prestation<input name="pharmacy-date" type="date" maxlength="120"></label><label>Référence de l’ordonnance ou de la facture<input name="pharmacy-ref" type="text" maxlength="120"></label><label>Montant acquitté (MAD)<input name="pharmacy-amount" type="text" inputmode="decimal" maxlength="12"></label></div>
       <label>Produits délivrés et justificatifs joints<textarea name="pharmacy-services" rows="3" maxlength="500"></textarea></label>
       <p class="signature">Signature et cachet</p>
     </fieldset>
-    <fieldset><legend>Laboratoire</legend>
+    <fieldset data-contributor="labo"><legend>Laboratoire</legend>
       <div class="grid"><label>Nom du professionnel ou de l’établissement<input name="lab-name" type="text" maxlength="120"></label><label>Identifiant professionnel / INPE si applicable<input name="lab-id" type="text" maxlength="120"></label><label>Date de la prestation<input name="lab-date" type="date" maxlength="120"></label><label>Référence de l’ordonnance ou de la facture<input name="lab-ref" type="text" maxlength="120"></label><label>Montant acquitté (MAD)<input name="lab-amount" type="text" inputmode="decimal" maxlength="12"></label></div>
       <label>Analyses réalisées<textarea name="lab-services" rows="3" maxlength="500"></textarea></label>
       <p class="signature">Signature et cachet</p>
@@ -71,9 +71,16 @@
     <details id="insurance-delivery" class="screen-only">
       <summary>Envoyer à la mutuelle et suivre les dépôts</summary>
       <p id="delivery-status" role="status"></p>
+      <div id="delivery-care-order" hidden>
+        <label>Ordonnance liée<select id="delivery-prescription"></select></label>
+        <ul id="delivery-contributions"></ul>
+        <button type="button" id="delivery-contribute" hidden>Soumettre ma rubrique au dossier</button>
+      </div>
       <form id="delivery-form" hidden>
         <label>Mutuelle destinataire<select name="recipient" required></select></label>
-        <label class="delivery-consent"><input type="checkbox" name="consent" required> J’autorise l’envoi du dossier rempli, cachets et signatures inclus, à cette mutuelle.</label>
+        <label>Affiliation employeur<select name="employment"><option value="">Dépôt individuel auprès de la mutuelle</option></select></label>
+        <p>Pour un dossier salarié, choisissez votre affiliation. Votre visa transmet le dossier à la validation administrative du RH.</p>
+        <label class="delivery-consent"><input type="checkbox" name="consent" required> J’ai relu et je vise le dossier, pièces jointes comprises. J’autorise son envoi à cette mutuelle.</label>
         <button type="submit">Envoyer à la mutuelle</button>
       </form>
       <h2 id="delivery-list-title" hidden>Dossiers</h2>

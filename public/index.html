@@ -70,6 +70,7 @@
           <label class="auth-role-opt"><input type="radio" name="role" value="patient"> 🧑‍⚕️ <span data-t="role_patient">Patient</span></label>
           <label class="auth-role-opt"><input type="radio" name="role" value="labo"> 🔬 <span data-t="role_labo">Laboratoire</span></label>
           <label class="auth-role-opt"><input type="radio" name="role" value="pharmacie"> 💊 <span data-t="role_pharmacie">Pharmacie</span></label>
+          <label class="auth-role-opt"><input type="radio" name="role" value="rh"> <span data-t="role_rh">Ressources humaines</span></label>
           <label class="auth-role-opt"><input type="radio" name="role" value="assurance"> 🏛 <span data-t="role_assurance">Assurance</span></label>
         </div>
       </div>
@@ -151,6 +152,43 @@
     <div class="card-body">
       <p data-t="evidence_entry_desc">Explorez des questions adaptées à votre compte et consultez les publications sources.</p>
       <a href="/recherche-medicale.html" class="btn btn-outline" data-t="evidence_link">Recherche médicale</a>
+    </div>
+  </section>
+
+  <details class="card account-security hidden" id="employment-panel">
+    <summary>Vérification d’emploi</summary>
+    <div class="card-body calendar-stack">
+      <section id="employment-patient" hidden>
+        <h3>Demander une confirmation à votre entreprise</h3>
+        <form id="employment-request" class="calendar-stack">
+          <div class="form-group"><label for="employment-company">Entreprise</label><select id="employment-company" name="employerId" required></select></div>
+          <div class="form-group"><label for="employment-name">Nom et prénom utilisés dans l’entreprise</label><input id="employment-name" name="employeeName" maxlength="120" required></div>
+          <div class="form-group"><label for="employment-reference">Matricule interne (facultatif)</label><input id="employment-reference" name="employeeReference" maxlength="60"></div>
+          <label><input type="checkbox" name="consent" required> J’accepte de transmettre mon nom et, si je le renseigne, mon matricule aux RH de cette entreprise.</label>
+          <div><button type="submit" class="btn btn-primary">Envoyer la demande</button></div>
+        </form>
+      </section>
+      <section id="employment-hr" hidden><h3 id="employment-hr-company">Demandes RH</h3><p>Vérifiez l’identité du demandeur dans votre registre du personnel avant de répondre.</p></section>
+      <section id="employment-admin" hidden>
+        <h3>Rattacher un compte RH à une entreprise</h3>
+        <form id="employment-assign" class="calendar-stack">
+          <div class="form-group"><label for="employment-username">Identifiant du compte RH</label><input id="employment-username" name="username" required></div>
+          <div class="form-group"><label for="employment-company-name">Nom officiel de l’entreprise</label><input id="employment-company-name" name="companyName" maxlength="120" required></div>
+          <div class="form-group"><label for="employment-company-code">Identifiant entreprise (ICE ou code interne)</label><input id="employment-company-code" name="companyCode" minlength="3" maxlength="36" required></div>
+          <div><button type="submit" class="btn btn-primary">Rattacher le compte</button></div>
+        </form>
+      </section>
+      <ul id="employment-items" class="calendar-list"></ul>
+      <button type="button" class="btn btn-outline" id="employment-refresh" hidden>Actualiser les demandes</button>
+      <p id="employment-status" role="status"></p>
+    </div>
+  </details>
+
+  <section class="card hidden" id="insurance-form-link">
+    <div class="card-body">
+      <h3>Dossier d’assurance</h3>
+      <p>Préparez un canevas à imprimer pour rassembler les informations des intervenants.</p>
+      <a class="btn btn-outline" href="/canevas-assurance.html">Ouvrir le canevas assurance</a>
     </div>
   </section>
 
@@ -312,6 +350,7 @@
         <div class="role-title" data-t="role_assurance">Assurance</div>
         <div class="role-desc" data-t="role_assurance_sub">Vérification des couvertures</div>
       </div>
+      <div class="role-card" data-role="rh"><div class="role-title" data-t="role_rh">Ressources humaines</div></div>
       <div class="role-card" data-role="assistant"><div class="role-title" data-t="role_assistant">Assistant(e) médical(e)</div></div>
       <div class="role-card" data-role="infirmier"><div class="role-title" data-t="role_infirmier">Infirmier(ère)</div></div>
       <div class="role-card" data-role="superadmin" style="display:none" onclick="setRole('superadmin')">
@@ -951,6 +990,7 @@
 <script src="js/doctor-team.js"></script>
 <script src="js/appointments.js"></script>
 <script src="js/care-flow.js"></script>
+<script src="js/employment.js"></script>
 
 <!-- ── VITA TECH FOOTER ── -->
 <footer style="background:#063D55;color:rgba(255,255,255,.55);text-align:center;padding:18px 24px;font-size:11px;border-top:2px solid #00C9A7;margin-top:0">

@@ -1,7 +1,7 @@
 // public/js/auth.js — SantéConnect v3 | Vita Tech
 // Registration/login gate + Super Admin rights panel.
 
-const EMAIL_REQUIRED_ROLES = new Set(['medecin', 'labo', 'assurance']);
+const EMAIL_REQUIRED_ROLES = new Set(['medecin', 'labo', 'assurance', 'rh']);
 let currentUser = null;
 
 function authToken() { return localStorage.getItem('sc_token'); }
@@ -119,11 +119,13 @@ function onAuthSuccess() {
 
   const staff = ['assistant', 'infirmier'].includes(currentUser.role);
   document.getElementById('appointment-calendar').classList.toggle('hidden', !staff && !['medecin','patient','labo'].includes(currentUser.role));
+  document.getElementById('employment-panel').classList.toggle('hidden', !['patient','rh','super_admin'].includes(currentUser.role));
+  document.getElementById('insurance-form-link').classList.toggle('hidden', !['patient','medecin','pharmacie','labo','assurance','infirmier','assistant'].includes(currentUser.role));
   document.getElementById('care-flow').classList.toggle('hidden', !['medecin', 'patient', 'pharmacie', 'labo'].includes(currentUser.role));
   window.dispatchEvent(new Event('santeconnect-session'));
   document.getElementById('doctor-team').classList.toggle('hidden', currentUser.role !== 'medecin');
   document.getElementById('staff-workspace').classList.toggle('hidden', !staff);
-  if (!staff) void loadPharmaciesLabos();
+  if (!staff && currentUser.role !== 'rh') void loadPharmaciesLabos();
   const roleCards = document.querySelectorAll('.role-grid .role-card');
   const role = currentUser.role === 'super_admin' ? 'superadmin' : currentUser.role;
   const assignedCard = Array.from(roleCards).find(card => card.dataset.role === role);

@@ -1,0 +1,34 @@
+:root{font-family:system-ui,sans-serif;color:#14243b;background:#f4f7fa}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:930px;margin:auto;padding:24px}
+header{border-bottom:3px solid #0a5c7f;padding-bottom:12px}
+h1{font-size:1.75rem;margin-block:12px}
+p{line-height:1.45}
+a{color:#0a5c7f}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-block:14px}
+button{background:#0a5c7f;color:white;border:0;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+fieldset{min-width:0;background:white;border:1px solid #9fadb9;border-radius:8px;padding:14px;margin:0 0 14px;break-inside:avoid}
+legend{color:#063d55;font-weight:750;padding-inline:5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+label{display:grid;gap:4px;font-size:.9rem;margin-block:5px}
+input:not([type=checkbox]),textarea{width:100%;min-width:0;padding:6px;border:1px solid #aebbc6;border-radius:4px;background:white;color:#14243b;font:inherit}
+textarea{resize:vertical}
+.signature{font-size:.84rem;margin:8px 0 0;min-height:28px}
+.checklist{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.checklist label{display:flex;align-items:center}
+@media(max-width:550px){main{padding:14px}.grid,.checklist{grid-template-columns:1fr}}
+@page{size:A4;margin:12mm}
+@media print {
+ :root{background:white;color:black;font-size:10pt}
+ main{padding:0}
+ h1{font-size:17pt;margin-block:0 5pt}
+ p{margin-block:5pt}
+ .screen-only{display:none!important}
+ header{padding-bottom:4pt;margin-bottom:8pt}
+ .grid,.checklist{grid-template-columns:1fr 1fr}
+ fieldset{padding:7pt;margin-bottom:7pt;border-radius:0}
+ label{margin-block:3pt;font-size:9pt}
+ input:not([type=checkbox]),textarea{padding:3pt;border-radius:0}
+ .signature{min-height:22pt}
+}

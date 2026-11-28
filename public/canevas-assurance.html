@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Canevas assurance — SantéConnect</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="stylesheet" href="/css/canevas-assurance.css">
+  <script src="/js/canevas-assurance.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/" class="screen-only">← SantéConnect</a>
+      <h1>Canevas de dossier d’assurance</h1>
+      <p>Document de préparation complémentaire. Utilisez le formulaire officiel exigé par votre organisme pour le dépôt du dossier.</p>
+      <p class="screen-only">Les informations restent dans cet onglet. Vous pouvez imprimer le canevas vierge ou rempli, ou choisir « Enregistrer en PDF » dans la fenêtre d’impression.</p>
+    </header>
+    <div class="toolbar screen-only">
+      <button type="button" id="insurance-print">Imprimer / enregistrer en PDF</button>
+      <a href="https://www.cnops.org.ma/mon_compte" target="_blank" rel="noopener noreferrer">Espace assuré CNOPS</a>
+    </div>
+    <form id="insurance-template" autocomplete="off">
+      <fieldset><legend>Assuré et bénéficiaire</legend>
+        <div class="grid">
+          <label>Assureur, mutuelle ou organisme<input name="insurer" type="text" maxlength="120"></label>
+          <label>Nº d’adhérent ou de contrat<input name="member" type="text" maxlength="120"></label>
+          <label>Nom et prénom de l’assuré<input name="insured" type="text" maxlength="120"></label>
+          <label>Nom et prénom du bénéficiaire si différent<input name="beneficiary" type="text" maxlength="120"></label>
+          <label>Date de début des soins<input name="first-date" type="date" maxlength="120"></label>
+          <label>Référence d’accord préalable, si applicable<input name="approval" type="text" maxlength="120"></label>
+        </div>
+      </fieldset>
+    <fieldset><legend>Médecin ou prescripteur</legend>
+      <div class="grid"><label>Nom du professionnel ou de l’établissement<input name="doctor-name" type="text" maxlength="120"></label><label>Identifiant professionnel / INPE si applicable<input name="doctor-id" type="text" maxlength="120"></label><label>Date de la prestation<input name="doctor-date" type="date" maxlength="120"></label><label>Référence de l’ordonnance ou de la facture<input name="doctor-ref" type="text" maxlength="120"></label><label>Montant acquitté (MAD)<input name="doctor-amount" type="text" maxlength="120"></label></div>
+      <label>Actes réalisés et référence de la prescription<textarea name="doctor-services" rows="3" maxlength="500"></textarea></label>
+      <p class="signature">Signature et cachet</p>
+    </fieldset>
+    <fieldset><legend>Pharmacie</legend>
+      <div class="grid"><label>Nom du professionnel ou de l’établissement<input name="pharmacy-name" type="text" maxlength="120"></label><label>Identifiant professionnel / INPE si applicable<input name="pharmacy-id" type="text" maxlength="120"></label><label>Date de la prestation<input name="pharmacy-date" type="date" maxlength="120"></label><label>Référence de l’ordonnance ou de la facture<input name="pharmacy-ref" type="text" maxlength="120"></label><label>Montant acquitté (MAD)<input name="pharmacy-amount" type="text" maxlength="120"></label></div>
+      <label>Produits délivrés et justificatifs joints<textarea name="pharmacy-services" rows="3" maxlength="500"></textarea></label>
+      <p class="signature">Signature et cachet</p>
+    </fieldset>
+    <fieldset><legend>Laboratoire</legend>
+      <div class="grid"><label>Nom du professionnel ou de l’établissement<input name="lab-name" type="text" maxlength="120"></label><label>Identifiant professionnel / INPE si applicable<input name="lab-id" type="text" maxlength="120"></label><label>Date de la prestation<input name="lab-date" type="date" maxlength="120"></label><label>Référence de l’ordonnance ou de la facture<input name="lab-ref" type="text" maxlength="120"></label><label>Montant acquitté (MAD)<input name="lab-amount" type="text" maxlength="120"></label></div>
+      <label>Analyses réalisées<textarea name="lab-services" rows="3" maxlength="500"></textarea></label>
+      <p class="signature">Signature et cachet</p>
+    </fieldset>
+    <fieldset><legend>Autre intervenant</legend>
+      <div class="grid"><label>Nom du professionnel ou de l’établissement<input name="other-name" type="text" maxlength="120"></label><label>Identifiant professionnel / INPE si applicable<input name="other-id" type="text" maxlength="120"></label><label>Date de la prestation<input name="other-date" type="date" maxlength="120"></label><label>Référence de l’ordonnance ou de la facture<input name="other-ref" type="text" maxlength="120"></label><label>Montant acquitté (MAD)<input name="other-amount" type="text" maxlength="120"></label></div>
+      <label>Actes ou prestations réalisés<textarea name="other-services" rows="3" maxlength="500"></textarea></label>
+      <p class="signature">Signature et cachet</p>
+    </fieldset>
+      <fieldset><legend>Pièces préparées</legend>
+        <div class="checklist">
+          <label><input type="checkbox"> Formulaire officiel</label>
+          <label><input type="checkbox"> Ordonnance</label>
+          <label><input type="checkbox"> Factures et justificatifs de paiement</label>
+          <label><input type="checkbox"> Accord préalable, si applicable</label>
+        </div>
+        <label>Autres pièces<textarea rows="2" maxlength="500"></textarea></label>
+      </fieldset>
+    </form>
+  </main>
+</body>
+</html>

@@ -160,6 +160,41 @@
     </div>
   </section>
 
+  <details class="card account-security hidden" id="patient-directory">
+    <summary>Annuaire et itinéraires</summary>
+    <div class="card-body calendar-stack">
+      <form id="patient-directory-search" class="calendar-stack">
+        <div class="form-group"><label for="patient-directory-kind">Professionnel</label>
+          <select id="patient-directory-kind" name="kind"><option value="medecin">Médecin</option><option value="pharmacie">Pharmacie</option><option value="labo">Laboratoire</option></select>
+        </div>
+        <div class="form-group"><label for="patient-directory-area">Nom, ville, adresse ou spécialité</label><input id="patient-directory-area" name="area" maxlength="180"></div>
+        <div><button class="btn btn-outline" type="submit">Rechercher</button>
+          <button class="btn btn-outline" type="button" id="patient-directory-gps">Les plus proches de moi</button></div>
+      </form>
+      <p>Votre position sert au classement dans cet onglet. L’itinéraire s’ouvre dans Google Maps.</p>
+      <div class="form-group"><label for="patient-directory-picker">Résultats</label><select id="patient-directory-picker"></select></div>
+      <p id="patient-directory-status" role="status"></p>
+      <div><a class="btn btn-outline" id="patient-directory-map" target="_blank" rel="noopener noreferrer" hidden>Ouvrir l’itinéraire dans Maps</a></div>
+    </div>
+  </details>
+
+  <details class="card account-security hidden" id="provider-location">
+    <summary>Adresse et point GPS de mon établissement</summary>
+    <form id="provider-location-form" class="card-body calendar-stack">
+      <p>Renseignez l’adresse où vous recevez les patients. Ajoutez le point GPS depuis ce lieu ou saisissez ses coordonnées pour apparaître dans le classement par proximité.</p>
+      <div class="form-group"><label for="location-address">Adresse professionnelle</label><input name="address" id="location-address" maxlength="240" autocomplete="street-address" required></div>
+      <div class="form-group"><label for="location-city">Ville</label><input name="city" id="location-city" maxlength="100" autocomplete="address-level2" required></div>
+      <div class="form-grid-2">
+        <div class="form-group"><label for="location-latitude">Latitude</label><input id="location-latitude" name="latitude" type="number" inputmode="decimal" step="any" min="-90" max="90"></div>
+        <div class="form-group"><label for="location-longitude">Longitude</label><input id="location-longitude" name="longitude" type="number" inputmode="decimal" step="any" min="-180" max="180"></div>
+      </div>
+      <div><button class="btn btn-outline" type="button" id="provider-location-gps">Utiliser le GPS de cet établissement</button>
+        <a class="btn btn-outline" id="provider-location-preview" target="_blank" rel="noopener noreferrer" hidden>Vérifier dans Maps</a></div>
+      <div><button class="btn btn-primary" type="submit">Enregistrer l’adresse</button></div>
+      <p id="provider-location-status" role="status"></p>
+    </form>
+  </details>
+
   <section class="card research-entry" aria-labelledby="research-entry-title">
     <div class="card-header">
       <div class="card-header-icon" aria-hidden="true">🔎</div>
@@ -276,6 +311,8 @@
           <div class="form-group"><label for="calendar-city">Ville du professionnel</label><select id="calendar-city"><option value="">Toutes les villes</option></select></div>
           <div class="form-group"><label for="calendar-specialty">Spécialité déclarée</label><select id="calendar-specialty"></select></div>
           <div class="form-group"><label for="calendar-doctor">Médecin ou laboratoire</label><select id="calendar-doctor"></select></div>
+          <div><button type="button" class="btn btn-outline" id="calendar-nearest">Trier par proximité</button>
+            <a class="btn btn-outline" id="calendar-map" target="_blank" rel="noopener noreferrer" hidden>Ouvrir l’itinéraire dans Maps</a></div>
           <div class="form-group"><label for="calendar-date">Date du rendez-vous</label><input type="date" id="calendar-date"></div>
         </div>
         <h3>Créneaux disponibles</h3>
@@ -1047,11 +1084,13 @@
 <script src="js/auth.js"></script>
 <script src="js/account-security.js"></script>
 <script src="js/doctor-team.js"></script>
+<script src="js/provider-geo.js"></script>
 <script src="js/appointments.js"></script>
 <script src="js/care-flow.js"></script>
 <script src="js/employment.js"></script>
 <script src="js/role-home.js"></script>
 <script src="js/doctor-specialty.js"></script>
+<script src="js/provider-location.js"></script>
 
 <!-- ── VITA TECH FOOTER ── -->
 <footer style="background:#063D55;color:rgba(255,255,255,.55);text-align:center;padding:18px 24px;font-size:11px;border-top:2px solid #00C9A7;margin-top:0">

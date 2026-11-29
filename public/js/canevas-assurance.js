@@ -28,7 +28,7 @@ function overview() {
     const invalid = Number.isNaN(amount);
     return { id, title, amount, invalid, field };
   });
-  const checked = [...form.querySelectorAll('input[type=checkbox]:checked')].map(field => field.parentElement.textContent.trim());
+  const checked = [...form.querySelectorAll('[data-attachments] input[type=checkbox]:checked')].map(field => field.parentElement.textContent.trim());
   const invalid = sections.some(section => section.invalid);
   const amounts = sections.filter(section => section.amount !== null && !section.invalid);
   const total = amounts.reduce((sum, section) => sum + section.amount, 0);
@@ -53,7 +53,7 @@ function drawSummary() {
   }
   append(list, 'dt', 'Total des montants renseignés');
   append(list, 'dd', data.invalid ? 'À recalculer' : data.recorded ? formatter.format(data.total / 100) : 'Non renseigné');
-  summary.querySelector('p').textContent = data.checked.length + ' pièce(s) cochée(s) sur ' + form.querySelectorAll('input[type=checkbox]').length;
+  summary.querySelector('p').textContent = data.checked.length + ' pièce(s) cochée(s) sur ' + form.querySelectorAll('[data-attachments] input[type=checkbox]').length;
   fullExport.disabled = recapExport.disabled = data.invalid || exporting;
   status.textContent = data.invalid ? 'Saisissez des montants positifs avec au plus deux décimales. Exemple : 120,50.' : '';
   return data;
@@ -72,14 +72,22 @@ function formValue(field) {
 }
 
 function fullSections() {
-  return [...form.querySelectorAll('fieldset')].map(fieldset => ({
+  return [...form.querySelectorAll('fieldset:not([hidden])')].map(fieldset => ({
     title: fieldset.querySelector('legend').textContent.trim(),
+    role: fieldset.dataset.contributor,
     layout: 'grid',
     rows: [...fieldset.querySelectorAll('label')].filter(label => !label.closest('.insurance-marks')).map(label => {
-      const field = label.querySelector('input, textarea');
-      return [label.textContent.trim(), formValue(field), field.tagName === 'TEXTAREA'];
+      const field = label.querySelector('input, textarea, select');
+      return [[...label.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join(' ').trim(),
+        formValue(field), field.tagName === 'TEXTAREA', field.type === 'checkbox' ? field.checked : null];
     }),
+    table: typeof tableDefinitions !== 'undefined' && tableDefinitions.has(fieldset) ? {
+      headings: tableDefinitions.get(fieldset),
+      rows: [...fieldset.querySelectorAll('.claim-table tbody tr')].map(row =>
+        [...row.querySelectorAll('input')].map(formValue)).filter(row => row.some(Boolean)),
+    } : null,
     signature: Boolean(fieldset.querySelector('.signature')),
+    signatureOnly: Boolean(fieldset.querySelector('[data-signature-only]')),
     artifacts: typeof marks !== 'undefined' ? marks.get(fieldset) : null,
   }));
 }
@@ -154,6 +162,44 @@ function renderPages(title, sections) {
     text(value, margin + 14, y + 10, 26, true, '#063d55');
     y += 69;
   }
+  function drawTable(section) {
+    const table = section.table;
+    if (!table?.rows.length) return;
+    const x = margin + 16;
+    const width = (1240 - x * 2) / table.headings.length;
+    function cells(values, header) {
+      ctx.font = (header ? '700 17px' : '19px') + ' system-ui, Arial, sans-serif';
+      return values.map(value => wrapText(ctx, value || '—', width - 16));
+    }
+    function row(values, header) {
+      const size = Math.max(...values.map(lines => lines.length)) * 24 + 12;
+      values.forEach((lines, col) => {
+        if (header) {
+          ctx.fillStyle = '#edf5f8';
+          ctx.fillRect(x + col * width,y,width,size);
+        }
+        ctx.strokeStyle = '#aebbc6';
+        ctx.strokeRect(x + col * width,y,width,size);
+        lines.forEach((line,index) => text(line,x + col * width + 8,y + 6 + index * 24,header ? 17 : 19,header));
+      });
+      y += size;
+    }
+    const top = cells(table.headings,true);
+    const topHeight = Math.max(...top.map(lines => lines.length)) * 24 + 12;
+    const output = table.rows.map(values => cells(values,false));
+    const rowHeight = values => Math.max(...values.map(lines => lines.length)) * 24 + 12;
+    if (y + topHeight + rowHeight(output[0]) > height - 105) { nextPage(); heading(section.title + ' (suite)'); }
+    row(top,true);
+    for (const values of output) {
+      if (y + rowHeight(values) > height - 105) {
+        nextPage();
+        heading(section.title + ' (suite)');
+        row(top,true);
+      }
+      row(values,false);
+    }
+    y += 16;
+  }
   nextPage();
   for (const section of sections) {
     if (y + 155 > height - 105) nextPage();
@@ -170,15 +216,28 @@ function renderPages(title, sections) {
       const gap = 36;
       const colWidth = columns.length === 2 ? (innerWidth - gap) / 2 : innerWidth;
       ctx.font = '27px system-ui, Arial, sans-serif';
-      const wrapped = columns.map(([, value]) => wrapText(ctx, value || '—', colWidth));
-      const maxLines = Math.max(...wrapped.map(lines => lines.length));
-      const reserved = 45 + Math.min(maxLines, 15) * 35;
+      const wrapped = columns.map(([, value,, checked]) => checked == null ? wrapText(ctx, value || '—', colWidth) : []);
+      ctx.font = '700 20px system-ui, Arial, sans-serif';
+      const labels = columns.map(([label,,, checked]) => wrapText(ctx, label, colWidth - (checked == null ? 0 : 36)));
+      const reserved = Math.max(...wrapped.map((lines, index) => labels[index].length * 24 + Math.min(lines.length, 15) * 35 + 18));
       if (y + reserved > height - 105) { nextPage(); heading(section.title + ' (suite)'); }
       const top = y;
-      columns.forEach(([label], col) => {
+      columns.forEach(([, , , checked], col) => {
         const x = margin + 16 + col * (colWidth + gap);
-        text(label, x, top, 20, true, '#4e6174');
-        let at = top + 31;
+        if (checked != null) {
+          ctx.strokeStyle = '#063d55';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x,top + 2,23,23);
+          if (checked) {
+            ctx.beginPath();
+            ctx.moveTo(x + 4,top + 13);
+            ctx.lineTo(x + 9,top + 19);
+            ctx.lineTo(x + 20,top + 6);
+            ctx.stroke();
+          }
+        }
+        labels[col].forEach((label,index) => text(label,x + (checked == null ? 0 : 34),top + index * 24,20,true,'#4e6174'));
+        let at = top + labels[col].length * 24 + (checked == null ? 7 : 0);
         for (const line of wrapped[col]) {
           if (at + 36 > height - 105) { nextPage(); heading(section.title + ' (suite)'); at = y; }
           const rtl = /^[\s\p{N}\p{P}]*\p{Script=Arabic}/u.test(line);
@@ -192,10 +251,12 @@ function renderPages(title, sections) {
         y = Math.max(y, at + 14);
       });
     }
+    drawTable(section);
     if (section.signature) {
       if (y + 151 > height - 105) { nextPage(); heading(section.title + ' (suite)'); }
       const boxWidth = (width - margin * 2 - 56) / 2;
-      for (const [index, [kind, label]] of [['signature','Signature'],['stamp','Cachet']].entries()) {
+      const signatureFields = section.signatureOnly ? [['signature','Signature de l’assuré']] : [['signature','Signature'],['stamp','Cachet']];
+      for (const [index, [kind, label]] of signatureFields.entries()) {
         const x = margin + 16 + index * (boxWidth + 24);
         text(label, x, y, 21, true, '#4e6174');
         ctx.strokeStyle = '#9fadb9';

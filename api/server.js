@@ -19,6 +19,7 @@ const employment = require('../lib/employment');
 const insuranceDelivery = require('../lib/insurance-delivery');
 const workspaceSummary = require('../lib/workspace-summary');
 const providerLocation = require('../lib/provider-location');
+const labServices = require('../lib/lab-services');
 const { specialtyCatalog, specialtyLabel } = require('../public/js/specialties');
 const { isTeamRole, isEmailRequiredForRole, hashPassword, comparePassword, signToken, requireAuth, requireRole } = require('../lib/auth');
 
@@ -69,6 +70,7 @@ app.use('/api/employment', employment);
 app.use('/api/insurance-delivery', insuranceDelivery);
 app.use('/api/workspace-summary', workspaceSummary);
 app.use('/api/provider-location', providerLocation);
+app.use('/api/lab-services', labServices);
 
 function evidenceNoCache(req, res, next) {
   res.set('Cache-Control', 'no-store');

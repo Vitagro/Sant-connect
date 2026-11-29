@@ -113,6 +113,11 @@ document.addEventListener('DOMContentLoaded', () => {
     ]);
     const location = input(choice.element, 'Lieu ou nom recherché', 'location');
     location.placeholder = 'Ex. Marrakech ou Guéliz';
+    const labSpecialty = kind === 'labo' ? select(choice.element, 'Spécialité du laboratoire', 'labSpecialty', []) : null;
+    if (labSpecialty) labGuide.fill(labSpecialty);
+    const labDetails = node('div');
+    labDetails.className = 'lab-profile-summary';
+    labDetails.hidden = true;
     const picker = select(choice.element, labels[kind], 'providerId', [['', 'Choisir un professionnel']]);
     picker.required = true;
     let latest = 0;
@@ -130,19 +135,26 @@ document.addEventListener('DOMContentLoaded', () => {
       picker.replaceChildren(new Option('Sélectionner un résultat', ''));
       const byGps = mode.value === 'gps';
       const matches = providerGeo.list(entries.filter(entry =>
+        (!labSpecialty?.value || entry.lab_service?.specialties?.includes(labSpecialty.value)) &&
         providerGeo.matches(entry, mode.value, byGps ? '' : location.value)), byGps);
       for (const entry of matches) picker.add(new Option(providerGeo.label(entry), entry.id));
       if (matches.some(entry => entry.id === selection)) picker.value = selection;
-      providerGeo.mapLink(map, entries.find(entry => entry.id === picker.value));
+      showSelection();
       localStatus.textContent = matches.length ? (byGps && providerGeo.hasPatientPosition()
         ? 'Classement par distance à vol d’oiseau. Les lieux sans GPS apparaissent ensuite.' : '') :
         'Aucun professionnel correspondant à cette recherche.';
+    }
+    function showSelection() {
+      const selected = entries.find(entry => entry.id === picker.value);
+      providerGeo.mapLink(map, selected);
+      labGuide.display(labDetails, selected?.lab_service);
     }
     async function readProviders() {
       const run = ++latest;
       loaded = true;
       picker.disabled = true;
       map.hidden = true;
+      labGuide.display(labDetails);
       localStatus.textContent = 'Recherche en cours…';
       try {
         const results = await api('/directory?' + new URLSearchParams({ kind }));
@@ -175,10 +187,11 @@ document.addEventListener('DOMContentLoaded', () => {
     updateMode();
     proximityPickers.set(picker, () => { if (loaded && !picker.disabled) renderProviders(); });
     picker.addEventListener('focus', () => { if (!loaded) void readProviders(); });
-    picker.addEventListener('change', () => providerGeo.mapLink(map, entries.find(entry => entry.id === picker.value)));
+    picker.addEventListener('change', showSelection);
+    labSpecialty?.addEventListener('change', () => { if (loaded && !picker.disabled) renderProviders(); });
     choice.element.insertBefore(lookup, picker.parentNode);
     choice.element.insertBefore(gps, picker.parentNode);
-    choice.element.append(map, localStatus);
+    choice.element.append(map, labDetails, localStatus);
     choice.finish();
   }
 

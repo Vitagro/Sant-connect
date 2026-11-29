@@ -10,6 +10,9 @@
   const picker = document.getElementById('patient-directory-picker');
   const result = document.getElementById('patient-directory-status');
   const map = document.getElementById('patient-directory-map');
+  const labSpecialty = document.getElementById('patient-lab-specialty');
+  const labDetails = document.getElementById('patient-lab-details');
+  labGuide.fill(labSpecialty);
   const nearest = document.getElementById('patient-directory-gps');
   const professionalRoles = ['medecin','pharmacie','labo'];
   let entries = [];
@@ -83,16 +86,24 @@
     finally { save.disabled = gps.disabled = false; }
   });
 
+  function showSelection() {
+    const selected = shown.find(item => item.id === picker.value);
+    providerGeo.mapLink(map, selected);
+    labGuide.display(labDetails, selected?.lab_service);
+  }
+
   function renderDirectory() {
     const previous = picker.value;
     const mode = search.elements.mode.value;
     const byGps = mode === 'gps';
+    const labFilter = search.elements.kind.value === 'labo' ? labSpecialty.value : '';
     shown = providerGeo.list(entries.filter(item =>
+      (!labFilter || item.lab_service?.specialties?.includes(labFilter)) &&
       providerGeo.matches(item, mode, byGps ? '' : search.elements.area.value, specialtyLabel(item.specialty,currentLang))), byGps);
     picker.replaceChildren(new Option(shown.length ? 'Choisir un professionnel' : 'Aucun résultat', ''));
     for (const item of shown) picker.add(new Option(providerGeo.label(item),item.id));
     if (shown.some(item => item.id === previous)) picker.value = previous;
-    providerGeo.mapLink(map, shown.find(item => item.id === picker.value));
+    showSelection();
     if (byGps && providerGeo.hasPatientPosition() && shown.length) {
       result.textContent = shown.some(item => item.km !== null)
         ? 'Distances à vol d’oiseau. Les professionnels sans point GPS sont listés ensuite.'
@@ -105,6 +116,7 @@
     entries = [];
     picker.replaceChildren(new Option('Recherche en cours…',''));
     providerGeo.mapLink(map);
+    labGuide.display(labDetails);
     result.textContent = '';
     const kind = search.elements.kind.value;
     const endpoint = kind === 'medecin' ? '/appointments/doctors' : '/care/directory?' + new URLSearchParams({ kind });
@@ -127,8 +139,12 @@
   search.elements.mode.addEventListener('change', modeChanged);
   search.addEventListener('submit', event => { event.preventDefault(); void directorySearch(); });
   modeChanged();
-  search.elements.kind.addEventListener('change', () => void directorySearch());
-  picker.addEventListener('change', () => providerGeo.mapLink(map, shown.find(item => item.id === picker.value)));
+  search.elements.kind.addEventListener('change', () => {
+    labSpecialty.parentElement.hidden = search.elements.kind.value !== 'labo';
+    void directorySearch();
+  });
+  labSpecialty.addEventListener('change',renderDirectory);
+  picker.addEventListener('change',showSelection);
   nearest.addEventListener('click', async () => {
     nearest.disabled = true;
     try { await providerGeo.locatePatient(); await directorySearch(); }

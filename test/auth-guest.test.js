@@ -81,7 +81,7 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   assert.match(home, /class="container hidden" id="app-root"/);
   for (const [method, route] of [
     ['GET', '/api/employment/inbox'], ['POST', '/api/employment/admin/assign'], ['GET', '/api/care/dashboard'], ['POST', '/api/care/prescriptions'], ['GET', '/api/appointments/doctors'], ['PUT', '/api/appointments/schedule'], ['GET', '/api/team'], ['POST', '/api/team'], ['PATCH', '/api/team/invalid'], ['GET', '/api/ordonnances'], ['GET', '/api/pharmacies'], ['GET', '/api/laboratoires'],
-    ['GET', '/api/provider-location'], ['PUT', '/api/provider-location'], ['GET', '/api/workspace-summary'], ['GET', '/api/auth/me'], ['GET', '/api/evidence/topics'],
+    ['GET', '/api/lab-services'], ['PUT', '/api/lab-services'], ['GET', '/api/provider-location'], ['PUT', '/api/provider-location'], ['GET', '/api/workspace-summary'], ['GET', '/api/auth/me'], ['GET', '/api/evidence/topics'],
     ['GET', '/api/evidence?topic=diabetes&mode=standard'],
     ['POST', '/api/ordonnances'], ['POST', '/api/confirmations/pharmacie'],
     ['POST', '/api/confirmations/labo'], ['POST', '/api/paiements/initier'],

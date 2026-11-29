@@ -68,3 +68,10 @@ fieldset[hidden]{display:none!important}
 .claim-table th{background:#edf5f8}
 .claim-table button{padding:4px 6px;font-size:.8rem}
 @media print{.claim-table{min-width:0}.claim-table-scroll{overflow:visible}}
+.claim-attachments{margin-block:14px;padding:14px;background:white;border:1px solid #9fadb9;border-radius:8px}
+.claim-attachments h2{font-size:1.1rem;margin:0}
+#claim-attachment-list{padding:0;list-style:none}
+#claim-attachment-list li,.attachment-preview-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:5px}
+#claim-attachment-list span{min-width:0;overflow-wrap:anywhere}
+#claim-attachment-preview canvas{display:block;width:min(100%,520px);height:auto;border:1px solid #9fadb9}
+#claim-attachment-preview[hidden],#claim-attachment-status:empty{display:none}

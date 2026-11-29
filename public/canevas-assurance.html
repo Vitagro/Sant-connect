@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; worker-src 'self'; font-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
   <title>Canevas assurance — SantéConnect</title>
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="stylesheet" href="/css/canevas-assurance.css">
   <script src="/api/document-assets/pdf-lib.min.js" defer></script>
   <script src="/js/canevas-assurance.js" defer></script>
   <script src="/js/insurance-specialty-forms.js" defer></script>
+  <script src="/js/insurance-attachments.js" defer></script>
   <script src="/js/insurance-marks-delivery.js" defer></script>
 </head>
 <body>
@@ -113,6 +114,30 @@
         <label>Autres pièces<textarea rows="2" maxlength="500"></textarea></label>
       </fieldset>
     </form>
+    <section class="claim-attachments screen-only" aria-labelledby="claim-attachments-title">
+      <h2 id="claim-attachments-title">Pièces justificatives à joindre</h2>
+      <p>Ajoutez les photos ou scans utiles au dossier. Les pièces restent dans cet onglet jusqu’à l’envoi que vous confirmez. Formats PDF, JPG et PNG. Maximum 5 fichiers, 4 Mo par fichier et 5 pages de justificatifs au total.</p>
+      <div class="grid">
+        <label for="claim-attachment-kind">Type de pièce<select id="claim-attachment-kind">
+          <option value="notice">Notice de médicament</option>
+          <option value="barcode">Code-barres, vignette ou emballage</option>
+          <option value="result">Résultat d’analyse ou compte rendu</option>
+          <option value="invoice">Facture ou justificatif de paiement</option>
+          <option value="prescription">Ordonnance ou prescription optique</option>
+          <option value="official">Formulaire officiel ou accord préalable</option>
+          <option value="other">Autre justificatif</option>
+        </select></label>
+        <label for="claim-attachment-files">Sélectionner les fichiers<input type="file" id="claim-attachment-files" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" multiple></label>
+      </div>
+      <p id="claim-attachment-status" role="status"></p>
+      <ul id="claim-attachment-list"></ul>
+      <div id="claim-attachment-preview" hidden><div class="attachment-preview-actions">
+        <button id="claim-attachment-prev" class="secondary" type="button">Page précédente</button>
+        <span id="claim-attachment-page"></span>
+        <button id="claim-attachment-next" class="secondary" type="button">Page suivante</button>
+        <button id="claim-attachment-close" class="secondary" type="button">Fermer l’aperçu</button>
+      </div><canvas aria-label="Aperçu de la pièce justificative" role="img"></canvas></div>
+    </section>
     <details id="insurance-delivery" class="screen-only">
       <summary>Envoyer à la mutuelle et suivre les dépôts</summary>
       <p id="delivery-status" role="status"></p>
@@ -125,7 +150,7 @@
         <label>Mutuelle destinataire<select name="recipient" required></select></label>
         <label>Affiliation employeur<select name="employment"><option value="">Dépôt individuel auprès de la mutuelle</option></select></label>
         <p>Pour un dossier salarié, choisissez votre affiliation. Votre visa transmet le dossier à la validation administrative du RH.</p>
-        <label class="delivery-consent"><input type="checkbox" name="consent" required> J’ai relu et je vise le dossier, pièces jointes comprises. J’autorise son envoi à cette mutuelle.</label>
+        <label class="delivery-consent"><input type="checkbox" name="consent" required> J’ai relu et je vise le dossier, y compris les justificatifs ajoutés. J’autorise son envoi à cette mutuelle.</label>
         <button type="submit">Envoyer à la mutuelle</button>
       </form>
       <h2 id="delivery-list-title" hidden>Dossiers</h2>

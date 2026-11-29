@@ -148,6 +148,17 @@
 
 <div class="container hidden" id="app-root">
 
+  <section class="card role-home" id="role-home" aria-labelledby="role-home-title" hidden>
+    <div class="card-body">
+      <div class="role-home-header">
+        <h1 id="role-home-title"></h1>
+        <button class="btn btn-outline" id="role-home-refresh" type="button">Actualiser</button>
+      </div>
+      <p id="role-home-status" role="status"></p>
+      <div id="role-home-actions" class="role-home-grid"></div>
+    </div>
+  </section>
+
   <section class="card research-entry" aria-labelledby="research-entry-title">
     <div class="card-header">
       <div class="card-header-icon" aria-hidden="true">🔎</div>
@@ -1023,6 +1034,7 @@
 <script src="js/appointments.js"></script>
 <script src="js/care-flow.js"></script>
 <script src="js/employment.js"></script>
+<script src="js/role-home.js"></script>
 
 <!-- ── VITA TECH FOOTER ── -->
 <footer style="background:#063D55;color:rgba(255,255,255,.55);text-align:center;padding:18px 24px;font-size:11px;border-top:2px solid #00C9A7;margin-top:0">

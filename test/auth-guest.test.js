@@ -20,11 +20,17 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   let rejectAccount = false;
   let cleanup = 0;
   let calls = 0;
+  const countQueries = new Map();
   const database = createServer(async (req, res) => {
     calls++;
     const url = new URL(req.url, 'http://localhost');
     const table = url.pathname.split('/').at(-1);
     res.setHeader('Content-Type', 'application/json');
+    if (req.method === 'HEAD') {
+      countQueries.set(table, url.searchParams);
+      res.setHeader('Content-Range', '0-2/3');
+      return res.end();
+    }
     if (req.method === 'GET' && table === 'users') {
       if (failLookup) {
         res.statusCode = 401;
@@ -75,7 +81,7 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   assert.match(home, /class="container hidden" id="app-root"/);
   for (const [method, route] of [
     ['GET', '/api/employment/inbox'], ['POST', '/api/employment/admin/assign'], ['GET', '/api/care/dashboard'], ['POST', '/api/care/prescriptions'], ['GET', '/api/appointments/doctors'], ['PUT', '/api/appointments/schedule'], ['GET', '/api/team'], ['POST', '/api/team'], ['PATCH', '/api/team/invalid'], ['GET', '/api/ordonnances'], ['GET', '/api/pharmacies'], ['GET', '/api/laboratoires'],
-    ['GET', '/api/auth/me'], ['GET', '/api/evidence/topics'],
+    ['GET', '/api/workspace-summary'], ['GET', '/api/auth/me'], ['GET', '/api/evidence/topics'],
     ['GET', '/api/evidence?topic=diabetes&mode=standard'],
     ['POST', '/api/ordonnances'], ['POST', '/api/confirmations/pharmacie'],
     ['POST', '/api/confirmations/labo'], ['POST', '/api/paiements/initier'],
@@ -124,6 +130,18 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   assert.equal((await fetch(base + '/api/appointments/doctors', { headers })).status, 401);
   assert.equal((await fetch(base + '/api/care/prescriptions', { method: 'POST', headers: patientHeaders })).status, 403);
   assert.equal((await fetch(base + '/api/employment/inbox', { headers: patientHeaders })).status, 403);
+  const overview = await fetch(base + '/api/workspace-summary?patient_id=other', { headers: patientHeaders });
+  assert.equal(overview.status, 200);
+  assert.equal(overview.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await overview.json(), {
+    counts: { appointments: 3, insurance: 3, affiliations: 3, notifications: 3 }, partial: false,
+  });
+  for (const [table, column] of [
+    ['appointment_slots', 'patient_id'], ['mutual_submissions', 'sender_id'],
+    ['employment_verifications', 'patient_id'], ['care_notifications', 'recipient_id'],
+  ]) {
+    assert.equal(countQueries.get(table).get(column), 'eq.' + user.id);
+  }
   const patientMenu = await fetch(base + '/api/evidence/topics', { headers: patientHeaders });
   assert.equal(patientMenu.status, 200);
   assert.ok((await patientMenu.json()).questions.some(question => question.id === 'patient-sleep'));

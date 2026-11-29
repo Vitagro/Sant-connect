@@ -16,6 +16,7 @@ function setLang(l) {
   document.getElementById('lang-' + l).classList.add('active');
   applyTranslations();
   rebuildDynamicLists();
+  window.dispatchEvent(new Event('santeconnect-language'));
 }
 
 function t(key) {

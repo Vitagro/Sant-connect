@@ -99,7 +99,8 @@ for (const caption of form.querySelectorAll('.signature')) {
   marks.set(fieldset, {});
   const grid = document.createElement('div');
   grid.className = 'insurance-marks';
-  grid.append(newMark(fieldset, 'signature', 'Signature'), newMark(fieldset, 'stamp', 'Cachet'));
+  grid.append(newMark(fieldset, 'signature', 'Signature'));
+  if (!caption.hasAttribute('data-signature-only')) grid.append(newMark(fieldset, 'stamp', 'Cachet'));
   caption.after(grid);
 }
 
@@ -215,16 +216,18 @@ contribute.addEventListener('click', async () => {
     deliveryStatus.textContent = 'Sélectionnez une ordonnance.';
     return;
   }
-  const fieldset = form.querySelector('[data-contributor="' + careRole + '"]');
-  const index = Array.from(form.querySelectorAll('fieldset')).indexOf(fieldset);
-  if (index < 0 || ![...fieldset.querySelectorAll('input[type=text],textarea')].some(field => field.value.trim())) {
+  const sections = fullSections().filter(section => section.role === careRole);
+  const filled = section => section.rows.some(([, value,, checked]) => checked === true || (checked == null && value)) ||
+    section.table?.rows.length || Object.values(section.artifacts || {}).some(mark => mark.filled);
+  const completed = sections.filter(filled);
+  if (!completed.length) {
     deliveryStatus.textContent = 'Remplissez votre rubrique avant de l’envoyer.';
     return;
   }
   if (!window.confirm('Mettre cette rubrique à disposition du patient pour revue et visa ?')) return;
   contribute.disabled = true;
   try {
-    const pages = claimPages([fullSections()[index]]);
+    const pages = claimPages(completed);
     await deliveryFetch('/contributions', { method: 'POST', body: JSON.stringify({ prescriptionId: selectedOrder.value, pages }) });
     deliveryStatus.textContent = 'Rubrique soumise. Le patient peut la relire dans son dossier.';
   } catch (error) { deliveryStatus.textContent = error.message; }

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/css/canevas-assurance.css">
   <script src="/api/document-assets/pdf-lib.min.js" defer></script>
   <script src="/js/canevas-assurance.js" defer></script>
+  <script src="/js/insurance-specialty-forms.js" defer></script>
   <script src="/js/insurance-marks-delivery.js" defer></script>
 </head>
 <body>
@@ -27,13 +28,47 @@
       <a href="https://www.cnops.org.ma/mon_compte" target="_blank" rel="noopener noreferrer">Espace assuré CNOPS</a>
     </div>
     <p class="screen-only" id="insurance-status" role="status"></p>
+    <div class="claim-category screen-only">
+      <label for="claim-category">Type de dossier
+        <select id="claim-category">
+          <option value="general">Soins courants / maladie</option>
+          <option value="dental">Soins dentaires</option>
+          <option value="optical">Optique</option>
+          <option value="biology">Biologie médicale</option>
+          <option value="imaging">Radiologie et imagerie</option>
+          <option value="paramedical">Soins paramédicaux et rééducation</option>
+          <option value="hospital">Hospitalisation et chirurgie</option>
+        </select>
+      </label>
+      <p>Chaque type affiche sa propre grille. Les changements de type conservent votre saisie dans cet onglet.</p>
+    </div>
     <form id="insurance-template" autocomplete="off">
+      <fieldset><legend>Nature du dossier</legend>
+        <div class="grid">
+          <label>Numéro de dossier<input name="case-number" type="text" maxlength="80"></label>
+          <label>Type de dossier<input name="case-type" type="text" value="Soins courants / maladie" readonly></label>
+        </div>
+        <div class="checklist">
+          <label><input type="checkbox" name="prior-agreement"> Demande d’entente préalable</label>
+          <label><input type="checkbox" name="executed"> Exécution des soins</label>
+          <label><input type="checkbox" name="care-illness"> Maladie</label>
+          <label><input type="checkbox" name="care-accident"> Accident</label>
+          <label><input type="checkbox" name="care-maternity"> Maternité</label>
+          <label><input type="checkbox" name="care-hospital"> Hospitalisation</label>
+        </div>
+      </fieldset>
       <fieldset><legend>Assuré et bénéficiaire</legend>
         <div class="grid">
           <label>Assureur, mutuelle ou organisme<input name="insurer" type="text" maxlength="120"></label>
-          <label>Nº d’adhérent ou de contrat<input name="member" type="text" maxlength="120"></label>
+          <label>Nº d’immatriculation, d’adhérent ou de contrat<input name="member" type="text" maxlength="120"></label>
           <label>Nom et prénom de l’assuré<input name="insured" type="text" maxlength="120"></label>
           <label>Nom et prénom du bénéficiaire si différent<input name="beneficiary" type="text" maxlength="120"></label>
+          <label>CIN de l’assuré, si exigée<input name="insured-id" type="text" maxlength="30"></label>
+          <label>Adresse de l’assuré<input name="insured-address" type="text" maxlength="160"></label>
+          <label>Naissance du bénéficiaire, si exigée<input name="beneficiary-birth" type="date"></label>
+          <label>CIN du bénéficiaire, si exigée<input name="beneficiary-id" type="text" maxlength="30"></label>
+          <label>Sexe du bénéficiaire, si exigé<select name="beneficiary-sex"><option value="">—</option><option>Féminin</option><option>Masculin</option></select></label>
+          <label>Lien avec l’assuré<select name="beneficiary-link"><option value="">—</option><option>L’assuré lui-même</option><option>Conjoint</option><option>Enfant</option><option>Autre ayant droit</option></select></label>
           <label>Date de début des soins<input name="first-date" type="date" maxlength="120"></label>
           <label>Référence d’accord préalable, si applicable<input name="approval" type="text" maxlength="120"></label>
         </div>
@@ -41,6 +76,7 @@
     <fieldset data-contributor="medecin"><legend>Médecin ou prescripteur</legend>
       <div class="grid"><label>Nom du professionnel ou de l’établissement<input name="doctor-name" type="text" maxlength="120"></label><label>Identifiant professionnel / INPE si applicable<input name="doctor-id" type="text" maxlength="120"></label><label>Date de la prestation<input name="doctor-date" type="date" maxlength="120"></label><label>Référence de l’ordonnance ou de la facture<input name="doctor-ref" type="text" maxlength="120"></label><label>Montant acquitté (MAD)<input name="doctor-amount" type="text" inputmode="decimal" maxlength="12"></label></div>
       <label>Actes réalisés et référence de la prescription<textarea name="doctor-services" rows="3" maxlength="500"></textarea></label>
+      <div class="grid"><label>INPE de l’établissement, si applicable<input name="doctor-facility-inpe" type="text" maxlength="50"></label><label>Code CIM-10 renseigné par le médecin, si exigé<input name="doctor-icd" type="text" maxlength="20"></label></div>
       <p class="signature">Signature et cachet</p>
     </fieldset>
     <fieldset data-contributor="pharmacie"><legend>Pharmacie</legend>
@@ -58,13 +94,22 @@
       <label>Actes ou prestations réalisés<textarea name="other-services" rows="3" maxlength="500"></textarea></label>
       <p class="signature">Signature et cachet</p>
     </fieldset>
-      <fieldset><legend>Pièces préparées</legend>
+      <fieldset data-claim-table="excluded"><legend>Prestations hors prise en charge, si applicable</legend></fieldset>
+      <fieldset><legend>Déclaration de l’assuré</legend>
+        <div class="checklist"><label><input type="checkbox" name="insured-declaration"> J’atteste l’exactitude des renseignements fournis</label></div>
+        <div class="grid"><label>Fait à<input name="signed-city" type="text" maxlength="80"></label><label>Date de signature<input name="signed-date" type="date"></label></div>
+        <p class="signature" data-signature-only>Signature de l’assuré</p>
+      </fieldset>
+      <fieldset data-attachments><legend>Pièces préparées</legend>
         <div class="checklist">
           <label><input type="checkbox"> Formulaire officiel</label>
           <label><input type="checkbox"> Ordonnance</label>
           <label><input type="checkbox"> Factures et justificatifs de paiement</label>
           <label><input type="checkbox"> Accord préalable, si applicable</label>
+          <label><input type="checkbox"> Codes-barres ou justificatifs des produits, si demandés</label>
+          <label><input type="checkbox"> Compte rendu, si demandé</label>
         </div>
+        <label>Nombre total de pièces jointes<input name="attachment-count" type="number" min="0" max="999"></label>
         <label>Autres pièces<textarea rows="2" maxlength="500"></textarea></label>
       </fieldset>
     </form>

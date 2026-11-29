@@ -59,3 +59,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #delivery-list button{margin-inline-start:8px}
 @media(max-width:550px){.insurance-marks{grid-template-columns:1fr}}
 @media print{.insurance-mark input,.insurance-mark button,.insurance-mark [role=status]{display:none!important}.insurance-marks{grid-template-columns:1fr 1fr}}
+.claim-category{border:1px solid #aebbc6;border-radius:8px;background:white;padding:12px;margin:12px 0}
+.claim-category select,form select{font:inherit;max-width:100%;background:white;color:inherit;border:1px solid #aebbc6;border-radius:4px;padding:6px}
+fieldset[hidden]{display:none!important}
+.claim-table-scroll{overflow-x:auto;margin:10px 0}
+.claim-table{width:100%;min-width:610px;border-collapse:collapse;font-size:.83rem}
+.claim-table td,.claim-table th{border:1px solid #9fadb9;padding:4px;text-align:start}
+.claim-table th{background:#edf5f8}
+.claim-table button{padding:4px 6px;font-size:.8rem}
+@media print{.claim-table{min-width:0}.claim-table-scroll{overflow:visible}}

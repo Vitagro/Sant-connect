@@ -108,7 +108,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!fields.providerId) throw new Error('Sélectionnez un professionnel dans les résultats.');
       await write('/requests', { prescriptionId: order.id, kind, providerId: fields.providerId }, 'POST', 'Demande envoyée.');
     });
-    const location = input(choice.element, 'Ville ou adresse', 'location');
+    const mode = select(choice.element, 'Mode de recherche', 'mode', [
+      ['all','Nom, ville ou adresse'], ['gps','Autour de moi (GPS)'], ['district','Par quartier'], ['street','Par boulevard ou rue'],
+    ]);
+    const location = input(choice.element, 'Lieu ou nom recherché', 'location');
     location.placeholder = 'Ex. Marrakech ou Guéliz';
     const picker = select(choice.element, labels[kind], 'providerId', [['', 'Choisir un professionnel']]);
     picker.required = true;
@@ -125,10 +128,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderProviders() {
       const selection = picker.value;
       picker.replaceChildren(new Option('Sélectionner un résultat', ''));
-      for (const entry of providerGeo.list(entries)) picker.add(new Option(providerGeo.label(entry), entry.id));
-      if (entries.some(entry => entry.id === selection)) picker.value = selection;
+      const byGps = mode.value === 'gps';
+      const matches = providerGeo.list(entries.filter(entry =>
+        providerGeo.matches(entry, mode.value, byGps ? '' : location.value)), byGps);
+      for (const entry of matches) picker.add(new Option(providerGeo.label(entry), entry.id));
+      if (matches.some(entry => entry.id === selection)) picker.value = selection;
       providerGeo.mapLink(map, entries.find(entry => entry.id === picker.value));
-      localStatus.textContent = entries.length ? (providerGeo.hasPatientPosition()
+      localStatus.textContent = matches.length ? (byGps && providerGeo.hasPatientPosition()
         ? 'Classement par distance à vol d’oiseau. Les lieux sans GPS apparaissent ensuite.' : '') :
         'Aucun professionnel correspondant à cette recherche.';
     }
@@ -139,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
       map.hidden = true;
       localStatus.textContent = 'Recherche en cours…';
       try {
-        const results = await api('/directory?' + new URLSearchParams({ kind, location: location.value }));
+        const results = await api('/directory?' + new URLSearchParams({ kind }));
         if (run !== latest) return;
         entries = results;
         renderProviders();
@@ -159,6 +165,14 @@ document.addEventListener('DOMContentLoaded', () => {
       catch (error) { localStatus.textContent = error.message; }
       finally { gps.disabled = false; }
     });
+    function updateMode() {
+      location.parentElement.hidden = mode.value === 'gps';
+      gps.hidden = mode.value !== 'gps';
+      location.placeholder = mode.value === 'district' ? 'Ex. Agdal' : mode.value === 'street' ? 'Ex. boulevard Mohammed V' : 'Ex. Rabat';
+      if (loaded && !picker.disabled) renderProviders();
+    }
+    mode.addEventListener('change', updateMode);
+    updateMode();
     proximityPickers.set(picker, () => { if (loaded && !picker.disabled) renderProviders(); });
     picker.addEventListener('focus', () => { if (!loaded) void readProviders(); });
     picker.addEventListener('change', () => providerGeo.mapLink(map, entries.find(entry => entry.id === picker.value)));

@@ -14,11 +14,20 @@ const providerGeo = (() => {
     return 6371 * 2 * Math.asin(Math.sqrt(Math.min(1, a)));
   }
 
-  function list(entries) {
+  function list(entries, useGps = true) {
     return entries.map(entry => {
       const point = coordinates(entry);
-      return { ...entry, km: patientPosition && point ? distance(patientPosition, point) : null };
+      return { ...entry, km: useGps && patientPosition && point ? distance(patientPosition, point) : null };
     }).sort((a,b) => (a.km ?? Infinity) - (b.km ?? Infinity) || a.name.localeCompare(b.name, 'fr'));
+  }
+
+  function matches(entry, mode, query, specialty = '') {
+    const normalize = value => String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+    const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+    const target = mode === 'district' ? entry.district || entry.address :
+      mode === 'street' ? entry.street || entry.address : [entry.name,entry.city,entry.address,entry.district,entry.street,specialty].join(' ');
+    const haystack = normalize(target);
+    return terms.every(term => haystack.includes(term));
   }
 
   function label(entry) {
@@ -59,5 +68,5 @@ const providerGeo = (() => {
     window.dispatchEvent(new Event('santeconnect-location'));
   }
 
-  return { list, label, mapLink, locate, locatePatient, hasPatientPosition: () => patientPosition !== null };
+  return { list, matches, label, mapLink, locate, locatePatient, hasPatientPosition: () => patientPosition !== null };
 })();

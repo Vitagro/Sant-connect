@@ -98,6 +98,11 @@ document.addEventListener('DOMContentLoaded', () => {
     container.append(node('h4', title), list);
   }
 
+  const proximityPickers = new WeakMap();
+  window.addEventListener('santeconnect-location', () => {
+    for (const picker of panel.querySelectorAll('select[name="providerId"]')) proximityPickers.get(picker)?.();
+  });
+
   function sendChooser(container, order, kind) {
     const choice = form(container, 'Choisir un professionnel par ville ou adresse', 'Confirmer et envoyer', async fields => {
       if (!fields.providerId) throw new Error('Sélectionnez un professionnel dans les résultats.');
@@ -105,24 +110,61 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const location = input(choice.element, 'Ville ou adresse', 'location');
     location.placeholder = 'Ex. Marrakech ou Guéliz';
-    const picker = select(choice.element, labels[kind], 'providerId', [['', 'Rechercher un professionnel']]);
+    const picker = select(choice.element, labels[kind], 'providerId', [['', 'Choisir un professionnel']]);
     picker.required = true;
     let latest = 0;
+    let entries = [];
+    let loaded = false;
     const localStatus = node('p');
     localStatus.setAttribute('role', 'status');
-    const lookup = button('Rechercher dans l’annuaire', async () => {
-      const run = ++latest;
+    const map = node('a', 'Ouvrir l’itinéraire dans Maps');
+    map.className = 'btn btn-outline';
+    map.target = '_blank';
+    map.rel = 'noopener noreferrer';
+    map.hidden = true;
+    function renderProviders() {
+      const selection = picker.value;
       picker.replaceChildren(new Option('Sélectionner un résultat', ''));
+      for (const entry of providerGeo.list(entries)) picker.add(new Option(providerGeo.label(entry), entry.id));
+      if (entries.some(entry => entry.id === selection)) picker.value = selection;
+      providerGeo.mapLink(map, entries.find(entry => entry.id === picker.value));
+      localStatus.textContent = entries.length ? (providerGeo.hasPatientPosition()
+        ? 'Classement par distance à vol d’oiseau. Les lieux sans GPS apparaissent ensuite.' : '') :
+        'Aucun professionnel correspondant à cette recherche.';
+    }
+    async function readProviders() {
+      const run = ++latest;
+      loaded = true;
+      picker.disabled = true;
+      map.hidden = true;
       localStatus.textContent = 'Recherche en cours…';
       try {
         const results = await api('/directory?' + new URLSearchParams({ kind, location: location.value }));
         if (run !== latest) return;
-        for (const entry of results) picker.add(new Option([entry.name, entry.city, entry.address].filter(Boolean).join(' · '), entry.id));
-        localStatus.textContent = results.length ? '' : 'Aucun professionnel correspondant à cette recherche.';
-      } catch (error) { if (run === latest) localStatus.textContent = error.message; }
+        entries = results;
+        renderProviders();
+      } catch (error) {
+        if (run === latest) {
+          loaded = false;
+          entries = [];
+          picker.replaceChildren(new Option('Sélectionner un résultat', ''));
+          localStatus.textContent = error.message;
+        }
+      } finally { if (run === latest) picker.disabled = false; }
+    }
+    const lookup = button('Rechercher dans l’annuaire', readProviders);
+    const gps = button('Trier par proximité', async () => {
+      gps.disabled = true;
+      try { await providerGeo.locatePatient(); await readProviders(); }
+      catch (error) { localStatus.textContent = error.message; }
+      finally { gps.disabled = false; }
     });
+    proximityPickers.set(picker, () => { if (loaded && !picker.disabled) renderProviders(); });
+    picker.addEventListener('focus', () => { if (!loaded) void readProviders(); });
+    picker.addEventListener('change', () => providerGeo.mapLink(map, entries.find(entry => entry.id === picker.value)));
     choice.element.insertBefore(lookup, picker.parentNode);
-    choice.element.append(localStatus);
+    choice.element.insertBefore(gps, picker.parentNode);
+    choice.element.append(map, localStatus);
     choice.finish();
   }
 

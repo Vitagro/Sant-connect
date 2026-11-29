@@ -5,18 +5,18 @@
   const refresh = document.getElementById('role-home-refresh');
   const status = document.getElementById('role-home-status');
   const words = {
-    fr: ['Mon espace','Actualiser','Rendez-vous','Ordonnances et suivi','Dossiers d’assurance','Emploi et affiliation','Mon équipe','Recherche médicale','Sécurité du compte','Gestion des comptes','à venir','aujourd’hui','non lues','à traiter','en attente','sans accusé de réception','Certains chiffres sont momentanément indisponibles.'],
-    en: ['My workspace','Refresh','Appointments','Prescriptions and follow-up','Insurance files','Employment and coverage','My team','Medical research','Account security','Manage accounts','upcoming','today','unread','to process','pending','awaiting receipt','Some totals are temporarily unavailable.'],
-    ar: ['مساحتي','تحديث','المواعيد','الوصفات والمتابعة','ملفات التأمين','العمل والانخراط','فريقي','البحث الطبي','أمان الحساب','إدارة الحسابات','قادمة','اليوم','غير مقروءة','قيد المعالجة','قيد الانتظار','بانتظار تأكيد الاستلام','بعض الأعداد غير متوفرة مؤقتاً.'],
-    darija: ['الفضاء ديالي','حدّث','المواعيد','الوصفات والمتابعة','ملفات التأمين','الخدمة والانخراط','الفريق ديالي','البحث الطبي','أمان الحساب','تسيير الحسابات','جاية','اليوم','ما تقراوش','خاصها المعالجة','كتسنى','كتسنى تأكيد التوصل','شي أعداد ما متوفراش دابا.'],
+    fr: ['Mon espace','Actualiser','Rendez-vous','Ordonnances et suivi','Dossiers d’assurance','Emploi et affiliation','Mon équipe','Recherche médicale','Sécurité du compte','Gestion des comptes','à venir','aujourd’hui','non lues','à traiter','en attente','sans accusé de réception','Certains chiffres sont momentanément indisponibles.','Annuaire et itinéraires','Adresse et GPS'],
+    en: ['My workspace','Refresh','Appointments','Prescriptions and follow-up','Insurance files','Employment and coverage','My team','Medical research','Account security','Manage accounts','upcoming','today','unread','to process','pending','awaiting receipt','Some totals are temporarily unavailable.','Provider directory and directions','Address and GPS'],
+    ar: ['مساحتي','تحديث','المواعيد','الوصفات والمتابعة','ملفات التأمين','العمل والانخراط','فريقي','البحث الطبي','أمان الحساب','إدارة الحسابات','قادمة','اليوم','غير مقروءة','قيد المعالجة','قيد الانتظار','بانتظار تأكيد الاستلام','بعض الأعداد غير متوفرة مؤقتاً.','دليل المهنيين والمسارات','العنوان والموقع'],
+    darija: ['الفضاء ديالي','حدّث','المواعيد','الوصفات والمتابعة','ملفات التأمين','الخدمة والانخراط','الفريق ديالي','البحث الطبي','أمان الحساب','تسيير الحسابات','جاية','اليوم','ما تقراوش','خاصها المعالجة','كتسنى','كتسنى تأكيد التوصل','شي أعداد ما متوفراش دابا.','دليل المهنيين والطريق','العنوان والموقع'],
   };
   const layouts = {
-    patient: ['calendar','care','insurance','employment'],
-    medecin: ['calendar','care','team','insurance'],
+    patient: ['calendar','directory','care','insurance','employment'],
+    medecin: ['calendar','care','team','location','insurance'],
     assistant: ['calendar'],
     infirmier: ['calendar'],
-    pharmacie: ['care','insurance'],
-    labo: ['care','calendar','insurance'],
+    pharmacie: ['care','location','insurance'],
+    labo: ['care','calendar','location','insurance'],
     assurance: ['insurance'],
     rh: ['employment','insurance'],
     super_admin: ['admin','employment'],
@@ -30,6 +30,8 @@
     research: ['/recherche-medicale.html', 7],
     security: ['account-security', 8],
     admin: ['users-table', 9],
+    directory: ['patient-directory', 17],
+    location: ['provider-location', 18],
   };
   let counts = {};
   let partial = false;

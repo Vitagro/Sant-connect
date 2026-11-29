@@ -366,3 +366,5 @@ canvas#sigCanvas{width:100%;height:100px;border:1.5px dashed var(--border-strong
 .role-home-action small{color:var(--text-2,#48626e)}
 #role-home-status:empty{display:none}
 .form-group[hidden]{display:none}
+#patient-directory-picker,#calendar-doctor,#care-flow select{width:100%;min-width:0;max-width:100%}
+#calendar-map[hidden]{display:none}

@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const patient = document.getElementById('calendar-patient');
   const planner = document.getElementById('calendar-planner');
   const doctor = document.getElementById('calendar-doctor');
+  const map = document.getElementById('calendar-map');
+  const nearest = document.getElementById('calendar-nearest');
   const region = document.getElementById('calendar-region');
   const specialty = document.getElementById('calendar-specialty');
   const city = document.getElementById('calendar-city');
@@ -77,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams({ doctor: doctor.value, day: pickDate.value, kind: kind.value });
     available.replaceChildren();
     const selected = directory.find(entry => entry.id === doctor.value);
+    providerGeo.mapLink(map, selected);
     modeInfo.textContent = selected ? [selected.booking ? 'Sur rendez-vous' : '', selected.walk_in ? 'Sans rendez-vous accepté' : ''].filter(Boolean).join(' · ') : '';
     if (selected && !selected.booking) {
       available.append(element('p', 'Ce professionnel reçoit sans réservation en ligne.'));
@@ -177,8 +180,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const matches = directory.filter(entry => (!city.value || entry.city === city.value) && (!region.value || entry.region === region.value) &&
       (kind.value === 'labo' || !specialty.value || entry.specialty === specialty.value));
     doctor.replaceChildren(new Option(matches.length ? 'Sélectionner un professionnel' : 'Aucun professionnel disponible', ''));
-    for (const entry of matches) {
-      const label = [entry.name, specialtyLabel(entry.specialty, currentLang)].filter(Boolean).join(' · ');
+    for (const entry of providerGeo.list(matches)) {
+      const label = [providerGeo.label(entry), specialtyLabel(entry.specialty, currentLang)].filter(Boolean).join(' · ');
       doctor.add(new Option(label, entry.id));
     }
     if (matches.some(entry => entry.id === selected)) doctor.value = selected;
@@ -257,6 +260,15 @@ document.addEventListener('DOMContentLoaded', () => {
   fillSpecialties();
   window.addEventListener('santeconnect-language', fillSpecialties);
   specialty.addEventListener('change', () => { moving = null; applyCity(); void readAvailable(); });
+  window.addEventListener('santeconnect-location', () => { if (panel.open && !patient.hidden) { applyCity(); void readAvailable(); } });
+  nearest.addEventListener('click', async () => {
+    nearest.disabled = true;
+    try {
+      await providerGeo.locatePatient();
+      status.textContent = 'Les distances affichées sont calculées à vol d’oiseau.';
+    } catch (error) { status.textContent = error.message; }
+    finally { nearest.disabled = false; }
+  });
   region.addEventListener('change', () => { moving = null; city.value = ''; applyCity(); void readAvailable(); });
   city.addEventListener('change', () => { moving = null; applyCity(); void readAvailable(); });
   kind.addEventListener('change', () => { moving = null; city.value = ''; preferredProvider = ''; void patientView(''); });

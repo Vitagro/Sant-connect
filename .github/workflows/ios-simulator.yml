@@ -1,0 +1,34 @@
+name: iOS Simulator Build
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'capacitor.config.json'
+      - '.github/workflows/ios-simulator.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run ios:sync
+      - name: Compile for iOS Simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build-ios CODE_SIGNING_ALLOWED=NO build
+      - name: Package iOS Simulator app
+        run: ditto -c -k --keepParent build-ios/Build/Products/Debug-iphonesimulator/App.app SanteConnect-iOS-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SanteConnect-iOS-Simulator
+          path: SanteConnect-iOS-Simulator.zip
+          if-no-files-found: error

@@ -3,7 +3,7 @@
   "appName": "SantéConnect",
   "webDir": "public",
   "server": {
-    "url": "https://sante-connect-xi.vercel.app",
+    "url": "https://santeconnect-vita.vercel.app",
     "cleartext": false,
     "androidScheme": "https"
   },

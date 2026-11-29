@@ -17,6 +17,7 @@ const appointments = require('../lib/appointments');
 const careFlow = require('../lib/care-flow');
 const employment = require('../lib/employment');
 const insuranceDelivery = require('../lib/insurance-delivery');
+const workspaceSummary = require('../lib/workspace-summary');
 const { isTeamRole, isEmailRequiredForRole, hashPassword, comparePassword, signToken, requireAuth, requireRole } = require('../lib/auth');
 
 // Reserve the administrative username for operator-managed accounts.
@@ -64,6 +65,7 @@ app.use('/api/appointments', appointments);
 app.use('/api/care', careFlow);
 app.use('/api/employment', employment);
 app.use('/api/insurance-delivery', insuranceDelivery);
+app.use('/api/workspace-summary', workspaceSummary);
 
 function evidenceNoCache(req, res, next) {
   res.set('Cache-Control', 'no-store');

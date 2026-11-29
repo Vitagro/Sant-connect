@@ -121,7 +121,7 @@
     <div id="auth-error" class="auth-error" role="status"></div>
     <button type="button" id="team-accept-link" class="btn btn-outline">J’ai une invitation d’équipe</button>
     <button type="button" id="guest-continue" class="btn btn-outline" data-t="guest_continue">Continuer sans compte</button>
-    <p><a href="/offres.html">Voir les offres et licences</a> · <a href="/fonctionnement.html">Fonctionnement et accès aux dossiers</a> · <a href="/installer.html">Installer sur mobile</a></p>
+    <p><a href="/offres.html">Voir les offres et licences</a> · <a href="/fonctionnement.html">Fonctionnement et accès aux dossiers</a> · <a href="/installer.html">Installer sur mobile</a> · <a href="/conseils-sante.html">Conseils santé</a></p>
   </div>
 </div>
 
@@ -167,9 +167,12 @@
         <div class="form-group"><label for="patient-directory-kind">Professionnel</label>
           <select id="patient-directory-kind" name="kind"><option value="medecin">Médecin</option><option value="pharmacie">Pharmacie</option><option value="labo">Laboratoire</option></select>
         </div>
-        <div class="form-group"><label for="patient-directory-area">Nom, ville, adresse ou spécialité</label><input id="patient-directory-area" name="area" maxlength="180"></div>
+        <div class="form-group"><label for="patient-directory-mode">Mode de recherche</label>
+          <select id="patient-directory-mode" name="mode"><option value="all">Nom, ville ou spécialité</option><option value="gps">Autour de moi (GPS)</option><option value="district">Par quartier</option><option value="street">Par boulevard ou rue</option></select>
+        </div>
+        <div class="form-group"><label for="patient-directory-area">Lieu ou nom recherché</label><input id="patient-directory-area" name="area" maxlength="180"></div>
         <div><button class="btn btn-outline" type="submit">Rechercher</button>
-          <button class="btn btn-outline" type="button" id="patient-directory-gps">Les plus proches de moi</button></div>
+          <button class="btn btn-outline" type="button" id="patient-directory-gps" hidden>Les plus proches de moi</button></div>
       </form>
       <p>Votre position sert au classement dans cet onglet. L’itinéraire s’ouvre dans Google Maps.</p>
       <div class="form-group"><label for="patient-directory-picker">Résultats</label><select id="patient-directory-picker"></select></div>
@@ -185,6 +188,10 @@
       <div class="form-group"><label for="location-address">Adresse professionnelle</label><input name="address" id="location-address" maxlength="240" autocomplete="street-address" required></div>
       <div class="form-group"><label for="location-city">Ville</label><input name="city" id="location-city" maxlength="100" autocomplete="address-level2" required></div>
       <div class="form-grid-2">
+        <div class="form-group"><label for="location-district">Quartier</label><input name="district" id="location-district" maxlength="100" placeholder="Ex. Agdal"></div>
+        <div class="form-group"><label for="location-street">Boulevard ou rue</label><input name="street" id="location-street" maxlength="140" placeholder="Ex. boulevard Mohammed V"></div>
+      </div>
+      <div class="form-grid-2">
         <div class="form-group"><label for="location-latitude">Latitude</label><input id="location-latitude" name="latitude" type="number" inputmode="decimal" step="any" min="-90" max="90"></div>
         <div class="form-group"><label for="location-longitude">Longitude</label><input id="location-longitude" name="longitude" type="number" inputmode="decimal" step="any" min="-180" max="180"></div>
       </div>
@@ -194,6 +201,14 @@
       <p id="provider-location-status" role="status"></p>
     </form>
   </details>
+
+  <section class="card research-entry" aria-labelledby="health-guides-title">
+    <div class="card-body">
+      <h2 id="health-guides-title">Conseils santé</h2>
+      <p>Préparez votre rendez-vous, votre passage au laboratoire ou vos questions sur un traitement.</p>
+      <a class="btn btn-outline" href="/conseils-sante.html">Consulter les fiches pratiques</a>
+    </div>
+  </section>
 
   <section class="card research-entry" aria-labelledby="research-entry-title">
     <div class="card-header">

@@ -12,7 +12,6 @@
   const map = document.getElementById('patient-directory-map');
   const nearest = document.getElementById('patient-directory-gps');
   const professionalRoles = ['medecin','pharmacie','labo'];
-  const normalize = value => String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   let entries = [];
   let shown = [];
   let searchCount = 0;
@@ -33,6 +32,10 @@
     const role = currentUser?.role;
     panel.classList.toggle('hidden', !professionalRoles.includes(role));
     directory.classList.toggle('hidden', role !== 'patient');
+    if (role === 'patient' && location.hash === '#patient-directory') {
+      directory.open = true;
+      directory.scrollIntoView({ block:'start' });
+    }
   });
 
   panel.addEventListener('toggle', async () => {
@@ -42,6 +45,8 @@
       const profile = await apiAuthFetch('/provider-location');
       form.elements.address.value = profile.adresse || '';
       form.elements.city.value = profile.ville || '';
+      form.elements.district.value = profile.quartier || '';
+      form.elements.street.value = profile.boulevard || '';
       form.elements.latitude.value = profile.latitude ?? '';
       form.elements.longitude.value = profile.longitude ?? '';
       updatePreview();
@@ -69,7 +74,8 @@
     try {
       const [latitude, longitude] = coordinates();
       await apiAuthFetch('/provider-location', { method:'PUT', body:JSON.stringify({
-        address:form.elements.address.value, city:form.elements.city.value, latitude, longitude,
+        address:form.elements.address.value, city:form.elements.city.value,
+        district:form.elements.district.value, street:form.elements.street.value, latitude, longitude,
       })});
       loaded = true;
       status.textContent = 'Adresse enregistrée.';
@@ -79,16 +85,15 @@
 
   function renderDirectory() {
     const previous = picker.value;
-    const words = normalize(search.elements.area.value).trim().split(/\s+/).filter(Boolean);
-    shown = providerGeo.list(entries.filter(item => {
-      const text = normalize([item.name,item.address,item.city,specialtyLabel(item.specialty,currentLang)].join(' '));
-      return words.every(word => text.includes(word));
-    }));
+    const mode = search.elements.mode.value;
+    const byGps = mode === 'gps';
+    shown = providerGeo.list(entries.filter(item =>
+      providerGeo.matches(item, mode, byGps ? '' : search.elements.area.value, specialtyLabel(item.specialty,currentLang))), byGps);
     picker.replaceChildren(new Option(shown.length ? 'Choisir un professionnel' : 'Aucun résultat', ''));
     for (const item of shown) picker.add(new Option(providerGeo.label(item),item.id));
     if (shown.some(item => item.id === previous)) picker.value = previous;
     providerGeo.mapLink(map, shown.find(item => item.id === picker.value));
-    if (providerGeo.hasPatientPosition() && shown.length) {
+    if (byGps && providerGeo.hasPatientPosition() && shown.length) {
       result.textContent = shown.some(item => item.km !== null)
         ? 'Distances à vol d’oiseau. Les professionnels sans point GPS sont listés ensuite.'
         : 'Les professionnels trouvés n’ont pas encore renseigné de point GPS.';
@@ -112,7 +117,16 @@
   }
 
   directory.addEventListener('toggle', () => { if (directory.open && currentUser?.role === 'patient') void directorySearch(); });
+  function modeChanged() {
+    const mode = search.elements.mode.value;
+    search.elements.area.parentElement.hidden = mode === 'gps';
+    search.elements.area.placeholder = mode === 'district' ? 'Ex. Agdal' : mode === 'street' ? 'Ex. boulevard Mohammed V' : 'Ex. Rabat ou cardiologie';
+    nearest.hidden = mode !== 'gps';
+    renderDirectory();
+  }
+  search.elements.mode.addEventListener('change', modeChanged);
   search.addEventListener('submit', event => { event.preventDefault(); void directorySearch(); });
+  modeChanged();
   search.elements.kind.addEventListener('change', () => void directorySearch());
   picker.addEventListener('change', () => providerGeo.mapLink(map, shown.find(item => item.id === picker.value)));
   nearest.addEventListener('click', async () => {

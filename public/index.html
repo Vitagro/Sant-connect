@@ -52,6 +52,15 @@
 
 <!-- ── AUTH OVERLAY ── -->
 <div id="auth-overlay" class="auth-overlay hidden">
+  <aside class="home-demo" id="home-demo" aria-labelledby="home-demo-title">
+    <button class="home-demo-close" type="button" id="home-demo-close" aria-label="Masquer la démonstration">×</button>
+    <h2 id="home-demo-title">Un dossier suivi, de l’affiliation à la mutuelle</h2>
+    <p>Découvrez comment SantéConnect relie les patients, les professionnels et leurs organismes.</p>
+    <video id="home-demo-player" controls playsinline preload="none" poster="/demo-cover.png" src="/demo-media/fr.mp4">
+      <track kind="captions" src="/demo-media/fr.vtt" srclang="fr" label="Français">
+    </video>
+    <a href="/demo-video.html">Choisir la langue ou voir la vidéo en grand</a>
+  </aside>
   <div class="auth-box">
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login-btn" data-t="tab_login">Connexion</button>
@@ -94,6 +103,10 @@
         <div class="form-group" id="register-specialty-field" hidden><label for="register-specialty">Spécialité principale</label><select id="register-specialty" name="profile_specialty"></select></div>
         <div class="form-group"><label data-t="auth_ville">Ville</label><input name="profile_ville"></div>
       </div>
+      <div class="legal-acceptance">
+        <label><input type="checkbox" name="acceptTerms" value="2026-11-29" required> J’accepte les conditions d’utilisation.</label>
+        <a href="/conditions.html" target="_blank" rel="noopener">Lire les conditions</a> · <a href="/confidentialite.html" target="_blank" rel="noopener">Confidentialité et droits</a>
+      </div>
       <button type="submit" class="btn btn-primary" style="width:100%" data-t="auth_create_account">Créer mon compte</button>
     </form>
 
@@ -114,6 +127,10 @@
       <div class="form-group"><label for="team-new-code">Code d’invitation</label><input id="team-new-code" name="code" autocomplete="off" spellcheck="false" required></div>
       <div class="form-group"><label for="team-new-password">Mot de passe</label><div class="password-field"><input id="team-new-password" name="password" type="password" minlength="10" autocomplete="new-password" required><button type="button" class="btn btn-outline password-toggle" aria-controls="team-new-password" aria-pressed="false" data-password-toggle data-t="password_show">Afficher</button></div></div>
       <div class="form-group"><label for="team-confirm-password">Confirmer le mot de passe</label><input id="team-confirm-password" name="confirmPassword" type="password" minlength="10" autocomplete="new-password" required></div>
+      <div class="legal-acceptance">
+        <label><input type="checkbox" name="acceptTerms" value="2026-11-29" required> J’accepte les conditions d’utilisation.</label>
+        <a href="/conditions.html" target="_blank" rel="noopener">Lire les conditions</a> · <a href="/confidentialite.html" target="_blank" rel="noopener">Confidentialité et droits</a>
+      </div>
       <button type="submit" class="btn btn-primary">Activer mon compte</button>
       <button type="button" id="team-back-login" class="btn btn-outline">Retour à la connexion</button>
     </form>
@@ -1074,6 +1091,14 @@
 
   <!-- ══════════════════ PAGE SUPER ADMIN ══════════════════ -->
   <div id="page-superadmin" class="page">
+    <details class="card account-security" id="admin-public-trust">
+      <summary>Fréquentation et demandes de confidentialité</summary>
+      <div class="card-body calendar-stack">
+        <h3>Visites consenties sur 30 jours</h3><p id="admin-visits-total"></p><ul id="admin-visits-places" class="calendar-list"></ul>
+        <h3>Demandes de confidentialité à traiter</h3><ul id="admin-privacy-requests" class="calendar-list"></ul>
+        <p id="admin-public-trust-status" role="status"></p>
+      </div>
+    </details>
     <div class="card">
       <div class="card-header"><div class="card-header-icon">🛡</div><div><h2 data-t="admin_rights_title">Onglet des droits</h2><p data-t="admin_rights_sub">Permissions par rôle — cochez pour autoriser l'accès à un module</p></div></div>
       <div class="card-body">
@@ -1131,6 +1156,15 @@
 <script src="js/provider-location.js"></script>
 <script src="js/lab-services.js"></script>
 
+<aside id="visit-choice" class="visit-choice" aria-labelledby="visit-choice-title" hidden>
+  <h2 id="visit-choice-title">Statistiques de fréquentation</h2>
+  <p>Autorisez un comptage des visites et une localisation approximative par pays et ville. Votre choix est facultatif.</p>
+  <div><button class="btn btn-outline" type="button" id="visit-refuse">Refuser</button>
+    <button class="btn btn-outline" type="button" id="visit-allow">Accepter</button></div>
+  <a href="/confidentialite.html">Confidentialité</a>
+</aside>
+<script src="/js/public-trust.js"></script>
+
 <!-- ── VITA TECH FOOTER ── -->
 <footer style="background:#063D55;color:rgba(255,255,255,.55);text-align:center;padding:18px 24px;font-size:11px;border-top:2px solid #00C9A7;margin-top:0">
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
@@ -1149,6 +1183,9 @@
   </div>
   <div style="margin-top:6px;font-size:10px">
     &copy; 2026 Vita Tech — Tous droits réservés.
+    <a class="footer-legal" href="/conditions.html">Conditions</a> ·
+    <a class="footer-legal" href="/confidentialite.html">Confidentialité</a> ·
+    <button class="footer-legal" id="traceurs" type="button">Choix des statistiques</button>
   </div>
 </footer>
 

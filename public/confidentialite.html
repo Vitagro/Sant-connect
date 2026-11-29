@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Confidentialité et demandes de droits | SantéConnect</title>
+<link rel="icon" type="image/png" href="/icon-192.png"><link rel="stylesheet" href="/css/offres.css"><script src="/js/privacy-request.js" defer></script></head>
+<body>
+<header><div class="wrap"><a href="/">SantéConnect</a></div></header>
+<main class="wrap">
+  <section class="intro"><h1>Confidentialité et exercice des droits</h1><p>Éditeur de SantéConnect · Vita Tech</p></section>
+  <section class="commercial-terms"><h2>Compte, soins et dossiers</h2>
+    <p>Les informations de compte servent à l’authentification et à l’attribution des droits. Les éléments de rendez-vous, d’ordonnance, d’affiliation ou de dossier sont traités pour exécuter les actions demandées. Les destinataires dépendent du rôle, de l’habilitation et du dossier. Le RH accède aux informations administratives de son entreprise. La mutuelle accède aux dossiers qui lui sont adressés. Les prestataires techniques assurent l’hébergement et l’exploitation du service.</p>
+    <p>Les éléments sont conservés selon la finalité du parcours, les obligations de l’organisme concerné et les nécessités de sécurité. Les conditions détaillées d’un déploiement institutionnel sont définies avec l’établissement concerné.</p></section>
+  <section class="commercial-terms"><h2>Localisation et statistiques facultatives</h2>
+    <p>Le GPS de l’annuaire sert au classement dans votre onglet avec votre accord. Pour les statistiques de l’accueil, vous pouvez autoriser un comptage par session d’onglet et une localisation approximative par pays et ville, déduite par l’hébergeur. SantéConnect conserve des totaux journaliers de fréquentation pendant environ 90 jours. L’application n’enregistre dans ces totaux ni adresse IP, ni coordonnées GPS, ni identifiant de compte.</p>
+    <p>La préférence est conservée sur votre navigateur. Vous pouvez la changer depuis l’accueil. <a href="/#traceurs">Gérer le choix de statistiques</a></p></section>
+  <section class="commercial-terms"><h2>Adresser une demande à Vita Tech</h2>
+    <p>Ce formulaire permet de demander l’accès, la rectification, l’opposition ou l’effacement selon votre situation. L’équipe peut demander une vérification de votre identité avant de traiter la demande. Décrivez votre besoin sans joindre de dossier, d’ordonnance, de document d’identité ou d’information médicale.</p>
+    <form id="privacy-request" class="privacy-form">
+      <label>Votre e-mail<input name="email" type="email" maxlength="200" required></label>
+      <label>Objet<select name="category"><option value="access">Accès</option><option value="rectification">Rectification</option><option value="opposition">Opposition</option><option value="erasure">Effacement</option><option value="other">Autre demande</option></select></label>
+      <label>Votre demande<textarea name="message" minlength="10" maxlength="500" rows="4" required></textarea></label>
+      <button type="submit" class="button">Envoyer la demande</button>
+      <p id="privacy-request-status" role="status"></p>
+    </form>
+    <p><a href="https://www.cndp.ma/">Autorité marocaine de protection des données · CNDP</a></p>
+  </section>
+</main></body></html>

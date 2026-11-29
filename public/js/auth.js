@@ -147,24 +147,6 @@ function onAuthSuccess() {
     // Restrict the visible role cards to the account's own role — this is a real account, not a demo switcher.
     roleCards.forEach(c => { c.style.display = c.dataset.role === currentUser.role ? '' : 'none'; });
     setRole(currentUser.role);
-    if (currentUser.role === 'assurance') loadAssuranceQueue();
-  }
-}
-
-async function loadAssuranceQueue() {
-  const el = document.getElementById('assurance-queue-table');
-  try {
-    const queue = await apiAuthFetch('/assurances/queue');
-    if (!queue.length) { el.innerHTML = `<p style="color:var(--text-2);font-size:13px">${t('assurance_no_queue')}</p>`; return; }
-    el.innerHTML = `<table class="stock-table"><thead><tr>
-      <th>${t('assurance_col_patient')}</th><th>${t('assurance_col_compagnie')}</th><th>${t('assurance_col_police')}</th><th>${t('assurance_col_statut')}</th><th>${t('assurance_col_date')}</th>
-      </tr></thead><tbody>${queue.map(q => `<tr>
-        <td>${q.patients ? q.patients.prenom + ' ' + q.patients.nom : '—'}</td>
-        <td>${q.compagnie}</td><td>${q.numero_police || '—'}</td><td>${q.statut}</td>
-        <td>${new Date(q.created_at).toLocaleDateString('fr-MA')}</td>
-      </tr>`).join('')}</tbody></table>`;
-  } catch (err) {
-    el.innerHTML = `<p style="color:var(--danger);font-size:13px">⚠ ${err.message}</p>`;
   }
 }
 

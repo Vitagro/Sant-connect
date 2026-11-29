@@ -8,7 +8,6 @@ const rateLimit = require('express-rate-limit');
 const path     = require('path');
 const crypto   = require('crypto');
 const { supabase } = require('../lib/supabase');
-const wa = require('../lib/whatsapp');
 const { serveDocumentAsset } = require('../lib/document-assets');
 const { evidenceHandler } = require('../lib/evidence');
 const { generateRecoveryCode, resetPassword, changePassword } = require('../lib/account-security');
@@ -128,213 +127,15 @@ app.get('/api/laboratoires', requireAuth, excludeTeamAccounts, requireDatabase, 
   res.json(data);
 });
 
-// ── SEND ORDONNANCE ───────────────────────────────────────────
-app.post('/api/ordonnances', requireAuth, requireRole('medecin', 'super_admin'), requireDatabase, async (req, res) => {
-  const { medecin, patient, pharmacie, laboratoire, medicaments, analyses, diagnostic, notes, date_ordo, lieu, specialty } = req.body;
-  try {
-    // 1. Insert médecin
-    const { data: med, error: medErr } = await supabase.from('medecins').insert([{
-      nom: medecin.nom, prenom: medecin.prenom, titre: medecin.titre,
-      cabinet: medecin.cabinet, ville: medecin.ville,
-      telephone: medecin.telephone, email: medecin.email || null,
-      inpe: medecin.inpe || null,
-    }]).select().single();
-    if (medErr) throw medErr;
-
-    // 2. Insert patient
-    const { data: pat, error: patErr } = await supabase.from('patients').insert([{
-      nom: patient.nom, prenom: patient.prenom, dob: patient.dob,
-      cin: patient.cin || null, telephone: patient.telephone,
-      sexe: patient.sexe || null, poids: patient.poids || null,
-      taille: patient.taille || null, allergies: patient.allergies || null,
-      antecedents: patient.antecedents || null, assurance: patient.assurance || null,
-    }]).select().single();
-    if (patErr) throw patErr;
-
-    // 3. Resolve pharmacie
-    let pharmaId = null;
-    if (pharmacie?.nom) {
-      const { data: ph } = await supabase.from('pharmacies').select('id').eq('nom', pharmacie.nom).maybeSingle();
-      if (ph) pharmaId = ph.id;
-      else {
-        const { data: nph } = await supabase.from('pharmacies').insert([{ nom: pharmacie.nom, telephone: pharmacie.telephone || null }]).select().single();
-        pharmaId = nph?.id;
-      }
-    }
-
-    // 4. Resolve laboratoire
-    let laboId = null;
-    if (laboratoire?.nom) {
-      const { data: lb } = await supabase.from('laboratoires').select('id').eq('nom', laboratoire.nom).maybeSingle();
-      if (lb) laboId = lb.id;
-      else {
-        const { data: nlb } = await supabase.from('laboratoires').insert([{ nom: laboratoire.nom, telephone: laboratoire.telephone || null }]).select().single();
-        laboId = nlb?.id;
-      }
-    }
-
-    // 5. Create ordonnance
-    const { data: ordo, error: ordoErr } = await supabase.from('ordonnances').insert([{
-      medecin_id:   med.id,
-      patient_id:   pat.id,
-      pharmacie_id: pharmaId,
-      labo_id:      laboId,
-      diagnostic,
-      notes:        notes || null,
-      date_ordo:    date_ordo || new Date().toISOString().slice(0,10),
-      lieu:         lieu || null,
-      statut:       'envoyee',
-      specialty:    specialty || 'generaliste',
-    }]).select().single();
-    if (ordoErr) throw ordoErr;
-
-    // 6. Insert médicaments
-    if (medicaments?.length) {
-      await supabase.from('medicaments_prescrits').insert(
-        medicaments.map((m, i) => ({ ...m, ordonnance_id: ordo.id, ordre: i + 1 }))
-      );
-    }
-
-    // 7. Insert analyses
-    if (analyses?.length) {
-      await supabase.from('analyses_prescrites').insert(
-        analyses.map(a => ({ ...a, ordonnance_id: ordo.id }))
-      );
-    }
-
-    // 8. WhatsApp notifications
-    const dateStr = new Date(ordo.date_ordo).toLocaleDateString('fr-MA');
-    const waBase = {
-      patPrenom: pat.prenom, patNom: pat.nom,
-      patDob: pat.dob, patSexe: pat.sexe,
-      assurance: pat.assurance, allergies: pat.allergies,
-      medTitre: med.titre, medNom: med.nom + ' ' + med.prenom,
-      cabinet: med.cabinet, ville: med.ville,
-      diagnostic, date: dateStr,
-      meds: medicaments || [], analyses: analyses || [],
-      instructions: req.body.analyseNotes || '',
-      specialty: specialty || 'Généraliste',
-    };
-
-    const notifs = [];
-
-    if (pat.telephone) {
-      const r = await wa.send(pat.telephone, wa.tpl.patient_ordo(waBase));
-      notifs.push({ ordonnance_id: ordo.id, destinataire: 'patient', telephone: pat.telephone, message: 'ordo', statut: r.ok ? 'envoye' : 'erreur', twilio_sid: r.sid || null });
-    }
-    if (pharmacie?.telephone && medicaments?.length) {
-      const r = await wa.send(pharmacie.telephone, wa.tpl.pharmacie_ordo({ ...waBase, pharmaNom: pharmacie.nom }));
-      notifs.push({ ordonnance_id: ordo.id, destinataire: 'pharmacie', telephone: pharmacie.telephone, message: 'ordo', statut: r.ok ? 'envoye' : 'erreur', twilio_sid: r.sid || null });
-    }
-    if (laboratoire?.telephone && analyses?.length) {
-      const r = await wa.send(laboratoire.telephone, wa.tpl.labo_demande({ ...waBase, laboNom: laboratoire.nom }));
-      notifs.push({ ordonnance_id: ordo.id, destinataire: 'labo', telephone: laboratoire.telephone, message: 'analyses', statut: r.ok ? 'envoye' : 'erreur', twilio_sid: r.sid || null });
-    }
-    if (notifs.length) await supabase.from('notifications_wa').insert(notifs);
-
-    res.status(201).json({ success: true, ordonnance_id: ordo.id, notifications: notifs.length });
-
-  } catch (err) {
-    console.error('[POST /api/ordonnances]', err.message);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// ── PHARMACIE CONFIRM ─────────────────────────────────────────
-app.post('/api/confirmations/pharmacie', requireAuth, requireRole('pharmacie', 'super_admin'), requireDatabase, async (req, res) => {
-  const { ordonnance_id, pharmacie_id, prix_total, medicaments_dispo, medicaments_manq, message } = req.body;
-  try {
-    await supabase.from('confirmations_pharmacie').insert([{
-      ordonnance_id, pharmacie_id, statut: 'confirme',
-      prix_total, medicaments_dispo, medicaments_manq, message,
-      confirmed_at: new Date().toISOString()
-    }]);
-    await supabase.from('ordonnances').update({ statut: 'pharmacie_confirmee' }).eq('id', ordonnance_id);
-
-    const { data: ordo } = await supabase.from('ordonnances')
-      .select('*, patients(*), medecins(*), pharmacies(*)')
-      .eq('id', ordonnance_id).single();
-
-    if (ordo?.patients?.telephone) {
-      await wa.send(ordo.patients.telephone, wa.tpl.patient_pharma_ok({
-        patPrenom: ordo.patients.prenom,
-        pharmaNom: ordo.pharmacies?.nom || '',
-        pharmaAdresse: ordo.pharmacies?.adresse || '',
-        prix: prix_total,
-        manquants: medicaments_manq || [],
-      }));
-    }
-    res.json({ success: true });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// ── LABO CONFIRM ──────────────────────────────────────────────
-app.post('/api/confirmations/labo', requireAuth, requireRole('labo', 'super_admin'), requireDatabase, async (req, res) => {
-  const { ordonnance_id, labo_id, rdv_date, rdv_heure, instructions, jeun_requis } = req.body;
-  try {
-    await supabase.from('confirmations_labo').insert([{
-      ordonnance_id, labo_id, statut: 'confirme',
-      rdv_date, rdv_heure, instructions, jeun_requis,
-      confirmed_at: new Date().toISOString()
-    }]);
-    await supabase.from('ordonnances').update({ statut: 'labo_confirmee' }).eq('id', ordonnance_id);
-
-    const { data: ordo } = await supabase.from('ordonnances')
-      .select('*, patients(*), laboratoires(*)')
-      .eq('id', ordonnance_id).single();
-
-    if (ordo?.patients?.telephone) {
-      await wa.send(ordo.patients.telephone, wa.tpl.patient_rdv_ok({
-        patPrenom: ordo.patients.prenom,
-        laboNom: ordo.laboratoires?.nom || '',
-        laboAdresse: ordo.laboratoires?.adresse || '',
-        rdvDate: new Date(rdv_date).toLocaleDateString('fr-MA'),
-        rdvHeure: rdv_heure,
-        instructions,
-        jeun: jeun_requis,
-      }));
-    }
-    res.json({ success: true });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// ── INSURANCE VERIFY ──────────────────────────────────────────
-app.post('/api/assurances/verifier', requireAuth, excludeTeamAccounts, requireDatabase, async (req, res) => {
-  const { compagnie, numero_police, type_couverture, patient_id } = req.body;
-  const autoAPIs = ['CNSS', 'CNOPS'];
-
-  if (autoAPIs.includes(compagnie)) {
-    // Simulation API automatique (à remplacer par vraie intégration)
-    setTimeout(async () => {
-      const ticketId = crypto.randomUUID();
-      await supabase.from('assurance_queue').insert([{
-        id: ticketId, patient_id: patient_id || null,
-        compagnie, numero_police, type_couverture, statut: 'verifie_auto',
-        created_at: new Date().toISOString(),
-      }]).catch(() => {});
-    }, 0);
-    return res.json({
-      mode: 'automatique', compagnie,
-      couverture: { statut: 'actif', taux: '70%', plafond: '30000 MAD', type: type_couverture },
-    });
-  }
-
-  // Manual queue (Scénario B)
-  const ticketId = 'SC-INS-' + crypto.randomBytes(4).toString('hex').toUpperCase();
-  await supabase.from('assurance_queue').insert([{
-    id: ticketId, patient_id: patient_id || null,
-    compagnie, numero_police, type_couverture,
-    statut: 'en_attente',
-    sla_deadline: new Date(Date.now() + 24*60*60*1000).toISOString(),
-    created_at: new Date().toISOString(),
-  }]).catch(() => {});
-
-  res.json({ mode: 'manuel', ticket_id: ticketId, message: 'Vérification manuelle. Confirmation sous 24h.', compagnie });
-});
+// Older demo routes are retained as explicit, authenticated retirement responses.
+const retiredCareRoute = (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  return res.status(410).json({ error: 'Utilisez le suivi des soins ou l’espace de dépôt auprès de la mutuelle.' });
+};
+app.post('/api/ordonnances', requireAuth, retiredCareRoute);
+app.post('/api/confirmations/pharmacie', requireAuth, retiredCareRoute);
+app.post('/api/confirmations/labo', requireAuth, retiredCareRoute);
+app.post('/api/assurances/verifier', requireAuth, retiredCareRoute);
 
 // ── PAYMENT INITIATE ──────────────────────────────────────────
 app.post('/api/paiements/initier', requireAuth, excludeTeamAccounts, requireDatabase, async (req, res) => {
@@ -402,14 +203,7 @@ app.post('/api/paiements/callback/cmi', requireDatabase, async (req, res) => {
   res.send('OK');
 });
 
-// ── WHATSAPP TEST ─────────────────────────────────────────────
-app.post('/api/notify/test', requireAuth, excludeTeamAccounts, async (req, res) => {
-  const { tel, role } = req.body;
-  if (!tel) return res.status(400).json({ error: 'Numéro requis' });
-  const labels = { patient: 'Patient', pharmacie: 'Pharmacie', labo: 'Laboratoire', medecin: 'Médecin' };
-  const r = await wa.send(tel, wa.tpl.test(labels[role] || role));
-  res.json(r);
-});
+app.post('/api/notify/test', requireAuth, retiredCareRoute);
 
 // ── ORDONNANCES LIST ──────────────────────────────────────────
 app.get('/api/ordonnances', requireAuth, requireRole('super_admin'), requireDatabase, async (req, res) => {
@@ -556,13 +350,7 @@ app.get('/api/auth/me', requireAuth, requireDatabase, async (req, res) => {
   res.json({ user });
 });
 
-// ── ASSURANCE QUEUE (role: assurance / super_admin) ───────────
-app.get('/api/assurances/queue', requireAuth, requireDatabase, requireRole('assurance', 'super_admin'), async (req, res) => {
-  const { data, error } = await supabase.from('assurance_queue')
-    .select('*, patients(nom, prenom, telephone)').order('created_at', { ascending: false }).limit(50);
-  if (error) return res.status(500).json({ error: error.message });
-  res.json(data);
-});
+app.get('/api/assurances/queue', requireAuth, retiredCareRoute);
 
 // ── ADMIN: PERMISSIONS MATRIX (Super Admin) ──────────────────
 app.get('/api/admin/permissions', requireAuth, requireRole('super_admin'), requireDatabase, async (req, res) => {

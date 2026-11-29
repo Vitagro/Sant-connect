@@ -175,7 +175,9 @@
           <button class="btn btn-outline" type="button" id="patient-directory-gps" hidden>Les plus proches de moi</button></div>
       </form>
       <p>Votre position sert au classement dans cet onglet. L’itinéraire s’ouvre dans Google Maps.</p>
+      <div class="form-group" hidden><label for="patient-lab-specialty">Spécialité du laboratoire</label><select id="patient-lab-specialty"></select></div>
       <div class="form-group"><label for="patient-directory-picker">Résultats</label><select id="patient-directory-picker"></select></div>
+      <section class="lab-profile-summary" id="patient-lab-details" aria-label="Fiche du laboratoire" hidden></section>
       <p id="patient-directory-status" role="status"></p>
       <div><a class="btn btn-outline" id="patient-directory-map" target="_blank" rel="noopener noreferrer" hidden>Ouvrir l’itinéraire dans Maps</a></div>
     </div>
@@ -199,6 +201,26 @@
         <a class="btn btn-outline" id="provider-location-preview" target="_blank" rel="noopener noreferrer" hidden>Vérifier dans Maps</a></div>
       <div><button class="btn btn-primary" type="submit">Enregistrer l’adresse</button></div>
       <p id="provider-location-status" role="status"></p>
+    </form>
+  </details>
+
+  <details class="card account-security hidden" id="lab-services-panel">
+    <summary>Spécialités et services de mon laboratoire</summary>
+    <form id="lab-services-form" class="card-body calendar-stack">
+      <p>Cette fiche est visible dans l’annuaire des patients lorsque votre compte est habilité. Indiquez uniquement les services effectivement proposés par ce site.</p>
+      <fieldset><legend>Spécialités</legend><div class="lab-options" id="lab-options-specialties"></div></fieldset>
+      <div class="form-grid-2">
+        <div class="form-group"><label for="lab-hours">Horaires d’ouverture</label><input id="lab-hours" name="hours" maxlength="280" placeholder="Ex. lundi à vendredi 7 h–18 h"></div>
+        <div class="form-group"><label for="lab-collection-hours">Horaires de prélèvement</label><input id="lab-collection-hours" name="collection_hours" maxlength="160"></div>
+        <div class="form-group"><label for="lab-phone">Téléphone professionnel</label><input id="lab-phone" name="phone" type="tel" maxlength="30" autocomplete="tel"></div>
+        <div class="form-group"><label for="lab-turnaround">Délais indicatifs des résultats</label><input id="lab-turnaround" name="turnaround" maxlength="100" placeholder="Ex. délai variable selon l’examen"></div>
+        <div class="form-group"><label for="lab-access">Accessible en fauteuil</label><select id="lab-access" name="wheelchair_access"><option value="">Non renseigné</option><option value="true">Oui</option><option value="false">Non</option></select></div>
+        <div class="form-group"><label for="lab-home-collection">Prélèvements à domicile</label><select id="lab-home-collection" name="home_collection"><option value="">Non renseigné</option><option value="true">Oui</option><option value="false">Non</option></select></div>
+      </div>
+      <fieldset><legend>Remise des résultats</legend><div class="lab-options" id="lab-options-result_channels"></div></fieldset>
+      <p>Configurez l’accueil sur rendez-vous ou sans rendez-vous dans la rubrique Rendez-vous.</p>
+      <div><button class="btn btn-primary" type="submit">Enregistrer la fiche</button></div>
+      <p id="lab-services-status" role="status"></p>
     </form>
   </details>
 
@@ -1099,6 +1121,7 @@
 <script src="js/auth.js"></script>
 <script src="js/account-security.js"></script>
 <script src="js/doctor-team.js"></script>
+<script src="js/lab-specialties.js"></script>
 <script src="js/provider-geo.js"></script>
 <script src="js/appointments.js"></script>
 <script src="js/care-flow.js"></script>
@@ -1106,6 +1129,7 @@
 <script src="js/role-home.js"></script>
 <script src="js/doctor-specialty.js"></script>
 <script src="js/provider-location.js"></script>
+<script src="js/lab-services.js"></script>
 
 <!-- ── VITA TECH FOOTER ── -->
 <footer style="background:#063D55;color:rgba(255,255,255,.55);text-align:center;padding:18px 24px;font-size:11px;border-top:2px solid #00C9A7;margin-top:0">

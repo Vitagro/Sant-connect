@@ -18,6 +18,7 @@ const careFlow = require('../lib/care-flow');
 const employment = require('../lib/employment');
 const insuranceDelivery = require('../lib/insurance-delivery');
 const workspaceSummary = require('../lib/workspace-summary');
+const { specialtyCatalog, specialtyLabel } = require('../public/js/specialties');
 const { isTeamRole, isEmailRequiredForRole, hashPassword, comparePassword, signToken, requireAuth, requireRole } = require('../lib/auth');
 
 // Reserve the administrative username for operator-managed accounts.
@@ -241,6 +242,10 @@ app.post('/api/auth/register', requireAccountService, async (req, res) => {
     return res.status(400).json({ error: 'L’email est obligatoire pour ce type de compte.' });
   }
 
+  const specialty = profile?.specialty;
+  if (role === 'medecin' && specialty !== undefined && !specialtyCatalog.some(([code]) => code === specialty)) {
+    return res.status(400).json({ error: 'Choisissez une spécialité de la liste.' });
+  }
   const profileName = profile?.nom || nom;
   if (role === 'medecin' && (!nom || !prenom)) {
     return res.status(400).json({ error: 'Le nom et le prénom du médecin sont obligatoires.' });
@@ -266,7 +271,8 @@ app.post('/api/auth/register', requireAccountService, async (req, res) => {
     if (table) {
       stage = 'profile';
       const values = role === 'medecin'
-        ? { nom, prenom, titre: profile?.titre || 'generaliste', cabinet: profile?.cabinet || profileName,
+        ? { nom, prenom, titre: specialty ? specialtyLabel(specialty) : profile?.titre || 'generaliste',
+          ...(specialty && { specialty }), cabinet: profile?.cabinet || profileName,
           ville: profile?.ville || '', telephone: telephone || '', email: email || null }
         : { nom: profileName, adresse: profile?.adresse || null, ville: profile?.ville || null, telephone: telephone || null };
       const { data, error } = await supabase.from(table).insert(values).select('id').single();

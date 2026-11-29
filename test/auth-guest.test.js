@@ -72,7 +72,7 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   process.env.JWT_SECRET = 'test-only-signing-secret';
   const app = require('../api/server');
   const base = await listen(t, createServer(app));
-  const payload = { username: 'doctor-test', role: 'medecin', password: 'test-password', nom: 'Test', prenom: 'Doctor', email: 'doctor@example.invalid', profile: { nom: 'Cabinet test' } };
+  const payload = { username: 'doctor-test', role: 'medecin', password: 'test-password', nom: 'Test', prenom: 'Doctor', email: 'doctor@example.invalid', profile: { nom: 'Cabinet test', specialty: 'rhumatologie' } };
   const post = (body, route = '/api/auth/register') => fetch(base + route, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
@@ -101,6 +101,8 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   assert.equal(jwt.verify(result.token, process.env.JWT_SECRET).sub, user.id);
   assert.equal(user.profile_id, 'test-profile');
   assert.equal(lastProfile.cabinet, 'Cabinet test');
+  assert.equal(lastProfile.specialty, 'rhumatologie');
+  assert.equal(lastProfile.titre, 'Rhumatologie');
   assert.ok(user.password_hash.startsWith('$2'));
   assert.equal(result.user.password_hash, undefined);
 

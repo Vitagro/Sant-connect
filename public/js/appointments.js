@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const planner = document.getElementById('calendar-planner');
   const doctor = document.getElementById('calendar-doctor');
   const region = document.getElementById('calendar-region');
+  const specialty = document.getElementById('calendar-specialty');
   const city = document.getElementById('calendar-city');
   const reason = document.getElementById('calendar-reason');
   const totals = document.getElementById('calendar-totals');
@@ -120,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!slot.arrived_at && Date.parse(slot.starts_at) > Date.now()) item.append(button('Reporter', async () => {
           moving = slot;
           kind.value = slot.doctor_role === 'labo' ? 'labo' : 'medecin';
-          city.value = region.value = '';
+          city.value = region.value = specialty.value = '';
           await patientView(slot.doctor_id);
           status.textContent = 'Choisissez un nouveau créneau pour le même professionnel.';
           pickDate.focus();
@@ -164,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for (const name of cities) city.add(new Option(name, name));
       if (cities.includes(selectedCity)) city.value = selectedCity;
       applyCity(selected);
-      reason.parentElement.hidden = kind.value === 'labo';
+      reason.parentElement.hidden = specialty.parentElement.hidden = kind.value === 'labo';
       preferredProvider = '';
       await Promise.all([readAvailable(), readMine()]);
     } catch (err) {
@@ -173,9 +174,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function applyCity(selected = doctor.value) {
-    const matches = directory.filter(entry => (!city.value || entry.city === city.value) && (!region.value || entry.region === region.value));
+    const matches = directory.filter(entry => (!city.value || entry.city === city.value) && (!region.value || entry.region === region.value) &&
+      (kind.value === 'labo' || !specialty.value || entry.specialty === specialty.value));
     doctor.replaceChildren(new Option(matches.length ? 'Sélectionner un professionnel' : 'Aucun professionnel disponible', ''));
-    for (const entry of matches) doctor.add(new Option(entry.name, entry.id));
+    for (const entry of matches) {
+      const label = [entry.name, specialtyLabel(entry.specialty, currentLang)].filter(Boolean).join(' · ');
+      doctor.add(new Option(label, entry.id));
+    }
     if (matches.some(entry => entry.id === selected)) doctor.value = selected;
   }
 
@@ -243,6 +248,15 @@ document.addEventListener('DOMContentLoaded', () => {
     preferredProvider = event.detail;
     void patientView();
   });
+  function fillSpecialties() {
+    const all = { fr:'Toutes les spécialités', en:'All specialties', ar:'جميع التخصصات', darija:'جميع التخصصات' };
+    renderSpecialtyOptions(specialty, all[currentLang] || all.fr);
+    applyCity();
+  }
+
+  fillSpecialties();
+  window.addEventListener('santeconnect-language', fillSpecialties);
+  specialty.addEventListener('change', () => { moving = null; applyCity(); void readAvailable(); });
   region.addEventListener('change', () => { moving = null; city.value = ''; applyCity(); void readAvailable(); });
   city.addEventListener('change', () => { moving = null; applyCity(); void readAvailable(); });
   kind.addEventListener('change', () => { moving = null; city.value = ''; preferredProvider = ''; void patientView(''); });

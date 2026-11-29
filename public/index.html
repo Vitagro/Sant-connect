@@ -91,6 +91,7 @@
       </div>
       <div class="form-grid-2">
         <div class="form-group"><label data-t="auth_etablissement">Établissement / Cabinet</label><input name="profile_nom"></div>
+        <div class="form-group" id="register-specialty-field" hidden><label for="register-specialty">Spécialité principale</label><select id="register-specialty" name="profile_specialty"></select></div>
         <div class="form-group"><label data-t="auth_ville">Ville</label><input name="profile_ville"></div>
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%" data-t="auth_create_account">Créer mon compte</button>
@@ -273,6 +274,7 @@
           <div class="form-group"><label for="calendar-reason">Motif de consultation</label><select id="calendar-reason"><option value="general">Consultation générale</option><option value="followup">Suivi</option><option value="pain">Douleur</option><option value="respiratory">Trouble respiratoire</option><option value="digestive">Trouble digestif</option><option value="skin">Problème de peau</option><option value="other">Autre</option></select></div>
           <div class="form-group"><label for="calendar-region">Région</label><select id="calendar-region"><option value="">Toutes les régions</option></select></div>
           <div class="form-group"><label for="calendar-city">Ville du professionnel</label><select id="calendar-city"><option value="">Toutes les villes</option></select></div>
+          <div class="form-group"><label for="calendar-specialty">Spécialité déclarée</label><select id="calendar-specialty"></select></div>
           <div class="form-group"><label for="calendar-doctor">Médecin ou laboratoire</label><select id="calendar-doctor"></select></div>
           <div class="form-group"><label for="calendar-date">Date du rendez-vous</label><input type="date" id="calendar-date"></div>
         </div>
@@ -425,6 +427,18 @@
   </section>
   <div id="page-medecin" class="page">
 
+    <section class="card" aria-labelledby="doctor-specialty-title">
+      <div class="card-body">
+        <h2 id="doctor-specialty-title">Mon profil dans l’annuaire</h2>
+        <p>Les patients peuvent filtrer les rendez-vous selon la spécialité déclarée sur votre profil.</p>
+        <form id="doctor-specialty-form" class="calendar-stack">
+          <div class="form-group"><label for="doctor-specialty">Spécialité principale</label><select id="doctor-specialty" name="specialty" required></select></div>
+          <div><button class="btn btn-outline" type="submit">Enregistrer ma spécialité</button></div>
+          <p id="doctor-specialty-status" role="status"></p>
+        </form>
+      </div>
+    </section>
+
     <!-- Sélecteur de spécialité -->
     <div class="card">
       <div class="card-header">
@@ -432,6 +446,7 @@
         <div><h2 data-t="spec_title">Sélectionnez votre spécialité</h2></div>
       </div>
       <div class="card-body">
+        <div class="form-group"><label for="composer-specialty">Toutes les spécialités</label><select id="composer-specialty"></select></div>
         <div class="specialty-grid">
           <div class="spec-card active" data-spec="generaliste" onclick="setSpecialty('generaliste')"><div class="spec-icon">🩺</div><div class="spec-name" data-t="spec_generaliste">Médecine Générale</div></div>
           <div class="spec-card" data-spec="dentiste" onclick="setSpecialty('dentiste')"><div class="spec-icon">🦷</div><div class="spec-name" data-t="spec_dentiste">Dentisterie</div></div>
@@ -1026,6 +1041,7 @@
   });
 </script>
 <script src="js/translations.js"></script>
+<script src="js/specialties.js"></script>
 <script src="js/app.js"></script>
 <script src="js/api-client.js"></script>
 <script src="js/auth.js"></script>
@@ -1035,6 +1051,7 @@
 <script src="js/care-flow.js"></script>
 <script src="js/employment.js"></script>
 <script src="js/role-home.js"></script>
+<script src="js/doctor-specialty.js"></script>
 
 <!-- ── VITA TECH FOOTER ── -->
 <footer style="background:#063D55;color:rgba(255,255,255,.55);text-align:center;padding:18px 24px;font-size:11px;border-top:2px solid #00C9A7;margin-top:0">

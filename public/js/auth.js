@@ -57,6 +57,9 @@ function updateEmailRequirement() {
   const required = EMAIL_REQUIRED_ROLES.has(role);
   emailInput.required = required;
   const form = document.getElementById('register-form');
+  const specialty = form.elements.profile_specialty;
+  document.getElementById('register-specialty-field').hidden = role !== 'medecin';
+  specialty.required = role === 'medecin';
   for (const name of ['nom', 'prenom']) form.elements.namedItem(name).required = role === 'medecin';
   emailLabel.setAttribute('data-t', required ? 'auth_email_required' : 'auth_email_optional');
   emailLabel.textContent = t(required ? 'auth_email_required' : 'auth_email_optional');
@@ -77,6 +80,7 @@ async function handleRegister(e) {
     profile: {
       nom: form.profile_nom.value.trim() || form.nom.value.trim(),
       ville: form.profile_ville.value.trim() || undefined,
+      specialty: role === 'medecin' ? form.profile_specialty.value || undefined : undefined,
     },
   };
   const errEl = document.getElementById('auth-error');

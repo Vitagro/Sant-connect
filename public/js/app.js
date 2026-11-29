@@ -67,6 +67,8 @@ function setRole(role) {
 // ── SPECIALTY ─────────────────────────────────────────────────
 function setSpecialty(spec) {
   currentSpecialty = spec;
+  const select = document.getElementById('composer-specialty');
+  if (select && (specialtyCode(spec) || spec === 'kine')) select.value = spec;
   document.querySelectorAll('.spec-card').forEach(c => c.classList.remove('active'));
   const sc = document.querySelector(`.spec-card[data-spec="${spec}"]`);
   if (sc) sc.classList.add('active');

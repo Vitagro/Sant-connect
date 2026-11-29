@@ -53,7 +53,9 @@ function drawSummary() {
   }
   append(list, 'dt', 'Total des montants renseignés');
   append(list, 'dd', data.invalid ? 'À recalculer' : data.recorded ? formatter.format(data.total / 100) : 'Non renseigné');
-  summary.querySelector('p').textContent = data.checked.length + ' pièce(s) cochée(s) sur ' + form.querySelectorAll('[data-attachments] input[type=checkbox]').length;
+  const files = typeof claimAttachments === 'undefined' ? 0 : claimAttachments.count();
+  summary.querySelector('p').textContent = data.checked.length + ' pièce(s) cochée(s) sur ' +
+    form.querySelectorAll('[data-attachments] input[type=checkbox]').length + ' · ' + files + ' fichier(s) joint(s)';
   fullExport.disabled = recapExport.disabled = data.invalid || exporting;
   status.textContent = data.invalid ? 'Saisissez des montants positifs avec au plus deux décimales. Exemple : 120,50.' : '';
   return data;
@@ -105,6 +107,8 @@ function recapSections(data) {
     { title: 'Assuré et organisme', rows: identification },
     { title: 'Montants acquittés', rows: amounts },
     { title: 'Pièces cochées', rows: data.checked.length ? data.checked.map(piece => [piece, 'Cochée']) : [['Aucune pièce cochée', '']] },
+    ...(typeof claimAttachments !== 'undefined' && claimAttachments.count()
+      ? [{ title:'Justificatifs ajoutés', rows:claimAttachments.overview() }] : []),
   ];
 }
 
@@ -288,7 +292,9 @@ async function download(recap) {
     const title = recap ? 'Récapitulatif des frais et pièces' : 'Canevas de dossier d’assurance';
     const doc = await window.PDFLib.PDFDocument.create();
     doc.setTitle(title);
-    for (const canvas of renderPages(title, sections)) {
+    const canvases = renderPages(title, sections);
+    if (!recap) canvases.push(...claimAttachments.pages());
+    for (const canvas of canvases) {
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       const image = await doc.embedPng(await blob.arrayBuffer());
       const page = doc.addPage([595.28, 841.89]);
@@ -304,8 +310,9 @@ async function download(recap) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     status.textContent = 'Téléchargement du PDF lancé.';
-  } catch {
-    status.textContent = 'Le PDF n’a pas pu être créé. Réessayez ou utilisez Imprimer.';
+  } catch (error) {
+    status.textContent = error.message.startsWith('Attendez') ? error.message :
+      'Le PDF n’a pas pu être créé. Réessayez ou utilisez Imprimer.';
   } finally {
     exporting = false;
     fullExport.disabled = recapExport.disabled = overview().invalid;

@@ -224,7 +224,7 @@ contribute.addEventListener('click', async () => {
     deliveryStatus.textContent = 'Remplissez votre rubrique avant de l’envoyer.';
     return;
   }
-  if (!window.confirm('Mettre cette rubrique à disposition du patient pour revue et visa ?')) return;
+  if (!window.confirm('Mettre cette rubrique et les justificatifs ajoutés à disposition du patient pour revue et visa ?')) return;
   contribute.disabled = true;
   try {
     const pages = claimPages(completed);
@@ -235,8 +235,10 @@ contribute.addEventListener('click', async () => {
 });
 
 function claimPages(sections) {
-  return renderPages('Canevas de dossier d’assurance', sections)
-    .map(canvas => canvas.toDataURL('image/jpeg', 0.9).split(',')[1]);
+  const pages = renderPages('Canevas de dossier d’assurance', sections);
+  const attachments = claimAttachments.pages();
+  return [...pages.map(canvas => canvas.toDataURL('image/jpeg', 0.9).split(',')[1]),
+    ...attachments.map(canvas => canvas.toDataURL('image/jpeg', 0.82).split(',')[1])];
 }
 
 async function refreshDelivery() {

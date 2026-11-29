@@ -79,7 +79,7 @@ test('sign-up creates a linked account, acts on database errors and denies anony
     ['GET', '/api/evidence?topic=diabetes&mode=standard'],
     ['POST', '/api/ordonnances'], ['POST', '/api/confirmations/pharmacie'],
     ['POST', '/api/confirmations/labo'], ['POST', '/api/paiements/initier'],
-    ['POST', '/api/assurances/verifier'], ['POST', '/api/notify/test'],
+    ['POST', '/api/assurances/verifier'], ['POST', '/api/notify/test'], ['GET', '/api/assurances/queue'],
   ]) {
     assert.equal((await fetch(base + route, { method })).status, 401, route);
   }
@@ -99,6 +99,16 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   assert.equal(result.user.password_hash, undefined);
 
   const headers = { Authorization: 'Bearer ' + result.token };
+  for (const [method, route] of [
+    ['GET', '/api/assurances/queue'], ['POST', '/api/assurances/verifier'],
+    ['POST', '/api/ordonnances'], ['POST', '/api/confirmations/pharmacie'],
+    ['POST', '/api/confirmations/labo'], ['POST', '/api/notify/test'],
+  ]) {
+    const retired = await fetch(base + route, { headers, method });
+    assert.equal(retired.status, 410, route);
+    assert.equal(retired.headers.get('cache-control'), 'no-store', route);
+    assert.deepEqual(Object.keys(await retired.json()), ['error'], route);
+  }
   const doctorMenu = await fetch(base + '/api/evidence/topics', { headers });
   assert.equal(doctorMenu.status, 200);
   assert.equal((await doctorMenu.json()).role, 'medecin');

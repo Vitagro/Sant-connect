@@ -17,9 +17,9 @@
     🚀 <strong>SantéConnect v3</strong> — Nouvelles fonctionnalités :
     <div class="update-items">
       <span class="update-tag">🦷 Dentiste & toutes spécialités</span>
-      <span class="update-tag">💳 6 méthodes de paiement</span>
-      <span class="update-tag">🏛 Assurances CNSS/CNOPS/Wafa...</span>
-      <span class="update-tag">🇲🇦 Migration nationale planifiée</span>
+      <span class="update-tag">📅 Agenda et suivi des rendez-vous</span>
+      <span class="update-tag">🏛 Dossiers transmis aux mutuelles habilitées</span>
+      <span class="update-tag">🇲🇦 Disponible au Maroc</span>
     </div>
   </div>
   <button class="update-dismiss" onclick="dismissBanner()">✕</button>
@@ -117,7 +117,7 @@
     <div id="auth-error" class="auth-error" role="status"></div>
     <button type="button" id="team-accept-link" class="btn btn-outline">J’ai une invitation d’équipe</button>
     <button type="button" id="guest-continue" class="btn btn-outline" data-t="guest_continue">Continuer sans compte</button>
-    <p><a href="/offres.html">Voir les offres et licences</a></p>
+    <p><a href="/offres.html">Voir les offres et licences</a> · <a href="/fonctionnement.html">Fonctionnement et accès aux dossiers</a></p>
   </div>
 </div>
 
@@ -527,7 +527,7 @@
     </div>
 
     <!-- ══ MODULE ASSURANCES ══ -->
-    <div class="insurance-section">
+    <div class="insurance-section hidden" inert>
       <div class="insurance-header">
         <div class="card-header-icon">🏛</div>
         <div><h2 data-t="insurance_title">Couverture d'assurance</h2><p data-t="insurance_sub">Vérification automatique ou manuelle selon l'assureur</p></div>
@@ -555,7 +555,7 @@
     </div>
 
     <!-- ══ MODULE PAIEMENT ══ -->
-    <div class="payment-section">
+    <div class="payment-section hidden" inert>
       <div class="payment-header">
         <div class="card-header-icon">💳</div>
         <div><h2 data-t="payment_title">Module de paiement</h2><p data-t="payment_sub">Toutes méthodes de paiement sécurisées</p></div>
@@ -711,16 +711,14 @@
           </div>
         </div>
         <div class="form-actions" style="margin-top:16px">
-          <button class="btn btn-ghost" onclick="showToast('💾 Brouillon enregistré')">💾 <span data-t="save_draft">Brouillon</span></button>
           <button class="btn btn-outline" onclick="previewOrdo()">👁 <span data-t="preview_ordo">Aperçu</span></button>
           <button type="button" class="btn btn-primary" id="care-open-publish">Envoyer au compte patient</button>
-          <button class="btn btn-wa" onclick="previewOrdo()">💬 <span data-t="send_ordo">Envoyer + Notifier WhatsApp</span></button>
         </div>
       </div>
     </div>
 
     <!-- ══ MIGRATION NATIONALE ══ -->
-    <div class="migration-section">
+    <div class="migration-section hidden" inert>
       <div class="migration-title">🇲🇦 <span data-t="migration_title">Migration vers hébergement national</span></div>
       <div class="migration-sub" data-t="migration_sub">Transition vers les serveurs Maroc (Inwi / Orange / IAM)</div>
       <div class="migration-phases">
@@ -820,7 +818,7 @@
   </div><!-- /page-medecin -->
 
   <!-- ══════════════════ PAGE PATIENT ══════════════════ -->
-  <div id="page-patient" class="page">
+  <div id="page-patient" class="page hidden" inert>
     <div class="card">
       <div class="card-header"><div class="card-header-icon">🗺️</div><div><h2>Ma région & mes prestataires</h2></div></div>
       <div class="card-body">
@@ -851,7 +849,7 @@
   </div>
 
   <!-- ══════════════════ PAGE LABO ══════════════════ -->
-  <div id="page-labo" class="page">
+  <div id="page-labo" class="page hidden" inert>
     <div class="card">
       <div class="card-header"><div class="card-header-icon">📥</div><div><h2 data-t="labo_requests_title">Demandes d'analyses reçues</h2></div></div>
       <div class="card-body">
@@ -901,7 +899,7 @@
   </div>
 
   <!-- ══════════════════ PAGE PHARMACIE ══════════════════ -->
-  <div id="page-pharmacie" class="page">
+  <div id="page-pharmacie" class="page hidden" inert>
     <div class="card">
       <div class="card-header"><div class="card-header-icon">📋</div><div><h2 data-t="pharma_orders_title">Ordonnances reçues</h2></div></div>
       <div class="card-body">
@@ -964,14 +962,11 @@
 
   <!-- ══════════════════ PAGE ASSURANCE ══════════════════ -->
   <div id="page-assurance" class="page">
-    <div class="card">
-      <div class="card-header"><div class="card-header-icon">🏛</div><div><h2 data-t="assurance_queue_title">File de vérification des couvertures</h2><p data-t="assurance_queue_sub">Demandes en attente de confirmation manuelle</p></div></div>
-      <div class="card-body">
-        <div id="assurance-queue-table">
-          <p style="color:var(--text-2);font-size:13px">Chargement des demandes en attente…</p>
-        </div>
-      </div>
-    </div>
+    <section class="card"><div class="card-body">
+      <h2>Dossiers reçus par votre organisme</h2>
+      <p>Retrouvez les dossiers adressés à votre compte habilité. Vous pouvez télécharger chaque PDF et confirmer sa réception.</p>
+      <a class="btn btn-outline" href="/canevas-assurance.html?depot=1">Ouvrir les dossiers de la mutuelle</a>
+    </div></section>
   </div>
 
   <!-- ══════════════════ PAGE SUPER ADMIN ══════════════════ -->
@@ -1003,7 +998,6 @@
     <div class="preview-footer">
       <button class="btn btn-ghost" onclick="closePreview()" style="padding:7px 14px;font-size:12px" data-t="cancel">Annuler</button>
       <button class="btn btn-outline" onclick="window.print()" style="padding:7px 14px;font-size:12px">🖨 <span data-t="print">Imprimer</span></button>
-      <button class="btn btn-wa" onclick="sendOrdoFinal()" style="padding:7px 14px;font-size:12px">💬 <span data-t="send">Envoyer + WhatsApp</span></button>
     </div>
   </div>
 </div>
@@ -1039,7 +1033,7 @@
     <span style="color:#00C9A7">|</span>
     <a href="https://vita-core.org" style="color:#00C9A7;text-decoration:none;font-weight:600">vita-core.org</a>
     <span style="color:#00C9A7">|</span>
-    <span>🇲🇦 Maroc — Conformité CNDP Loi 09-08</span>
+    <a href="/fonctionnement.html" style="color:#00C9A7;font-weight:600">Fonctionnement et accès aux dossiers</a>
   </div>
   <div style="margin-top:6px;font-size:10px">
     &copy; 2025 Vita Tech — Tous droits réservés &nbsp;|&nbsp; SantéConnect est une marque de Vita Tech

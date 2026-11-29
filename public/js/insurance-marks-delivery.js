@@ -333,4 +333,8 @@ deliveryForm.addEventListener('submit', async event => {
   }
 });
 
-if (new URLSearchParams(location.search).has('ordonnance')) delivery.open = true;
+const deliveryParams = new URLSearchParams(location.search);
+if (deliveryParams.has('ordonnance') || deliveryParams.get('depot') === '1') {
+  delivery.open = true;
+  if (deliveryParams.get('depot') === '1') delivery.scrollIntoView({ block: 'start' });
+}

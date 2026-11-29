@@ -21,6 +21,8 @@ const workspaceSummary = require('../lib/workspace-summary');
 const providerLocation = require('../lib/provider-location');
 const labServices = require('../lib/lab-services');
 const { specialtyCatalog, specialtyLabel } = require('../public/js/specialties');
+const { termsAcceptance } = require('../lib/terms');
+const publicTrust = require('../lib/public-trust');
 const { isTeamRole, isEmailRequiredForRole, hashPassword, comparePassword, signToken, requireAuth, requireRole } = require('../lib/auth');
 
 // Reserve the administrative username for operator-managed accounts.
@@ -71,6 +73,7 @@ app.use('/api/insurance-delivery', insuranceDelivery);
 app.use('/api/workspace-summary', workspaceSummary);
 app.use('/api/provider-location', providerLocation);
 app.use('/api/lab-services', labServices);
+app.use('/api/public-trust', publicTrust);
 
 function evidenceNoCache(req, res, next) {
   res.set('Cache-Control', 'no-store');
@@ -228,7 +231,7 @@ app.get('/api/ordonnances', requireAuth, requireRole('super_admin'), requireData
 });
 
 // ── AUTH: REGISTER ────────────────────────────────────────────
-app.post('/api/auth/register', requireAccountService, async (req, res) => {
+app.post('/api/auth/register', requireAccountService, termsAcceptance, async (req, res) => {
   const { username: rawUsername, password, role, email: rawEmail, nom, prenom, telephone, profile } = req.body || {};
   const username = typeof rawUsername === 'string' ? rawUsername.trim() : '';
   const email = typeof rawEmail === 'string' ? rawEmail.trim() : '';
@@ -288,6 +291,7 @@ app.post('/api/auth/register', requireAccountService, async (req, res) => {
     const { data: user, error } = await supabase.from('users').insert({
       id, username, email: email || null, password_hash, role,
       nom: nom || null, prenom: prenom || null, telephone: telephone || null, profile_id: profileId,
+      ...req.termsAcceptance,
     }).select('id, username, email, role, nom, prenom, telephone').single();
     if (error) throw error;
     return res.status(201).json({ token, user });
@@ -348,7 +352,7 @@ function doctorTeamAction(handler) {
   };
 }
 
-app.post('/api/auth/team-accept', requireAccountService, doctorTeamAction(team.accept));
+app.post('/api/auth/team-accept', requireAccountService, termsAcceptance, doctorTeamAction(team.accept));
 app.get('/api/team', evidenceNoCache, requireAuth, requireRole('medecin'), doctorTeamAction(team.list));
 app.post('/api/team', evidenceNoCache, requireAuth, requireRole('medecin'), doctorTeamAction(team.invite));
 app.patch('/api/team/:id', evidenceNoCache, requireAuth, requireRole('medecin'), doctorTeamAction(team.update));

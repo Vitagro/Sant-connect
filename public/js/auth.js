@@ -47,6 +47,7 @@ function showAuthOverlay() {
   document.getElementById('guest-root').classList.add('hidden');
 }
 function hideAuthOverlay() {
+  document.getElementById('home-demo-player')?.pause();
   document.getElementById('auth-overlay').classList.add('hidden');
 }
 
@@ -70,6 +71,8 @@ async function handleRegister(e) {
   const form = e.target;
   const role = form.querySelector('input[name="role"]:checked')?.value;
   const payload = {
+    acceptTerms: form.elements.acceptTerms.checked,
+    termsVersion: form.elements.acceptTerms.value,
     username: form.username.value.trim(),
     password: form.password.value,
     role,

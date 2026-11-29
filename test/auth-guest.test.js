@@ -72,7 +72,7 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   process.env.JWT_SECRET = 'test-only-signing-secret';
   const app = require('../api/server');
   const base = await listen(t, createServer(app));
-  const payload = { username: 'doctor-test', role: 'medecin', password: 'test-password', nom: 'Test', prenom: 'Doctor', email: 'doctor@example.invalid', profile: { nom: 'Cabinet test', specialty: 'rhumatologie' } };
+  const payload = { acceptTerms:true, termsVersion:'2026-11-29', username: 'doctor-test', role: 'medecin', password: 'test-password', nom: 'Test', prenom: 'Doctor', email: 'doctor@example.invalid', profile: { nom: 'Cabinet test', specialty: 'rhumatologie' } };
   const post = (body, route = '/api/auth/register') => fetch(base + route, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
@@ -81,7 +81,7 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   assert.match(home, /class="container hidden" id="app-root"/);
   for (const [method, route] of [
     ['GET', '/api/employment/inbox'], ['POST', '/api/employment/admin/assign'], ['GET', '/api/care/dashboard'], ['POST', '/api/care/prescriptions'], ['GET', '/api/appointments/doctors'], ['PUT', '/api/appointments/schedule'], ['GET', '/api/team'], ['POST', '/api/team'], ['PATCH', '/api/team/invalid'], ['GET', '/api/ordonnances'], ['GET', '/api/pharmacies'], ['GET', '/api/laboratoires'],
-    ['GET', '/api/lab-services'], ['PUT', '/api/lab-services'], ['GET', '/api/provider-location'], ['PUT', '/api/provider-location'], ['GET', '/api/workspace-summary'], ['GET', '/api/auth/me'], ['GET', '/api/evidence/topics'],
+    ['GET', '/api/public-trust/visits'], ['GET', '/api/public-trust/privacy'], ['GET', '/api/lab-services'], ['PUT', '/api/lab-services'], ['GET', '/api/provider-location'], ['PUT', '/api/provider-location'], ['GET', '/api/workspace-summary'], ['GET', '/api/auth/me'], ['GET', '/api/evidence/topics'],
     ['GET', '/api/evidence?topic=diabetes&mode=standard'],
     ['POST', '/api/ordonnances'], ['POST', '/api/confirmations/pharmacie'],
     ['POST', '/api/confirmations/labo'], ['POST', '/api/paiements/initier'],
@@ -100,6 +100,8 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   const result = await saved.json();
   assert.equal(jwt.verify(result.token, process.env.JWT_SECRET).sub, user.id);
   assert.equal(user.profile_id, 'test-profile');
+  assert.equal(user.terms_version, '2026-11-29');
+  assert.ok(user.terms_accepted_at);
   assert.equal(lastProfile.cabinet, 'Cabinet test');
   assert.equal(lastProfile.specialty, 'rhumatologie');
   assert.equal(lastProfile.titre, 'Rhumatologie');
@@ -170,4 +172,21 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   delete process.env.JWT_SECRET;
   assert.equal((await post({ ...payload, username: 'missing-secret-test' })).status, 503);
   assert.equal(calls, dbCalls);
+});
+
+
+test('registration requires explicit acceptance of the current conditions', () => {
+  const { TERMS_VERSION, termsAcceptance } = require('../lib/terms');
+  for (const body of [{}, { acceptTerms:true, termsVersion:'old' }, { acceptTerms:false, termsVersion:TERMS_VERSION }]) {
+    let status;
+    const res = { status(value) { status=value; return this; }, json() {} };
+    termsAcceptance({body},res,() => assert.fail('Unexpected acceptance'));
+    assert.equal(status,400);
+  }
+  const request = { body:{ acceptTerms:true, termsVersion:TERMS_VERSION } };
+  let accepted = false;
+  termsAcceptance(request,{},() => { accepted=true; });
+  assert.equal(accepted,true);
+  assert.equal(request.termsAcceptance.terms_version,TERMS_VERSION);
+  assert.ok(request.termsAcceptance.terms_accepted_at);
 });

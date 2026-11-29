@@ -1,0 +1,92 @@
+(() => {
+  const video = document.getElementById('home-demo-player');
+  document.getElementById('home-demo-close').addEventListener('click', () => {
+    video.pause();
+    document.getElementById('home-demo').hidden = true;
+    document.getElementById('tab-login-btn').focus();
+  });
+
+  const choice = document.getElementById('visit-choice');
+  const preference = 'sc_visit_analytics_v1';
+  let permission, recorded = false, sending = false;
+  try {
+    permission = localStorage.getItem(preference);
+    recorded = sessionStorage.getItem(preference) === 'recorded';
+  } catch {}
+  choice.hidden = Boolean(permission) && location.hash !== '#traceurs';
+  async function record() {
+    if (permission !== 'allow' || recorded || sending) return;
+    sending = true;
+    try {
+      const response = await fetch('/api/public-trust/visit',{
+        method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:'{"consent":true}',keepalive:true,
+      });
+      if (response.ok) {
+        recorded = true;
+        try { sessionStorage.setItem(preference,'recorded'); } catch {}
+      }
+    } catch {}
+    finally { sending = false; }
+  }
+  for (const [id,value] of [['visit-allow','allow'],['visit-refuse','refuse']]) {
+    document.getElementById(id).addEventListener('click', () => {
+      permission = value;
+      try { localStorage.setItem(preference,value); } catch {}
+      choice.hidden = true;
+      void record();
+    });
+  }
+  document.getElementById('traceurs').addEventListener('click', () => {
+    choice.hidden = false;
+    document.getElementById('visit-refuse').focus();
+  });
+  void record();
+
+  const panel = document.getElementById('admin-public-trust');
+  const total = document.getElementById('admin-visits-total');
+  const places = document.getElementById('admin-visits-places');
+  const requests = document.getElementById('admin-privacy-requests');
+  const feedback = document.getElementById('admin-public-trust-status');
+  const countries = new Intl.DisplayNames(['fr'],{type:'region'});
+  const reasons = { access:'Accès', rectification:'Rectification', opposition:'Opposition', erasure:'Effacement', other:'Autre demande' };
+  async function adminView() {
+    feedback.textContent = 'Chargement…';
+    try {
+      const [report,inbox] = await Promise.all([
+        apiAuthFetch('/public-trust/visits'),apiAuthFetch('/public-trust/privacy'),
+      ]);
+      total.textContent = report.total + ' visite(s) consentie(s)';
+      places.replaceChildren(...report.places.map(place => {
+        const item = document.createElement('li');
+        const country = place.country === 'ZZ' ? 'Lieu non disponible' : countries.of(place.country);
+        item.textContent = [country,place.city,place.total + ' visite(s)'].filter(Boolean).join(' · ');
+        return item;
+      }));
+      requests.replaceChildren(...inbox.map(row => {
+        const item = document.createElement('li');
+        const text = document.createElement('p');
+        text.textContent = [reasons[row.category],row.email,row.message].join(' · ');
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'btn btn-outline';
+        close.textContent = 'Marquer comme traitée';
+        close.addEventListener('click', async () => {
+          close.disabled = true;
+          try {
+            const response = await sessionFetch('/api/public-trust/privacy/' + row.id + '/close',{method:'POST'});
+            if (!response.ok) throw new Error('La demande n’a pas pu être clôturée.');
+            await adminView();
+          }catch(error){feedback.textContent=error.message;}
+          finally{close.disabled=false;}
+        });
+        item.append(text,close);
+        return item;
+      }));
+      if (!inbox.length) requests.textContent = 'Aucune demande en attente.';
+      feedback.textContent = '';
+    } catch (error) { feedback.textContent = error.message; }
+  }
+  panel.addEventListener('toggle', () => {
+    if (panel.open && currentUser?.role === 'super_admin') void adminView();
+  });
+})();

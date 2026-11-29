@@ -128,7 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const button = inviteForm.querySelector('[type=submit]');
     button.disabled = true;
     try {
-      await apiAuthFetch('/auth/team-accept', { method: 'POST', body: JSON.stringify({ username, code, password }) });
+      await apiAuthFetch('/auth/team-accept', { method: 'POST', body: JSON.stringify({ username, code, password,
+        acceptTerms: inviteForm.elements.acceptTerms.checked, termsVersion: inviteForm.elements.acceptTerms.value }) });
       switchAuthTab('login');
       const login = document.getElementById('login-form');
       login.elements.username.value = username.trim().toLowerCase();

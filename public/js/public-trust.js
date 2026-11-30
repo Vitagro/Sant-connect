@@ -50,9 +50,13 @@
     document.getElementById('visit-refuse').focus();
   });
   void record();
+  void fetch('/api/public-trust/view', {
+    method: 'POST', credentials: 'omit', keepalive: true,
+  }).catch(() => {});
 
   const panel = document.getElementById('admin-public-trust');
   const total = document.getElementById('admin-visits-total');
+  const pageViews = document.getElementById('admin-page-views');
   const places = document.getElementById('admin-visits-places');
   const requests = document.getElementById('admin-privacy-requests');
   const feedback = document.getElementById('admin-public-trust-status');
@@ -65,6 +69,7 @@
         apiAuthFetch('/public-trust/visits'),apiAuthFetch('/public-trust/privacy'),
       ]);
       total.textContent = report.total + ' visite(s) consentie(s)';
+      pageViews.textContent = new Intl.NumberFormat('fr').format(report.pageViews);
       places.replaceChildren(...report.places.map(place => {
         const item = document.createElement('li');
         const country = place.country === 'ZZ' ? 'Lieu non disponible' : countries.of(place.country);

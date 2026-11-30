@@ -1097,6 +1097,8 @@
     <details class="card account-security" id="admin-public-trust">
       <summary>Fréquentation et demandes de confidentialité</summary>
       <div class="card-body calendar-stack">
+        <h3>Vues de l’accueil sur 30 jours</h3>
+        <p id="admin-page-views"></p>
         <h3>Visites consenties sur 30 jours</h3><p id="admin-visits-total"></p><ul id="admin-visits-places" class="calendar-list"></ul>
         <h3>Demandes de confidentialité à traiter</h3><ul id="admin-privacy-requests" class="calendar-list"></ul>
         <p id="admin-public-trust-status" role="status"></p>
@@ -1163,7 +1165,7 @@
 
 <aside id="visit-choice" class="visit-choice" aria-labelledby="visit-choice-title" hidden>
   <h2 id="visit-choice-title">Statistiques de fréquentation</h2>
-  <p>Autorisez un comptage des visites et une localisation approximative par pays et ville. Votre choix est facultatif.</p>
+  <p>Les vues de l’accueil sont comptées sans identifiant. Vous pouvez aussi autoriser la localisation approximative par pays et ville pour les statistiques détaillées.</p>
   <div><button class="btn btn-outline" type="button" id="visit-refuse">Refuser</button>
     <button class="btn btn-outline" type="button" id="visit-allow">Accepter</button></div>
   <a href="/confidentialite.html">Confidentialité</a>

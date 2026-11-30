@@ -58,7 +58,10 @@ function tArr(key) {
 function applyTranslations() {
   document.querySelectorAll('[data-t]').forEach(el => {
     const k = el.getAttribute('data-t');
-    if (t(k) !== k) el.textContent = t(k);
+    if (t(k) !== k) {
+      el.textContent = t(k);
+      el.lang = !LANG[currentLang]?.[k] && LANG.fr[k] ? 'fr' : document.documentElement.lang;
+    }
   });
   document.querySelectorAll('[data-t-ph]').forEach(el => {
     const v = t(el.getAttribute('data-t-ph'));

@@ -8,15 +8,49 @@ let drugRowCount = 0;
 let sigCanvas, sigCtx, signing = false, hasSig = false;
 
 // ── LANG ──────────────────────────────────────────────────────
-function setLang(l) {
+const languagePreferenceKey = 'santeconnect-ui-language';
+
+function setLang(l, remember = true) {
+  if (!Object.hasOwn(LANG, l)) return;
+  if (remember) {
+    manualLanguage = true;
+    try { localStorage.setItem(languagePreferenceKey, l); } catch {}
+  }
   currentLang = l;
-  document.documentElement.lang = l === 'darija' ? 'ar' : l;
-  document.body.dir = (l === 'ar' || l === 'darija') ? 'rtl' : 'ltr';
-  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('lang-' + l).classList.add('active');
+  document.documentElement.lang = l === 'darija' ? 'ary' : l;
+  const direction = (l === 'ar' || l === 'darija') ? 'rtl' : 'ltr';
+  document.documentElement.dir = direction;
+  document.body.dir = direction;
+  document.querySelectorAll('.lang-btn').forEach(button => {
+    const selected = button.id === 'lang-' + l;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
   applyTranslations();
   rebuildDynamicLists();
   window.dispatchEvent(new Event('santeconnect-language'));
+}
+
+let manualLanguage = false;
+
+async function initLanguage() {
+  let saved;
+  try { saved = localStorage.getItem(languagePreferenceKey); } catch {}
+  if (Object.hasOwn(LANG, saved)) {
+    setLang(saved, false);
+    return;
+  }
+  const browserLanguage = (navigator.language || '').toLowerCase().split('-')[0];
+  const fallback = browserLanguage === 'ary' ? 'darija' : browserLanguage;
+  let detected;
+  try {
+    const response = await fetch('/api/public-trust/language', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(2000)
+    });
+    if (response.ok) ({ language: detected } = await response.json());
+  } catch {}
+  if (!manualLanguage) setLang([detected, fallback, 'fr'].find(code => Object.hasOwn(LANG, code)), false);
 }
 
 function t(key) {
@@ -757,6 +791,7 @@ function initStatsCountUp() {
 // ── INIT ──────────────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
   applyTranslations();
+  initLanguage();
   setTodayDate();
   rebuildRegionSelect();
   rebuildInsuranceGrid();

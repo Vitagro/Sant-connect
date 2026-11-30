@@ -42,10 +42,10 @@
     <span class="nav-username hidden" id="nav-username"></span>
     <button class="nav-logout hidden" id="nav-logout" data-t="nav_logout">Déconnexion</button>
     <div class="nav-lang">
-      <button class="lang-btn active" id="lang-fr" onclick="setLang('fr')">🇫🇷 FR</button>
-      <button class="lang-btn" id="lang-ar" onclick="setLang('ar')">🇲🇦 ع</button>
-      <button class="lang-btn" id="lang-darija" onclick="setLang('darija')">🇲🇦 DAR</button>
-      <button class="lang-btn" id="lang-en" onclick="setLang('en')">🇬🇧 EN</button>
+      <button type="button" class="lang-btn active" id="lang-fr" onclick="setLang('fr')" aria-label="Français" aria-pressed="true"><img src="/flags/fr.png" alt=""> FR</button>
+      <button type="button" class="lang-btn" id="lang-ar" onclick="setLang('ar')" aria-label="العربية" aria-pressed="false"><img src="/flags/ma.png" alt=""> ع</button>
+      <button type="button" class="lang-btn" id="lang-darija" onclick="setLang('darija')" aria-label="الدارجة المغربية" aria-pressed="false"><img src="/flags/ma.png" alt=""> DAR</button>
+      <button type="button" class="lang-btn" id="lang-en" onclick="setLang('en')" aria-label="English" aria-pressed="false"><img src="/flags/gb.png" alt=""> EN</button>
     </div>
   </div>
 </nav>

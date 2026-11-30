@@ -57,11 +57,11 @@
   <aside class="home-demo" id="home-demo" aria-labelledby="home-demo-title">
     <button class="home-demo-close" type="button" id="home-demo-close" aria-label="Masquer la démonstration">×</button>
     <h2 id="home-demo-title">Un dossier suivi, de l’affiliation à la mutuelle</h2>
-    <p>Découvrez comment SantéConnect relie les patients, les professionnels et leurs organismes.</p>
+    <p id="home-demo-intro">Découvrez comment SantéConnect relie les patients, les professionnels et leurs organismes.</p>
     <video id="home-demo-player" controls playsinline preload="none" poster="/demo-cover.png" src="/demo-media/fr.mp4">
       <track kind="captions" src="/demo-media/fr.vtt" srclang="fr" label="Français">
     </video>
-    <a href="/demo-video.html">Choisir la langue ou voir la vidéo en grand</a>
+    <a href="/demo-video.html" id="home-demo-link">Choisir la langue ou voir la vidéo en grand</a>
   </aside>
   <div class="auth-box">
     <div id="auth-language"></div>
@@ -1144,6 +1144,7 @@
 </script>
 <script src="js/translations.js"></script>
 <script src="js/site-locales.js"></script>
+<script src="js/video-locales.js"></script>
 <script src="js/specialties.js"></script>
 <script src="js/app.js"></script>
 <script src="js/api-client.js"></script>

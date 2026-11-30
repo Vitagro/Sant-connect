@@ -7,10 +7,10 @@
   <title>Vidéo de démonstration | SantéConnect</title>
   <link rel="icon" type="image/png" href="/icon-192.png">
   <link rel="stylesheet" href="/css/offres.css">
-  <script src="/js/demo-video.js" defer></script>
 <link rel="stylesheet" href="/css/site-language.css">
 <script defer src="/js/site-locales.js"></script>
-<script defer src="/js/page-language.js"></script>
+<script defer src="/js/video-locales.js"></script>
+<script defer src="/js/demo-video.js"></script>
 </head>
 <body>
   <header><div class="wrap"><a href="/demo.html"><img src="/icon-192.png" alt="" width="36" height="36"> Démonstration SantéConnect</a></div></header>
@@ -18,12 +18,8 @@
     <section class="intro video-intro">
       <h1 id="video-title">Du salarié à la mutuelle</h1>
       <p id="video-intro">Suivez un dossier fictif depuis l’affiliation jusqu’à la confirmation de réception.</p>
-      <label for="video-language"><span lang="fr">Langue de narration</span> / <span lang="ar">لغة التعليق الصوتي</span></label>
-      <select id="video-language">
-        <option lang="fr" value="fr">Français</option>
-        <option lang="ar" value="ar">العربية الفصحى</option>
-        <option lang="ary" value="ary">الدارجة المغربية</option>
-      </select>
+      <label for="video-language" id="video-menu-label">Langue de narration</label>
+      <select id="video-language" class="site-language-select"></select>
     </section>
     <video class="demo-video" id="demo-video" controls playsinline preload="metadata" src="/demo-media/fr.mp4" aria-labelledby="video-title">
       <track kind="captions" src="/demo-media/fr.vtt" srclang="fr" label="Français">
@@ -32,7 +28,7 @@
       <a href="/demo-media/fr.mp4" id="video-download" download>Télécharger la vidéo MP4</a>
       <a href="/demo.html?parcours=assurance" id="video-interactive">Ouvrir la démonstration interactive</a>
     </div>
-    <p><a href="/videos-roles.html">Voir les vidéos par rôle</a></p>
+    <p><a href="/videos-roles.html" id="video-roles-link">Voir les vidéos par rôle</a></p>
     <noscript><p><a href="/demo-media/ar.mp4">بالعربية</a> · <a href="/demo-media/ary.mp4">بالدارجة</a></p></noscript>
   </main>
 </body>

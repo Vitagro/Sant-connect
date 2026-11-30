@@ -8,22 +8,38 @@ const relations = document.getElementById('role-relations');
 const status = document.getElementById('role-video-status');
 const localeKey = 'sc_demo_narration';
 const url = new URL(location.href);
-const languageCodes = ['fr', 'ar', 'ary'];
-let storedLanguage;
-try { storedLanguage = localStorage.getItem(localeKey); } catch {}
-languageChoice.value = [url.searchParams.get('lang'), storedLanguage, navigator.language?.split('-')[0], 'fr']
-  .find(value => languageCodes.includes(value));
+videoLanguageOptions(languageChoice);
+languageChoice.value = chosenVideoLanguage(url.searchParams.get('lang'));
 let roles = [];
+
+function roleLabel(record, lang) {
+  const key = { admin: 'role_superadmin', invite: 'guest_mode' }[record.id] || 'role_' + record.id;
+  return SITE_INTERFACE_LABELS[key]?.[SITE_LANGUAGE_ORDER.indexOf(lang)] || record.label;
+}
 
 function render(update = false) {
   const record = roles.find(role => role.id === roleChoice.value);
   const lang = languageChoice.value;
-  if (!record || !languageCodes.includes(lang)) return;
+  if (!record || !Object.hasOwn(VIDEO_LANGUAGES, lang)) return;
+  const labels = VIDEO_LANGUAGES[lang];
+  document.documentElement.lang = lang;
+  document.title = labels.roleTitle + ' | SantéConnect';
+  for (const [id, key] of [
+    ['role-page-title','roleTitle'], ['role-choice-label','role'], ['role-language-label','menu'],
+    ['role-transcript-label','transcript'], ['role-relations-title','relations'], ['role-video-download','download'],
+  ]) videoText(document.getElementById(id), labels[key], lang);
+  const demoLink = document.getElementById('role-demo-link');
+  videoText(demoLink, labels.title, lang);
+  demoLink.href = '/demo-video.html?lang=' + lang;
+  for (const option of roleChoice.options) {
+    const item = roles.find(role => role.id === option.value);
+    option.textContent = roleLabel(item, lang);
+    option.lang = option.textContent === item.label ? 'fr' : lang;
+  }
   const source = '/role-media/' + record.id + '-' + lang;
-  title.textContent = record.label;
-  transcript.textContent = record.voice[lang];
-  transcript.lang = lang;
-  transcript.dir = lang === 'fr' ? 'ltr' : 'rtl';
+  const localizedRole = roleLabel(record, lang);
+  videoText(title, localizedRole, localizedRole === record.label ? 'fr' : lang);
+  videoText(transcript, record.voice[lang], lang);
   relations.replaceChildren(...record.relations.map(([name, action]) => {
     const item = document.createElement('li');
     const label = document.createElement('strong');
@@ -31,15 +47,7 @@ function render(update = false) {
     item.append(label, ' · ' + action);
     return item;
   }));
-  video.pause();
-  const captions = document.createElement('track');
-  captions.kind = 'captions';
-  captions.src = source + '.vtt';
-  captions.srclang = lang;
-  captions.label = languageChoice.selectedOptions[0].textContent;
-  video.replaceChildren(captions);
-  video.src = source + '.mp4';
-  video.load();
+  replaceVideoSource(video, source, lang);
   download.href = video.src;
   download.download = 'SanteConnect-' + record.id + '-' + lang + '.mp4';
   if (update) {

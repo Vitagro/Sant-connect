@@ -1,5 +1,14 @@
 (() => {
   const video = document.getElementById('home-demo-player');
+  window.addEventListener('santeconnect-language', () => {
+    const lang = currentLang === 'darija' ? 'ary' : currentLang;
+    const labels = VIDEO_LANGUAGES[lang];
+    if (!labels) return;
+    replaceVideoSource(video, '/demo-media/' + lang, lang);
+    videoText(document.getElementById('home-demo-title'), labels.title, lang);
+    videoText(document.getElementById('home-demo-intro'), labels.intro, lang);
+    document.getElementById('home-demo-link').href = '/demo-video.html?lang=' + lang;
+  });
   document.getElementById('home-demo-close').addEventListener('click', () => {
     video.pause();
     document.getElementById('home-demo').hidden = true;

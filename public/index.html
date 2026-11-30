@@ -1195,11 +1195,29 @@
     <a class="footer-legal" href="/conditions.html">Conditions</a> ·
     <a class="footer-legal" href="/confidentialite.html">Confidentialité</a> ·
     <button class="footer-legal" id="traceurs" type="button">Choix des statistiques</button> ·
-    <a class="footer-legal" href="/international.html#support-title">Assistant SantéConnect</a> ·
+    <button class="footer-legal" type="button" id="support-footer">Assistant SantéConnect</button> ·
     <a class="footer-legal" href="https://wa.me/212647333456">WhatsApp +212 647 333 456</a> ·
     <a class="footer-legal" href="mailto:contact@vita-agro.com">contact@vita-agro.com</a>
   </div>
 </footer>
 
+<div class="floating-support">
+  <button class="floating-support-launch" type="button" id="support-open" aria-expanded="false" aria-controls="support-panel">Discuter</button>
+  <section id="support-panel" class="floating-support-panel" aria-labelledby="support-title" hidden>
+    <div class="floating-support-header">
+      <h2 id="support-title">Assistant SantéConnect</h2>
+      <button type="button" id="support-close" aria-label="Fermer le chat">×</button>
+    </div>
+    <p id="support-description">Posez une question sur la plateforme. Ne saisissez aucune donnée médicale ou personnelle.</p>
+    <form id="support-form">
+      <label id="support-label" for="support-question">Votre question</label>
+      <input id="support-question" maxlength="220" autocomplete="off" required>
+      <button type="submit" id="support-send">Demander</button>
+    </form>
+    <p id="support-answer" role="status"></p>
+    <div class="floating-support-contact"><a href="https://wa.me/212647333456">WhatsApp</a><a href="mailto:contact@vita-agro.com">Email</a></div>
+  </section>
+</div>
+<script src="/js/support-chat.js" defer></script>
 </body>
 </html>

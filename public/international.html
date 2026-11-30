@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SantéConnect International</title>
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/css/international.css">
+  <script defer src="/js/international.js"></script>
+</head>
+<body>
+  <header><a href="/"><img src="/icon-192.png" alt="" width="36" height="36"> SantéConnect</a></header>
+  <main>
+    <section aria-labelledby="international-title">
+      <h1 id="international-title">SantéConnect International</h1>
+      <label for="market-country" id="market-label">Votre pays ou territoire</label>
+      <select id="market-country"></select>
+      <div id="market-summary" aria-live="polite"></div>
+      <p><a id="market-entry" href="/">Parcours Maroc</a></p>
+    </section>
+    <section aria-labelledby="support-title">
+      <h2 id="support-title">Assistant SantéConnect</h2>
+      <p id="support-description">Posez une question sur la plateforme. Ne saisissez aucune donnée médicale ou personnelle.</p>
+      <form id="support-form">
+        <label id="support-label" for="support-question">Votre question</label>
+        <input id="support-question" maxlength="220" required autocomplete="off">
+        <button id="support-send" type="submit">Demander</button>
+      </form>
+      <p id="support-answer" role="status"></p>
+      <nav aria-label="Contact">
+        <a href="https://wa.me/212647333456">WhatsApp +212 647 333 456</a>
+        <a href="mailto:contact@vita-agro.com">contact@vita-agro.com</a>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

@@ -12,3 +12,8 @@ button{background:#17625c;color:#fff;margin-top:.65rem;cursor:pointer}
 nav{display:flex;gap:.8rem 1.2rem;flex-wrap:wrap}
 a{color:#0a635c}
 #support-answer:not(:empty){padding:.8rem;background:#edf4f6;border-radius:.5rem}
+.support-thread:empty{display:none}
+.support-thread{list-style:none;padding:0;max-height:16rem;overflow:auto}
+.support-thread li{background:#edf4f6;border-radius:.5rem;margin:.35rem 0;padding:.55rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.support-consent{display:flex;align-items:flex-start;gap:.45rem;margin-top:.5rem;font-size:.85rem}
+.support-consent input{width:auto}

@@ -27,6 +27,12 @@ body[dir="rtl"]{font-family:'IBM Plex Sans Arabic','Sora',sans-serif}
 .floating-support-panel input{font:inherit;width:100%;padding:.55rem;border:1px solid #78919d;border-radius:.4rem}
 .floating-support-panel #support-answer:not(:empty){padding:.55rem;background:#edf4f6;border-radius:.4rem}
 .floating-support-contact{display:flex;gap:1rem;margin-top:.75rem}
+.support-thread:empty{display:none}
+.support-thread{list-style:none;padding:0;max-height:14rem;overflow:auto}
+.support-thread li{padding:.55rem;border-radius:.45rem;background:#edf4f6;margin-bottom:.35rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.support-thread li[data-speaker="user"]{background:#e8f4ef}
+.floating-support-panel .support-consent{display:flex;align-items:flex-start;gap:.45rem;font-size:.82rem}
+.floating-support-panel .support-consent input{width:auto;margin-top:.2rem}
 @media(max-width:600px){.visit-choice:not([hidden])~.floating-support:has(.floating-support-panel[hidden]){bottom:11rem}}
 .lang-btn.active{background:var(--accent);color:var(--primary-dark);border-color:var(--accent);font-weight:600}
 .version-badge{background:rgba(0,201,167,.2);color:var(--accent);padding:3px 10px;border-radius:12px;font-size:10px;font-weight:600;border:1px solid rgba(0,201,167,.3)}

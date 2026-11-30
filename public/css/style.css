@@ -13,6 +13,21 @@ body[dir="rtl"]{font-family:'IBM Plex Sans Arabic','Sora',sans-serif}
 .lang-btn{padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.7);font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s}
 .lang-btn:hover{background:rgba(255,255,255,.1);color:#fff}
 .lang-btn img{width:1.35em;height:auto;vertical-align:-.1em;border-radius:2px}
+.floating-support{position:fixed;inset-inline-start:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:1250;width:max-content;max-width:calc(100% - 32px);color:#102e3c;text-align:start}
+.floating-support [hidden]{display:none!important}
+.floating-support-launch,.floating-support-panel button{font:inherit;cursor:pointer}
+.floating-support-launch,#support-send{padding:.65rem .95rem;border:0;background:#145c55;color:#fff;border-radius:100vmax;font-weight:700}
+.floating-support-launch{box-shadow:0 4px 20px #12394840}
+.floating-support-panel{width:min(23rem,100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;padding:1rem;border:1px solid #cfdee3;border-radius:1rem;box-shadow:0 10px 35px #12394840}
+.floating-support-header{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.floating-support-header h2{margin:0;font-size:1.05rem}
+#support-close{display:grid;place-items:center;background:#edf4f6;color:#102e3c;border:0;border-radius:50%;min-width:2rem;min-height:2rem;font-size:1.35rem}
+.floating-support-panel p{margin:.65rem 0}
+.floating-support-panel form{display:grid;gap:.4rem}
+.floating-support-panel input{font:inherit;width:100%;padding:.55rem;border:1px solid #78919d;border-radius:.4rem}
+.floating-support-panel #support-answer:not(:empty){padding:.55rem;background:#edf4f6;border-radius:.4rem}
+.floating-support-contact{display:flex;gap:1rem;margin-top:.75rem}
+@media(max-width:600px){.visit-choice:not([hidden])~.floating-support:has(.floating-support-panel[hidden]){bottom:11rem}}
 .lang-btn.active{background:var(--accent);color:var(--primary-dark);border-color:var(--accent);font-weight:600}
 .version-badge{background:rgba(0,201,167,.2);color:var(--accent);padding:3px 10px;border-radius:12px;font-size:10px;font-weight:600;border:1px solid rgba(0,201,167,.3)}
 /* UPDATE BANNER */

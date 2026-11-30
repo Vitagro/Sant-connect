@@ -78,6 +78,9 @@ function profileSpecialty(profile) {
 
 function specialtyLabel(code, lang = 'fr') {
   const entry = specialtyCatalog.find(([id]) => id === code);
+  if (entry && ['es', 'pt', 'it', 'de'].includes(lang) && typeof LANG !== 'undefined') {
+    return LANG[lang]?.['spec_' + entry[0]] || entry[1];
+  }
   const column = lang === 'en' ? 2 : ['ar','darija'].includes(lang) ? 3 : 1;
   return entry?.[column] || '';
 }

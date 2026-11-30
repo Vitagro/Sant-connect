@@ -8,13 +8,16 @@ let drugRowCount = 0;
 let sigCanvas, sigCtx, signing = false, hasSig = false;
 
 // ── LANG ──────────────────────────────────────────────────────
-const languagePreferenceKey = 'santeconnect-ui-language';
+SITE_LANGUAGE_ORDER.slice(0, 5).forEach((code, index) => {
+  const labels = Object.fromEntries(Object.entries(SITE_INTERFACE_LABELS).map(([key, values]) => [key, values[index]]));
+  LANG[code] = { ...LANG[code], ...labels };
+});
 
 function setLang(l, remember = true) {
   if (!Object.hasOwn(LANG, l)) return;
   if (remember) {
     manualLanguage = true;
-    try { localStorage.setItem(languagePreferenceKey, l); } catch {}
+    saveSiteLanguage(l);
   }
   currentLang = l;
   document.documentElement.lang = l === 'darija' ? 'ary' : l;
@@ -26,6 +29,7 @@ function setLang(l, remember = true) {
     button.classList.toggle('active', selected);
     button.setAttribute('aria-pressed', String(selected));
   });
+  document.querySelectorAll('.site-language-select').forEach(select => { select.value = l; });
   applyTranslations();
   rebuildDynamicLists();
   window.dispatchEvent(new Event('santeconnect-language'));
@@ -34,23 +38,13 @@ function setLang(l, remember = true) {
 let manualLanguage = false;
 
 async function initLanguage() {
-  let saved;
-  try { saved = localStorage.getItem(languagePreferenceKey); } catch {}
+  const saved = savedSiteLanguage();
   if (Object.hasOwn(LANG, saved)) {
     setLang(saved, false);
     return;
   }
-  const browserLanguage = (navigator.language || '').toLowerCase().split('-')[0];
-  const fallback = browserLanguage === 'ary' ? 'darija' : browserLanguage;
-  let detected;
-  try {
-    const response = await fetch('/api/public-trust/language', {
-      cache: 'no-store',
-      signal: AbortSignal.timeout(2000)
-    });
-    if (response.ok) ({ language: detected } = await response.json());
-  } catch {}
-  if (!manualLanguage) setLang([detected, fallback, 'fr'].find(code => Object.hasOwn(LANG, code)), false);
+  const detected = await detectSiteLanguage();
+  if (!manualLanguage) setLang(detected, false);
 }
 
 function t(key) {
@@ -791,6 +785,8 @@ function initStatsCountUp() {
 // ── INIT ──────────────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
   applyTranslations();
+  document.getElementById('auth-language').append(languageSelect(setLang));
+  document.getElementById('nav-more-languages').append(languageSelect(setLang));
   initLanguage();
   setTodayDate();
   rebuildRegionSelect();

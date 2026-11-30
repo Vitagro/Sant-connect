@@ -11,6 +11,7 @@
   <meta name="supa-url" content="https://XXXXXXXXXXXX.supabase.co">
   <meta name="supa-key" content="VOTRE_ANON_KEY">
   <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="/css/site-language.css">
 </head>
 <body>
 
@@ -46,6 +47,7 @@
       <button type="button" class="lang-btn" id="lang-ar" onclick="setLang('ar')" aria-label="العربية" aria-pressed="false"><img src="/flags/ma.png" alt=""> ع</button>
       <button type="button" class="lang-btn" id="lang-darija" onclick="setLang('darija')" aria-label="الدارجة المغربية" aria-pressed="false"><img src="/flags/ma.png" alt=""> DAR</button>
       <button type="button" class="lang-btn" id="lang-en" onclick="setLang('en')" aria-label="English" aria-pressed="false"><img src="/flags/gb.png" alt=""> EN</button>
+      <span id="nav-more-languages"></span>
     </div>
   </div>
 </nav>
@@ -62,6 +64,7 @@
     <a href="/demo-video.html">Choisir la langue ou voir la vidéo en grand</a>
   </aside>
   <div class="auth-box">
+    <div id="auth-language"></div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login-btn" data-t="tab_login">Connexion</button>
       <button class="auth-tab" id="tab-register-btn" data-t="tab_register">Inscription</button>
@@ -1140,6 +1143,7 @@
   });
 </script>
 <script src="js/translations.js"></script>
+<script src="js/site-locales.js"></script>
 <script src="js/specialties.js"></script>
 <script src="js/app.js"></script>
 <script src="js/api-client.js"></script>

@@ -1,0 +1,18 @@
+.site-language-select {
+  max-width: 100%;
+  padding: .35rem;
+  border: 1px solid #8fa2b4;
+  border-radius: .4rem;
+  background: #fff;
+  color: #192b3a;
+  font: inherit;
+  font-size: .85rem;
+}
+
+.page-language-menu { margin: .5rem 1rem; }
+#auth-language { margin-bottom: .75rem; text-align: end; }
+
+@media (max-width: 600px) {
+  #nav-more-languages select { max-width: 6.5rem; }
+  .nav-lang .lang-btn { display: none; }
+}

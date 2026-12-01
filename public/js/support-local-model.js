@@ -34,15 +34,17 @@ function loadModel() {
   return model;
 }
 
-const guidance = `You are SantéConnect product support. Reply in the user's language, briefly. Use the conversation context. Never diagnose, interpret test results, recommend medication or give individual medical or insurance advice. Seek a clinician for medical questions. Do not request details about patients or accounts. You have no private data or web access.
-Facts: On Android, open Installer > APK Android. On iPhone, open Safari, choose Share and Add to Home Screen. Appointments, directory and insurance are live in Morocco. International visitors can use the fictional demo. Site access is possible as a guest. Human support: contact@vita-agro.com, WhatsApp +212647333456. If unsure about a feature, refer to support.`;
+const guidance = `SantéConnect help facts: Android: Installer → APK Android. iPhone: Safari → Share → Add to Home Screen. Appointments, directory and insurance: Morocco only. Public demo: International page. Guest access: Continue without an account. Support: contact@vita-agro.com.
+Reply directly to the final question in its language in one sentence. Use those facts and the preceding conversation. For clinical questions, refer to a clinician. Never advise on diagnosis, medicine or test results.`;
 
 self.addEventListener('message', async ({data}) => {
   try {
     const generate = await loadModel();
     self.postMessage({type:'generating'});
     const messages = data.messages.map(({role, content}, index) => ({
-      role, content: index === 0 ? guidance + '\n\nUser question: ' + content : content,
+      role, content: index === data.messages.length - 1
+        ? guidance + '\n\nQuestion: ' + content + '\nAnswer the question now:'
+        : content,
     }));
     const result = await generate(messages, {
       do_sample:false, max_new_tokens:32, return_full_text:false,

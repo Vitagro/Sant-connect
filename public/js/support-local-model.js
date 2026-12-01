@@ -6,10 +6,16 @@ let lastProgress = -1;
 
 function loadModel() {
   if (!model) {
-    model = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js')
+    model = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.min.js')
       .then(({ env, pipeline }) => {
         env.allowLocalModels = false;
-        env.backends.onnx.wasm.numThreads = 1;
+        const ort = env.backends.onnx;
+        ort.wasm.numThreads = 1;
+        const wasmBase = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@' + ort.versions.web + '/dist/';
+        ort.wasm.wasmPaths = {
+          mjs: wasmBase + 'ort-wasm-simd-threaded.mjs',
+          wasm: wasmBase + 'ort-wasm-simd-threaded.wasm',
+        };
         return pipeline('text-generation', modelId, {
           device:'wasm', dtype:'q4', revision,
           progress_callback: ({status, file, progress}) => {

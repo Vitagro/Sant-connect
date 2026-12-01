@@ -45,9 +45,10 @@ self.addEventListener('message', async ({data}) => {
       role, content: index === 0 ? guidance + '\n\nUser question: ' + content : content,
     }));
     const result = await generate(messages, {
-      do_sample:false, max_new_tokens:95, return_full_text:false,
+      do_sample:false, max_new_tokens:32, return_full_text:false,
     });
-    const answer = result[0]?.generated_text;
+    const generated = result[0]?.generated_text;
+    const answer = Array.isArray(generated) ? generated.at(-1)?.content : generated;
     if (typeof answer !== 'string' || !answer.trim()) throw new Error('Empty model output');
     self.postMessage({type:'answer', answer:answer.trim().slice(0,1600)});
   } catch {

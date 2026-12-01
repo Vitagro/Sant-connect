@@ -100,7 +100,26 @@
     status.textContent = english ? 'Loading the local assistant…' : 'Chargement de l’assistant local…';
     const message = { role:'user', content:question };
     try {
-      const answer = await answerLocally([...history.slice(-6), message]);
+      let answer;
+      const installation = /install|télécharg|download|\bapk\b/i;
+      const lastUserQuestion = history.at(-2)?.content || '';
+      const aboutInstall = installation.test(question) || (question.length <= 35 && installation.test(lastUserQuestion));
+      if (aboutInstall && /\b(?:iphone|ipad)\b/i.test(question)) {
+        answer = english
+          ? 'Open SantéConnect in Safari, then choose Share → Add to Home Screen.'
+          : 'Ouvrez SantéConnect dans Safari, puis choisissez Partager → Sur l’écran d’accueil.';
+      } else if (aboutInstall && /\b(?:android|apk)\b/i.test(question)) {
+        answer = english
+          ? 'Open Install → Android APK on SantéConnect and download the APK.'
+          : 'Ouvrez Installer → APK Android sur SantéConnect, puis téléchargez le fichier APK.';
+      } else {
+        answer = await answerLocally([...history.slice(-6), message]);
+        if (/\b(?:google play(?: store)?|app store)\b/i.test(answer) || answer.trim().toLowerCase() === question.toLowerCase()) {
+          answer = english
+            ? 'I could not confirm that answer. For installation use the Install page. You can also contact SantéConnect support.'
+            : 'Je ne peux pas confirmer cette réponse. Pour l’installation, ouvrez la page Installer. Vous pouvez aussi contacter l’équipe SantéConnect.';
+        }
+      }
       if (typeof answer !== 'string' || !answer) throw new Error('No answer');
       history.push(message, {role:'assistant', content:answer});
       if (history.length > 6) history.splice(0, history.length - 6);

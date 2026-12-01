@@ -27,7 +27,7 @@
     if (permission !== 'allow' || recorded || sending) return;
     sending = true;
     try {
-      const response = await fetch('/api/public-trust/visit',{
+      const response = await sessionFetch('/api/public-trust/visit',{
         method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:'{"consent":true}',keepalive:true,
       });
       if (response.ok) {
@@ -50,7 +50,7 @@
     document.getElementById('visit-refuse').focus();
   });
   void record();
-  void fetch('/api/public-trust/view', {
+  void sessionFetch('/api/public-trust/view', {
     method: 'POST', credentials: 'omit', keepalive: true,
   }).catch(() => {});
 

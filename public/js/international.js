@@ -27,18 +27,58 @@
     const summary = id('market-summary');
     const link = id('market-entry');
     link.hidden = !code;
+    id('market-readiness').hidden = !code;
     if (!code) { summary.textContent = ''; return; }
-    const region = new Intl.Locale(locale + '-' + code);
-    const date = new Intl.DateTimeFormat(region, {dateStyle:'medium'}).format(new Date());
     if (code === 'MA') {
-      summary.textContent = english ? 'Morocco: appointments, provider directory and the Moroccan insurance workflow. Today: ' + date : 'Maroc : rendez-vous, annuaire de soins et parcours d’assurance marocain. Aujourd’hui : ' + date;
+      summary.textContent = english ? 'Live services: appointments, provider directory and Moroccan insurance workflow.' : 'Services disponibles : rendez-vous, annuaire de soins et parcours d’assurance marocain.';
       link.textContent = english ? 'Open the Morocco portal' : 'Ouvrir le parcours Maroc';
       link.href = '/';
     } else {
-      summary.textContent = english ? countries.of(code) + ' · ' + date + '. Discover the demo and contact us to discuss local availability. The live provider directory and insurance workflow are currently configured for Morocco.' : countries.of(code) + ' · ' + date + '. Découvrez la démo et contactez-nous pour étudier la disponibilité locale. L’annuaire opérationnel et le parcours d’assurance sont actuellement configurés pour le Maroc.';
+      summary.textContent = english ? countries.of(code) + ' — guided demo available. Live local services require validation with an authorized partner.' : countries.of(code) + ' — démonstration accessible. L’ouverture des services locaux dépend d’une validation avec un partenaire habilité.';
       link.textContent = english ? 'Open the guided demo' : 'Ouvrir la démonstration guidée';
       link.href = '/demo.html';
     }
+    showReadiness(code);
+  }
+
+  function showReadiness(code) {
+    const profile = MARKET_PROFILES[code];
+    const isMorocco = code === 'MA';
+    id('market-readiness-title').textContent = english ? 'Local workflow and resources' : 'Parcours et références locales';
+    id('market-context').textContent = profile?.[locale] || (english
+      ? 'A local review is needed to identify the competent authorities, required documents and applicable workflows.'
+      : 'Une revue locale est nécessaire pour identifier les autorités compétentes, les documents exigés et les circuits applicables.');
+    const resources = id('market-sources');
+    resources.hidden = !profile;
+    resources.replaceChildren(...(profile?.links || []).map(([label, url]) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = label;
+      item.append(link);
+      return item;
+    }));
+    id('market-workflow-title').textContent = isMorocco
+      ? (english ? 'Current Morocco workflow' : 'Parcours marocain en service')
+      : (english ? 'Check with a local partner before deployment' : 'À vérifier avec un partenaire avant l’ouverture locale');
+    const steps = isMorocco
+      ? (english
+        ? ['Choose a provider and book a published slot.', 'Receive the prescription and choose a pharmacy or laboratory.', 'Review supporting documents and submit the claim through the applicable workflow.']
+        : ['Choisir un professionnel et réserver un créneau publié.', 'Recevoir l’ordonnance et choisir une pharmacie ou un laboratoire.', 'Vérifier les justificatifs et transmettre le dossier selon le circuit applicable.'])
+      : (english
+        ? ['Verify participating facilities, professionals and the appointment and prescription processes.', 'Agree on required claim documents, recipients and how receipt is confirmed.', 'Review privacy, hosting, retention and access rules before processing real records.', 'Test the agreed workflow with fictional records and obtain the partner’s approval.']
+        : ['Vérifier les établissements, les professionnels et les circuits de rendez-vous et d’ordonnance.', 'Valider les pièces exigées, les destinataires et la confirmation de réception des dossiers.', 'Vérifier la confidentialité, l’hébergement, la conservation et les accès avant de traiter des dossiers réels.', 'Tester avec un dossier fictif et obtenir la validation du partenaire.']);
+    id('market-workflow').replaceChildren(...steps.map(step => {
+      const item = document.createElement('li');
+      item.textContent = step;
+      return item;
+    }));
+    id('market-review-note').textContent = english
+      ? 'Official references support the partner review. A review is required for each deployment.'
+      : 'Les références officielles servent à préparer la revue avec le partenaire. Chaque déploiement doit être validé selon son périmètre.';
+    const partner = id('market-partner');
+    partner.textContent = english ? 'Discuss a pilot' : 'Échanger sur un projet pilote';
+    partner.href = 'mailto:contact@vita-agro.com?subject=' + encodeURIComponent('SantéConnect — ' + countries.of(code));
   }
   const requested = new URLSearchParams(location.search).get('country');
   const saved = get(countryKey);

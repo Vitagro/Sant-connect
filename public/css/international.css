@@ -11,6 +11,11 @@ select,input{box-sizing:border-box;width:100%}
 button{background:#17625c;color:#fff;margin-top:.65rem;cursor:pointer}
 nav{display:flex;gap:.8rem 1.2rem;flex-wrap:wrap}
 a{color:#0a635c}
+#market-summary:not(:empty){margin-top:1rem;padding:1rem;border-left:3px solid #17625c;background:#edf4f6;border-radius:.3rem}
+#market-readiness{grid-column:1/-1;order:1}
+#market-readiness[hidden]{display:none}
+#market-readiness li+li{margin-top:.4rem}
+#market-review-note{font-size:.9rem;color:#3c5661}
 #support-answer:not(:empty){padding:.8rem;background:#edf4f6;border-radius:.5rem}
 .support-thread:empty{display:none}
 .support-thread{list-style:none;padding:0;max-height:16rem;overflow:auto}

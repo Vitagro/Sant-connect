@@ -44,10 +44,11 @@
   consentLabel.append(consent, consentCopy);
   send.before(consentLabel);
   const history = [];
+  let worker;
   function updateConsentCopy() {
     consentCopy.textContent = english ?
-      'Send this conversation to the AI provider so it can answer.' :
-      'J’accepte de transmettre cette conversation au fournisseur d’IA pour obtenir une réponse.';
+      'Download the local AI model (about 350 MB the first time). Messages stay on this device.' :
+      'Télécharger le modèle IA local (environ 350 Mo la première fois). Les messages restent sur cet appareil.';
   }
   updateConsentCopy();
   window.addEventListener('santeconnect-language', updateConsentCopy);
@@ -62,22 +63,44 @@
     thread.scrollTop = thread.scrollHeight;
   }
 
+  function answerLocally(messages) {
+    worker ||= new Worker('/js/support-local-model.js', { type:'module' });
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => finish(new Error('Model timeout')), 300000);
+      function finish(error, answer) {
+        clearTimeout(timer);
+        worker.removeEventListener('message', message);
+        worker.removeEventListener('error', failed);
+        if (error) { worker.terminate(); worker = undefined; reject(error); }
+        else resolve(answer);
+      }
+      function failed() { finish(new Error('Could not run local model')); }
+      function message({data}) {
+        if (data.type === 'progress') {
+          status.textContent = english ? `Downloading model: ${data.percent}%` : `Téléchargement du modèle : ${data.percent} %`;
+        } else if (data.type === 'generating') {
+          status.textContent = english ? 'Preparing a reply…' : 'Réponse en cours…';
+        } else if (data.type === 'answer') {
+          finish(null, data.answer);
+        } else if (data.type === 'error') {
+          failed();
+        }
+      }
+      worker.addEventListener('message', message);
+      worker.addEventListener('error', failed);
+      worker.postMessage({ messages });
+    });
+  }
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const question = field.value.trim();
     if (!question || !consent.checked || send.disabled) return;
     send.disabled = true;
-    status.textContent = english ? 'Preparing a reply…' : 'Réponse en cours…';
+    status.textContent = english ? 'Loading the local assistant…' : 'Chargement de l’assistant local…';
     const message = { role:'user', content:question };
     try {
-      const response = await fetch('/api/support-chat', {
-        method: 'POST', credentials: 'omit',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({consent:true, messages:[...history.slice(-6), message]}),
-        signal: AbortSignal.timeout(17000),
-      });
-      if (!response.ok) throw new Error(String(response.status));
-      const { answer } = await response.json();
+      const answer = await answerLocally([...history.slice(-6), message]);
       if (typeof answer !== 'string' || !answer) throw new Error('No answer');
       history.push(message, {role:'assistant', content:answer});
       if (history.length > 6) history.splice(0, history.length - 6);
@@ -87,8 +110,8 @@
       status.textContent = '';
     } catch {
       status.textContent = english ?
-        'The AI assistant is temporarily unavailable. You can try again or contact support below.' :
-        'L’assistant IA est momentanément indisponible. Réessayez ou contactez l’équipe ci-dessous.';
+        'The local AI could not start on this device. Try a recent browser and a stable connection, or contact support.' :
+        'L’IA locale n’a pas pu démarrer sur cet appareil. Essayez un navigateur récent et une connexion stable, ou contactez l’équipe.';
     } finally {
       send.disabled = false;
     }

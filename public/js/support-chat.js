@@ -7,7 +7,17 @@
   const syncLanguage = () => {
     english = !['fr','ar','ary','darija'].includes(document.documentElement.lang);
     const labels = english ? ['Chat assistant','SantéConnect assistant','Ask a general question or ask about SantéConnect. Leave out personal and medical details.','Your question','Ask','Close chat'] : ['Discuter','Assistant SantéConnect','Posez une question générale ou sur SantéConnect. Évitez les données personnelles ou médicales.','Votre question','Demander','Fermer le chat'];
-    ['support-open','support-title','support-description','support-label','support-send'].forEach((name, index) => { if (id(name)) id(name).textContent = labels[index]; });
+    ['support-open','support-title','support-description','support-label','support-send'].forEach((name, index) => {
+      const node = id(name);
+      if (!node) return;
+      if (name === 'support-open') {
+        const label = english ? 'Open the AI assistant' : 'Ouvrir l’assistant IA';
+        node.setAttribute('aria-label', label);
+        node.title = label;
+      } else {
+        node.textContent = labels[index];
+      }
+    });
     id('support-close')?.setAttribute('aria-label', labels[5]);
   };
   syncLanguage();
@@ -45,12 +55,26 @@
   send.before(consentLabel);
   const history = [];
   let worker;
+  let hosted = false;
   function updateConsentCopy() {
-    consentCopy.textContent = english ?
+    consentCopy.textContent = hosted
+      ? (english ? 'Send this conversation to Groq for an AI reply. Leave out personal and medical details.' : 'Envoyer cette conversation à Groq pour obtenir une réponse IA. Évitez les données personnelles ou médicales.')
+      : english ?
       'Download the local AI model (about 350 MB the first time). Messages stay on this device.' :
       'Télécharger le modèle IA local (environ 350 Mo la première fois). Les messages restent sur cet appareil.';
   }
-  updateConsentCopy();
+  send.disabled = true;
+  consent.disabled = true;
+  consentCopy.textContent = english ? 'Checking AI availability…' : 'Vérification de la disponibilité de l’IA…';
+  fetch('/api/hosted-chat', {cache:'no-store', credentials:'omit', signal:AbortSignal.timeout(3000)})
+    .then(response => response.ok && response.json())
+    .then(result => { hosted = result?.available === true; })
+    .catch(() => {})
+    .finally(() => {
+      updateConsentCopy();
+      send.disabled = false;
+      consent.disabled = false;
+    });
   window.addEventListener('santeconnect-language', updateConsentCopy);
 
   function display(role, content) {
@@ -92,6 +116,15 @@
     });
   }
 
+  async function answerHosted(messages) {
+    const response = await fetch('/api/hosted-chat', {
+      method:'POST', credentials:'omit', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({consent:true,messages}), signal:AbortSignal.timeout(17000),
+    });
+    if (!response.ok) throw new Error('Hosted model unavailable');
+    return (await response.json()).answer;
+  }
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const question = field.value.trim();
@@ -118,7 +151,9 @@
           ? 'Open Install → Android APK on SantéConnect and download the APK.'
           : 'Ouvrez Installer → APK Android sur SantéConnect, puis téléchargez le fichier APK.';
       } else {
-        answer = await answerLocally([...history.slice(-6), message]);
+        const messages = [...history.slice(-6), message];
+        answer = await (hosted ? answerHosted(messages) : answerLocally(messages));
+        if (typeof answer !== 'string' || !answer.trim()) throw new Error('No answer');
         const normalize = value => value.normalize('NFKC').trim().toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
         const copiedPrompt = /reply directly to the final question|answer the question now|<\/?(?:start|end)_of_turn>|you are a helpful assistant|santéconnect help facts|please tell me what you'd like to know/i.test(answer);
         const falseStore = /sant[ée]connect/i.test(question) && /\b(?:google play(?: store)?|app store)\b/i.test(answer);
@@ -136,7 +171,9 @@
       if (field.value.trim() === question) field.value = '';
       status.textContent = '';
     } catch {
-      status.textContent = english ?
+      status.textContent = hosted
+        ? (english ? 'Online AI is temporarily unavailable. Please try again later.' : 'L’IA en ligne est temporairement indisponible. Réessayez plus tard.')
+        : english ?
         'The local AI could not start on this device. Try a recent browser and a stable connection, or contact support.' :
         'L’IA locale n’a pas pu démarrer sur cet appareil. Essayez un navigateur récent et une connexion stable, ou contactez l’équipe.';
     } finally {

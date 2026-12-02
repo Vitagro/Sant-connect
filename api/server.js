@@ -74,6 +74,7 @@ app.use('/api/workspace-summary', workspaceSummary);
 app.use('/api/provider-location', providerLocation);
 app.use('/api/lab-services', labServices);
 app.use('/api/public-trust', publicTrust);
+app.use('/api/hosted-chat', require('../lib/hosted-chat'));
 
 function evidenceNoCache(req, res, next) {
   res.set('Cache-Control', 'no-store');

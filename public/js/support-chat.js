@@ -104,7 +104,12 @@
       const installation = /install|télécharg|download|\bapk\b/i;
       const lastUserQuestion = history.at(-2)?.content || '';
       const aboutInstall = installation.test(question) || (question.length <= 35 && installation.test(lastUserQuestion));
-      if (aboutInstall && /\b(?:iphone|ipad)\b/i.test(question)) {
+      const personalMedical = /quel(?:le)? (?:m[eé]dicament|dose|dosage|traitement).{0,36}(?:prendre|donner)|(?:mon|mes) r[eé]sultats? d.analyse|what (?:medicine|medication|dose) should i take|what do my (?:blood|lab|test) results mean/i.test(question);
+      if (personalMedical) {
+        answer = english
+          ? 'A healthcare professional can help you assess your situation and advise you safely.'
+          : 'Un professionnel de santé pourra examiner votre situation et vous conseiller.';
+      } else if (aboutInstall && /\b(?:iphone|ipad)\b/i.test(question)) {
         answer = english
           ? 'Open SantéConnect in Safari, then choose Share → Add to Home Screen.'
           : 'Ouvrez SantéConnect dans Safari, puis choisissez Partager → Sur l’écran d’accueil.';
@@ -115,7 +120,7 @@
       } else {
         answer = await answerLocally([...history.slice(-6), message]);
         const normalize = value => value.normalize('NFKC').trim().toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-        const copiedPrompt = /reply directly to the final question|answer the question now|<\/?(?:start|end)_of_turn>|you are a helpful assistant|santéconnect help facts/i.test(answer);
+        const copiedPrompt = /reply directly to the final question|answer the question now|<\/?(?:start|end)_of_turn>|you are a helpful assistant|santéconnect help facts|please tell me what you'd like to know/i.test(answer);
         const falseStore = /sant[ée]connect/i.test(question) && /\b(?:google play(?: store)?|app store)\b/i.test(answer);
         if (copiedPrompt || falseStore || normalize(answer) === normalize(question)) {
           answer = english

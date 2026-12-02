@@ -43,8 +43,8 @@ self.addEventListener('message', async ({data}) => {
     self.postMessage({type:'generating'});
     const messages = data.messages.map(({role, content}) => ({role, content}));
     const aboutPlatform = messages.some(message => message.role === 'user' && /sant[ée]connect|mutuelle|health portal/i.test(message.content));
-    const policy = aboutPlatform ? guidance + ' ' + platformFacts : guidance;
-    const result = await generate([{role:'system', content:policy}, ...messages], {
+    const conversation = aboutPlatform ? [{role:'system', content:guidance + ' ' + platformFacts}, ...messages] : messages;
+    const result = await generate(conversation, {
       do_sample:false, max_new_tokens:48, return_full_text:false,
     });
     const generated = result[0]?.generated_text;

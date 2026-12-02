@@ -17,7 +17,7 @@ body[dir="rtl"]{font-family:'IBM Plex Sans Arabic','Sora',sans-serif}
 .floating-support [hidden]{display:none!important}
 .floating-support-launch,.floating-support-panel button{font:inherit;cursor:pointer}
 .floating-support-launch,#support-send{padding:.65rem .95rem;border:0;background:#145c55;color:#fff;border-radius:100vmax;font-weight:700}
-.floating-support-launch{box-shadow:0 4px 20px #12394840}
+.floating-support-launch{display:grid;place-items:center;width:3.25rem;height:3.25rem;padding:0;font-size:1.55rem;box-shadow:0 4px 20px #12394840}
 .floating-support-panel{width:min(23rem,100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;padding:1rem;border:1px solid #cfdee3;border-radius:1rem;box-shadow:0 10px 35px #12394840}
 .floating-support-header{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 .floating-support-header h2{margin:0;font-size:1.05rem}

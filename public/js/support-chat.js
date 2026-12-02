@@ -45,6 +45,71 @@
   thread.setAttribute('aria-live', 'polite');
   form.before(thread);
 
+  const end = document.createElement('button');
+  end.type = 'button';
+  end.className = 'support-end';
+  end.hidden = true;
+  status.after(end);
+  const feedback = document.createElement('section');
+  feedback.className = 'support-feedback';
+  feedback.hidden = true;
+  end.after(feedback);
+  let outcome = null;
+  function renderFeedback() {
+    end.textContent = english ? 'End chat' : 'Terminer la conversation';
+    feedback.replaceChildren();
+    if (outcome === null) return;
+    const prompt = document.createElement('p');
+    prompt.tabIndex = -1;
+    feedback.append(prompt);
+    const buttons = (label, action) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', action);
+      feedback.append(button);
+    };
+    if (outcome === 'ask') {
+      prompt.textContent = english ? 'Were you satisfied with this conversation?' : 'Êtes-vous satisfait de cette conversation ?';
+      buttons(english ? 'Yes' : 'Oui', () => { outcome = 'yes'; renderFeedback(); feedback.firstChild.focus(); });
+      buttons(english ? 'No' : 'Non', () => { outcome = 'no'; renderFeedback(); feedback.firstChild.focus(); });
+      return;
+    }
+    prompt.textContent = outcome === 'yes' ? (english ? 'Thanks for your feedback.' : 'Merci pour votre retour.') :
+      (english ? 'Choose how to speak with our team.' : 'Choisissez un canal pour discuter avec notre équipe.');
+    if (outcome === 'no') {
+      const channels = document.createElement('div');
+      channels.className = 'floating-support-contact';
+      for (const [label, href] of [['WhatsApp','https://wa.me/212647333456'],['Email','mailto:contact@vita-agro.com']]) {
+        const link = document.createElement('a');
+        link.href = href;
+        link.textContent = label;
+        channels.append(link);
+      }
+      feedback.append(channels);
+    }
+    buttons(english ? 'Start a new chat' : 'Nouvelle conversation', () => {
+      outcome = null;
+      history.length = 0;
+      thread.replaceChildren();
+      feedback.hidden = true;
+      form.hidden = false;
+      field.value = '';
+      field.focus();
+    });
+  }
+  end.addEventListener('click', () => {
+    end.hidden = true;
+    form.hidden = true;
+    status.textContent = '';
+    outcome = 'ask';
+    feedback.hidden = false;
+    renderFeedback();
+    feedback.firstChild.focus();
+  });
+  renderFeedback();
+  window.addEventListener('santeconnect-language', renderFeedback);
+
   const consentLabel = document.createElement('label');
   const consent = document.createElement('input');
   const consentCopy = document.createElement('span');
@@ -57,9 +122,10 @@
   let worker;
   let hosted = false;
   function updateConsentCopy() {
-    consentCopy.textContent = hosted
-      ? (english ? 'Send this conversation to Groq for an AI reply. Leave out personal and medical details.' : 'Envoyer cette conversation à Groq pour obtenir une réponse IA. Évitez les données personnelles ou médicales.')
-      : english ?
+    consentLabel.hidden = hosted;
+    consent.disabled = hosted;
+    consent.required = !hosted;
+    consentCopy.textContent = hosted ? '' : english ?
       'Download the local AI model (about 350 MB the first time). Messages stay on this device.' :
       'Télécharger le modèle IA local (environ 350 Mo la première fois). Les messages restent sur cet appareil.';
   }
@@ -73,7 +139,6 @@
     .finally(() => {
       updateConsentCopy();
       send.disabled = false;
-      consent.disabled = false;
     });
   window.addEventListener('santeconnect-language', updateConsentCopy);
 
@@ -128,9 +193,10 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const question = field.value.trim();
-    if (!question || !consent.checked || send.disabled) return;
+    if (!question || (!hosted && !consent.checked) || send.disabled || outcome !== null) return;
     send.disabled = true;
-    status.textContent = english ? 'Loading the local assistant…' : 'Chargement de l’assistant local…';
+    end.disabled = true;
+    status.textContent = english ? 'Preparing a reply…' : 'Réponse en cours…';
     const message = { role:'user', content:question };
     try {
       let answer;
@@ -178,6 +244,8 @@
         'L’IA locale n’a pas pu démarrer sur cet appareil. Essayez un navigateur récent et une connexion stable, ou contactez l’équipe.';
     } finally {
       send.disabled = false;
+      end.disabled = false;
+      end.hidden = false;
     }
   });
 })();

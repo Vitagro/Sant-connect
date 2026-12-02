@@ -33,6 +33,9 @@ body[dir="rtl"]{font-family:'IBM Plex Sans Arabic','Sora',sans-serif}
 .support-thread li[data-speaker="user"]{background:#e8f4ef}
 .floating-support-panel .support-consent{display:flex;align-items:flex-start;gap:.45rem;font-size:.82rem}
 .floating-support-panel .support-consent input{width:auto;margin-top:.2rem}
+.support-end,.support-feedback button{margin:.55rem .45rem 0 0;padding:.45rem .7rem;border:1px solid #78919d;border-radius:.45rem;background:#fff;color:#145c55}
+.support-feedback{margin-top:.75rem}
+.support-feedback p{margin-bottom:.35rem}
 @media(max-width:600px){.visit-choice:not([hidden])~.floating-support:has(.floating-support-panel[hidden]){bottom:11rem}}
 .lang-btn.active{background:var(--accent);color:var(--primary-dark);border-color:var(--accent);font-weight:600}
 .version-badge{background:rgba(0,201,167,.2);color:var(--accent);padding:3px 10px;border-radius:12px;font-size:10px;font-weight:600;border:1px solid rgba(0,201,167,.3)}

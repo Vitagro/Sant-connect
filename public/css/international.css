@@ -22,3 +22,6 @@ a{color:#0a635c}
 .support-thread li{background:#edf4f6;border-radius:.5rem;margin:.35rem 0;padding:.55rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .support-consent{display:flex;align-items:flex-start;gap:.45rem;margin-top:.5rem;font-size:.85rem}
 .support-consent input{width:auto}
+#support-form[hidden],.support-consent[hidden],.support-feedback[hidden]{display:none}
+.support-feedback button{margin-inline-end:.45rem}
+.floating-support-contact{display:flex;gap:1rem}

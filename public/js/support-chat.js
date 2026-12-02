@@ -6,7 +6,7 @@
   let english;
   const syncLanguage = () => {
     english = !['fr','ar','ary','darija'].includes(document.documentElement.lang);
-    const labels = english ? ['Chat support','SantéConnect assistant','Ask about the platform. Keep medical and personal information out of this chat.','Your question','Ask','Close chat'] : ['Discuter','Assistant SantéConnect','Posez une question sur la plateforme. Ne saisissez aucune donnée médicale ou personnelle.','Votre question','Demander','Fermer le chat'];
+    const labels = english ? ['Chat assistant','SantéConnect assistant','Ask a general question or ask about SantéConnect. Leave out personal and medical details.','Your question','Ask','Close chat'] : ['Discuter','Assistant SantéConnect','Posez une question générale ou sur SantéConnect. Évitez les données personnelles ou médicales.','Votre question','Demander','Fermer le chat'];
     ['support-open','support-title','support-description','support-label','support-send'].forEach((name, index) => { if (id(name)) id(name).textContent = labels[index]; });
     id('support-close')?.setAttribute('aria-label', labels[5]);
   };
@@ -114,10 +114,13 @@
           : 'Ouvrez Installer → APK Android sur SantéConnect, puis téléchargez le fichier APK.';
       } else {
         answer = await answerLocally([...history.slice(-6), message]);
-        if (/\b(?:google play(?: store)?|app store)\b/i.test(answer) || answer.trim().toLowerCase() === question.toLowerCase()) {
+        const normalize = value => value.normalize('NFKC').trim().toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+        const copiedPrompt = /reply directly to the final question|answer the question now|<\/?(?:start|end)_of_turn>|you are a helpful assistant|santéconnect help facts/i.test(answer);
+        const falseStore = /sant[ée]connect/i.test(question) && /\b(?:google play(?: store)?|app store)\b/i.test(answer);
+        if (copiedPrompt || falseStore || normalize(answer) === normalize(question)) {
           answer = english
-            ? 'I could not confirm that answer. For installation use the Install page. You can also contact SantéConnect support.'
-            : 'Je ne peux pas confirmer cette réponse. Pour l’installation, ouvrez la page Installer. Vous pouvez aussi contacter l’équipe SantéConnect.';
+            ? 'I could not answer that reliably. Could you rephrase the question or add a little context?'
+            : 'Je n’ai pas pu répondre de façon fiable. Pouvez-vous reformuler la question ou ajouter un peu de contexte ?';
         }
       }
       if (typeof answer !== 'string' || !answer) throw new Error('No answer');

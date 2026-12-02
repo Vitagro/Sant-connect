@@ -34,20 +34,18 @@ function loadModel() {
   return model;
 }
 
-const guidance = `SantéConnect help facts: Android: Installer → APK Android. iPhone: Safari → Share → Add to Home Screen. Appointments, directory and insurance: Morocco only. Public demo: International page. Guest access: Continue without an account. Support: contact@vita-agro.com.
-Reply directly to the final question in its language in one sentence. Use those facts and the preceding conversation. For clinical questions, refer to a clinician. Never advise on diagnosis, medicine or test results.`;
+const guidance = 'You are a helpful assistant. Answer general questions in the language used by the user. For individual medical concerns, refer the user to a clinician.';
+const platformFacts = 'SantéConnect: appointments and insurance operate in Morocco. International offers a demo. Guest access is available. Support: contact@vita-agro.com.';
 
 self.addEventListener('message', async ({data}) => {
   try {
     const generate = await loadModel();
     self.postMessage({type:'generating'});
-    const messages = data.messages.map(({role, content}, index) => ({
-      role, content: index === data.messages.length - 1
-        ? guidance + '\n\nQuestion: ' + content + '\nAnswer the question now:'
-        : content,
-    }));
-    const result = await generate(messages, {
-      do_sample:false, max_new_tokens:32, return_full_text:false,
+    const messages = data.messages.map(({role, content}) => ({role, content}));
+    const aboutPlatform = messages.some(message => message.role === 'user' && /sant[ée]connect|mutuelle|health portal/i.test(message.content));
+    const policy = aboutPlatform ? guidance + ' ' + platformFacts : guidance;
+    const result = await generate([{role:'system', content:policy}, ...messages], {
+      do_sample:false, max_new_tokens:48, return_full_text:false,
     });
     const generated = result[0]?.generated_text;
     const answer = Array.isArray(generated) ? generated.at(-1)?.content : generated;

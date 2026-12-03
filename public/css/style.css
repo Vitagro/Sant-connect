@@ -424,7 +424,10 @@ canvas#sigCanvas{width:100%;height:100px;border:1.5px dashed var(--border-strong
 .health-platform .role-home-action[data-action="care"]{--health-thumb:url('/images/health-clinic.webp')}
 .health-platform .role-home-action[data-action="research"]{--health-thumb:url('/images/health-research.webp')}
 .health-platform .role-home-action[data-action="insurance"]{--health-thumb:url('/images/health-insurance.webp')}
-.health-platform .role-home-action:is([data-action="care"],[data-action="research"],[data-action="insurance"])::before{
+.health-platform .role-home-action[data-action="admin"]{--health-thumb:url('/images/health-accounts.webp')}
+.health-platform .role-home-action[data-action="employment"]{--health-thumb:url('/images/health-employment.webp')}
+.health-platform .role-home-action[data-action="security"]{--health-thumb:url('/images/health-security.webp')}
+.health-platform .role-home-action:is([data-action="care"],[data-action="research"],[data-action="insurance"],[data-action="admin"],[data-action="employment"],[data-action="security"])::before{
   content:"";display:block;height:4.25rem;margin-bottom:.25rem;border-radius:.4rem;background:var(--health-thumb) center / cover no-repeat;
 }
 #role-home-status:empty{display:none}

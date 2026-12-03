@@ -29,6 +29,10 @@ body[dir="rtl"]{font-family:'IBM Plex Sans Arabic','Sora',sans-serif}
 .health-platform .health-shortcuts a[href="/canevas-assurance.html"]::before{background-image:url('/images/health-insurance.webp')}
 @media(max-width:600px){
   .health-platform .auth-overlay{background-position:60% center}
+  .health-platform .auth-box::before{
+    content:"";display:block;height:78px;margin-bottom:.75rem;border-radius:.55rem;
+    background:url('/images/health-clinic.webp') center 44% / cover no-repeat;
+  }
   .health-platform .health-shortcuts a::before{width:2.4rem;height:2rem}
 }
 .nav{background:var(--primary-dark);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.18)}

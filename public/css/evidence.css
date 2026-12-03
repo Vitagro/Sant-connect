@@ -24,15 +24,5 @@
 .clinical-header .btn { color: #fff; border-color: #d3ede6; }
 .clinical-research .card-header { background: #144f51; }
 .clinical-research .card { border-color: #c9ded9; }
-#clinical-resources { scroll-margin-top: 5rem; }
-.clinical-resource-grid {
-  display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  margin-top: 1rem;
-}
-.clinical-resource-grid article {
-  display: flex; flex-direction: column; align-items: start; gap: .7rem;
-  border: 1px solid #c9ded9; border-radius: 12px; background: #f5faf9; padding: 1rem;
-}
-.clinical-resource-grid h3 { color: #144f51; }
-.clinical-resource-grid a { margin-top: auto; font-weight: 650; }
+#clinical-publications { scroll-margin-top: 5rem; }
 .clinical-research #evidence-results blockquote { background: #edf5f4; border-color: #438985; padding: .65rem .85rem; }

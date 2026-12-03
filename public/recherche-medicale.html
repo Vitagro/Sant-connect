@@ -14,11 +14,18 @@
 <script defer src="/js/site-locales.js"></script>
 <script defer src="/js/page-language.js"></script>
 </head>
-<body>
+<body class="clinical-research">
   <nav class="nav"><a class="nav-brand" href="/" aria-label="Retour à SantéConnect"><span class="nav-brand-icon" aria-hidden="true">🏥</span><strong>SantéConnect</strong></a></nav>
   <main class="container evidence">
+    <header class="clinical-header">
+      <div>
+        <h1>Recherche médicale</h1>
+        <p>Consultez des publications en libre accès et explorez des ressources cliniques complémentaires.</p>
+      </div>
+      <a class="btn btn-outline" href="#clinical-resources">Voir les ressources</a>
+    </header>
     <section class="card">
-      <div class="card-header"><div class="card-header-text"><h1>Recherche médicale</h1><p>Littérature scientifique en libre accès</p></div></div>
+      <div class="card-header"><div class="card-header-text"><h2>Publications scientifiques</h2><p>Recherche SantéConnect dans Europe PMC</p></div></div>
       <div class="card-body">
         <p>Outil de veille documentaire sans validation clinique. Pour toute décision de soins ou interprétation clinique, consultez un professionnel de santé.</p>
         <section id="evidence-access" class="evidence-stack" aria-labelledby="evidence-access-heading">
@@ -65,6 +72,29 @@
           </details>
           <p id="evidence-status" role="status"></p>
           <div id="evidence-results" class="evidence-stack"></div>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="clinical-resources" aria-labelledby="clinical-resources-title">
+      <div class="card-header"><div class="card-header-text"><h2 id="clinical-resources-title">Ressources cliniques externes</h2></div></div>
+      <div class="card-body">
+        <p>Ces liens s’ouvrent sur les sites des éditeurs. SantéConnect ne transmet aucune recherche ni donnée de santé lors de l’ouverture.</p>
+        <div class="clinical-resource-grid">
+          <article>
+            <h3>OpenEvidence</h3>
+            <p>Questions cliniques en langage naturel et consultation des références citées.</p>
+            <a href="https://www.openevidence.com/" target="_blank" rel="noopener noreferrer">Ouvrir OpenEvidence ↗</a>
+          </article>
+          <article>
+            <h3>Pathway</h3>
+            <p>Recherche de recommandations et de données cliniques pour la pratique.</p>
+            <a href="https://www.pathway.md/" target="_blank" rel="noopener noreferrer">Ouvrir Pathway ↗</a>
+          </article>
+          <article>
+            <h3>AMBOSS AI Mode</h3>
+            <p>Synthèses à partir de sources sélectionnées, citations et recommandations divergentes.</p>
+            <a href="https://www.amboss.com/int/clinical-ai-mode" target="_blank" rel="noopener noreferrer">Ouvrir AMBOSS ↗</a>
+          </article>
         </div>
       </div>
     </section>

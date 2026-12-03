@@ -18,7 +18,7 @@
     for (const [key, value] of Object.entries({
       'international-title':'SantéConnect International', 'market-label':'Your country or territory',
       'support-title':'SantéConnect assistant', 'support-description':'Ask about the platform. Keep medical and personal information out of this chat.',
-      'support-label':'Your question', 'support-send':'Ask'
+      'support-label':'Your question', 'support-send':'Ask', 'morocco-portal-link':'Open the Morocco portal'
     })) id(key).textContent = value;
   }
 
@@ -26,13 +26,14 @@
     const code = choose.value;
     const summary = id('market-summary');
     const link = id('market-entry');
+    id('morocco-portal').hidden = code === 'MA';
     link.hidden = !code;
     id('market-readiness').hidden = !code;
     if (!code) { summary.textContent = ''; return; }
     if (code === 'MA') {
       summary.textContent = english ? 'Live services: appointments, provider directory and Moroccan insurance workflow.' : 'Services disponibles : rendez-vous, annuaire de soins et parcours d’assurance marocain.';
       link.textContent = english ? 'Open the Morocco portal' : 'Ouvrir le parcours Maroc';
-      link.href = '/';
+      link.href = '/?market=MA';
     } else {
       summary.textContent = english ? countries.of(code) + ' — guided demo available. Live local services require validation with an authorized partner.' : countries.of(code) + ' — démonstration accessible. L’ouverture des services locaux dépend d’une validation avec un partenaire habilité.';
       link.textContent = english ? 'Open the guided demo' : 'Ouvrir la démonstration guidée';
@@ -89,6 +90,9 @@
   choose.addEventListener('change', () => {
     manuallySelected = true;
     save(countryKey, choose.value);
+    const url = new URL(location.href);
+    url.searchParams.delete('country');
+    history.replaceState(null, '', url);
     showMarket();
   });
   if (!codes.includes(requested) && !codes.includes(saved)) {

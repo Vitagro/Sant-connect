@@ -16,6 +16,10 @@ a{color:#0a635c}
 #market-readiness[hidden]{display:none}
 #market-readiness li+li{margin-top:.4rem}
 #market-review-note{font-size:.9rem;color:#3c5661}
+section[aria-labelledby="international-title"]::before{
+  content:"";display:block;height:clamp(110px,18vw,174px);margin-bottom:1rem;border-radius:.6rem;
+  background:url('/images/health-international.webp') center 42% / cover;
+}
 #support-answer:not(:empty){padding:.8rem;background:#edf4f6;border-radius:.5rem}
 .support-thread:empty{display:none}
 .support-thread{list-style:none;padding:0;max-height:16rem;overflow:auto}

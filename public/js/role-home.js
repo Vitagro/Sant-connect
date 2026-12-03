@@ -69,6 +69,7 @@
       const link = destination.startsWith('/');
       const control = document.createElement(link ? 'a' : 'button');
       control.className = 'role-home-action';
+      control.dataset.action = key;
       if (link) control.href = destination;
       else {
         control.type = 'button';

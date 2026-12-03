@@ -16,19 +16,20 @@
   });
 
   const choice = document.getElementById('visit-choice');
-  const preference = 'sc_visit_analytics_v1';
+  const districtInput = document.getElementById('visit-district');
+  const preference = 'sc_visit_analytics_v2';
   let permission, recorded = false, sending = false;
   try {
     permission = localStorage.getItem(preference);
     recorded = sessionStorage.getItem(preference) === 'recorded';
   } catch {}
   choice.hidden = Boolean(permission) && location.hash !== '#traceurs';
-  async function record() {
+  async function record(district = '') {
     if (permission !== 'allow' || recorded || sending) return;
     sending = true;
     try {
       const response = await sessionFetch('/api/public-trust/visit',{
-        method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:'{"consent":true}',keepalive:true,
+        method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({consent:true,district}),keepalive:true,
       });
       if (response.ok) {
         recorded = true;
@@ -39,10 +40,15 @@
   }
   for (const [id,value] of [['visit-allow','allow'],['visit-refuse','refuse']]) {
     document.getElementById(id).addEventListener('click', () => {
+      const district = districtInput.value.normalize('NFC').trim().replace(/\s+/gu, ' ');
+      districtInput.setCustomValidity(value === 'allow' && district && !/^\p{L}[\p{L}\p{M} .’'-]{0,59}$/u.test(district)
+        ? 'Indiquez seulement le nom du quartier, sans numéro ni adresse.' : '');
+      if (value === 'allow' && !districtInput.reportValidity()) return;
       permission = value;
       try { localStorage.setItem(preference,value); } catch {}
       choice.hidden = true;
-      void record();
+      districtInput.value = '';
+      void record(value === 'allow' ? district : '');
     });
   }
   document.getElementById('traceurs').addEventListener('click', () => {
@@ -70,12 +76,28 @@
       ]);
       total.textContent = report.total + ' visite(s) consentie(s)';
       pageViews.textContent = new Intl.NumberFormat('fr').format(report.pageViews);
+      document.getElementById('admin-registrations').textContent = new Intl.NumberFormat('fr').format(report.registrations);
       places.replaceChildren(...report.places.map(place => {
         const item = document.createElement('li');
         const country = place.country === 'ZZ' ? 'Lieu non disponible' : countries.of(place.country);
-        item.textContent = [country,place.city,place.total + ' visite(s)'].filter(Boolean).join(' · ');
+        item.textContent = [country,place.city && place.city + ' (ville estimée par IP)',place.total + ' visite(s)'].filter(Boolean).join(' · ');
         return item;
       }));
+      const addRows = (target, rows) => target.replaceChildren(...rows.map(label => {
+        const item = document.createElement('li');
+        item.textContent = label;
+        return item;
+      }));
+      if (report.details) {
+        addRows(document.getElementById('admin-visitor-kinds'), [
+          'Session connectée · ' + report.details.accounts,
+          'Sans session · ' + report.details.guests,
+          'Anciennes visites, statut indisponible · ' + report.details.unknown,
+        ]);
+        const districts = report.details.districts.map(place =>
+          [countries.of(place.country), place.city + ' (ville estimée par IP)', place.district + ' (quartier déclaré)', place.total + ' visite(s)'].join(' · '));
+        addRows(document.getElementById('admin-visit-districts'), districts.length ? districts : ['Aucun quartier ne réunit encore 3 visites déclarées.']);
+      }
       requests.replaceChildren(...inbox.map(row => {
         const item = document.createElement('li');
         const text = document.createElement('p');

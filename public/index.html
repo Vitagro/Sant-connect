@@ -1102,6 +1102,9 @@
         <h3>Vues de l’accueil sur 30 jours</h3>
         <p id="admin-page-views"></p>
         <h3>Visites consenties sur 30 jours</h3><p id="admin-visits-total"></p><ul id="admin-visits-places" class="calendar-list"></ul>
+        <h3>Répartition des visites consenties</h3><ul id="admin-visitor-kinds" class="calendar-list"></ul>
+        <h3>Comptes créés sur 30 jours</h3><p id="admin-registrations"></p>
+        <h3>Quartiers déclarés</h3><ul id="admin-visit-districts" class="calendar-list"></ul>
         <h3>Demandes de confidentialité à traiter</h3><ul id="admin-privacy-requests" class="calendar-list"></ul>
         <p id="admin-public-trust-status" role="status"></p>
       </div>
@@ -1168,6 +1171,9 @@
 <aside id="visit-choice" class="visit-choice" aria-labelledby="visit-choice-title" hidden>
   <h2 id="visit-choice-title">Statistiques de fréquentation</h2>
   <p>Les vues de l’accueil sont comptées sans identifiant. Vous pouvez aussi autoriser la localisation approximative par pays et ville pour les statistiques détaillées.</p>
+  <label for="visit-district">Quartier (facultatif, nom du quartier seulement)</label>
+  <input id="visit-district" maxlength="60" autocomplete="off">
+  <p>Avec votre accord, le rapport distingue les visites avec et sans session, sans enregistrer le nom du compte.</p>
   <div><button class="btn btn-outline" type="button" id="visit-refuse">Refuser</button>
     <button class="btn btn-outline" type="button" id="visit-allow">Accepter</button></div>
   <a href="/confidentialite.html">Confidentialité</a>

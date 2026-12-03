@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/css/evidence.css">
   <script src="/js/evidence.js" defer></script>
   <script src="/js/evidence-voice.js" defer></script>
+  <script src="/js/support-chat.js" defer></script>
 <link rel="stylesheet" href="/css/site-language.css">
 <script defer src="/js/site-locales.js"></script>
 <script defer src="/js/page-language.js"></script>
@@ -22,7 +23,10 @@
         <h1>Recherche médicale</h1>
         <p>Consultez des publications en libre accès par thème.</p>
       </div>
-      <a class="btn btn-outline" href="#clinical-publications">Voir la recherche</a>
+      <div class="clinical-actions">
+        <a class="btn btn-outline" href="/">Accueil</a>
+        <a class="btn btn-outline" href="/canevas-assurance.html">Assurance maladie</a>
+      </div>
     </header>
     <section class="card" id="clinical-publications">
       <div class="card-header"><div class="card-header-text"><h2>Publications scientifiques</h2><p>Recherche SantéConnect dans Europe PMC</p></div></div>
@@ -39,9 +43,14 @@
           <form id="evidence-form" class="evidence-stack">
             <div class="form-group">
               <label for="evidence-topic">Question</label>
-              <select id="evidence-topic" required>
+              <select id="evidence-topic">
                 <option value="">Choisir une question</option>
               </select>
+            </div>
+            <div class="form-group">
+              <label for="evidence-query">Ou écrivez votre recherche</label>
+              <input id="evidence-query" type="search" maxlength="180" placeholder="Ex. migraine prévention, asthma treatment" aria-describedby="evidence-query-help">
+              <p id="evidence-query-help">Utilisez des mots-clés généraux, sans nom de patient, numéro de dossier ni autre donnée personnelle.</p>
             </div>
             <div class="form-group">
               <label for="evidence-mode">Périmètre</label>
@@ -80,5 +89,14 @@
       <div class="card-body"><a class="btn btn-outline" href="/lecture-document.html">Ouvrir un document sur cet appareil</a></div>
     </section>
   </main>
+  <div class="floating-support">
+    <button class="floating-support-launch" type="button" id="support-open" aria-expanded="false" aria-controls="support-panel" aria-label="Ouvrir l’assistant IA"><span aria-hidden="true">🤖</span></button>
+    <section id="support-panel" class="floating-support-panel" aria-labelledby="support-title" hidden>
+      <div class="floating-support-header"><h2 id="support-title">Assistant SantéConnect</h2><button type="button" id="support-close" aria-label="Fermer le chat">×</button></div>
+      <p id="support-description"></p>
+      <form id="support-form"><label id="support-label" for="support-question">Votre question</label><input id="support-question" maxlength="450" autocomplete="off" required><button type="submit" id="support-send">Demander</button></form>
+      <p id="support-answer" role="status"></p>
+    </section>
+  </div>
 </body>
 </html>

@@ -3,6 +3,15 @@
 body{margin:0}
 main{max-width:930px;margin:auto;padding:24px}
 header{border-bottom:3px solid #0a5c7f;padding-bottom:12px}
+@media screen{
+ main>header{
+  color:#fff;border:0;border-radius:12px;padding:clamp(16px,3vw,32px);min-height:185px;
+  background:linear-gradient(95deg,#103e3df5 12%,#103e3dd9 59%,#103e3d65),
+    url('/images/health-insurance.webp') center 48% / cover #103e3d;
+ }
+ main>header a{color:#f2fbf8}
+ main>header p{max-width:62ch}
+}
 h1{font-size:1.75rem;margin-block:12px}
 p{line-height:1.45}
 a{color:#0a5c7f}

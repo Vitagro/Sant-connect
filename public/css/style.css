@@ -8,6 +8,29 @@ body[dir="rtl"]{font-family:'IBM Plex Sans Arabic','Sora',sans-serif}
 .health-shortcuts{display:flex;flex-wrap:wrap;gap:.55rem;margin:.8rem 0}
 .health-shortcuts a{display:inline-block;padding:.53rem .75rem;border-radius:.55rem;border:1px solid #9bbfb7;background:#eff8f5;color:#125c50;text-decoration:none;font-weight:650}
 .health-shortcuts a:hover{background:#e1f1ec}
+.health-platform .auth-overlay{
+  background:linear-gradient(110deg,rgba(9,54,55,.74),rgba(10,60,57,.25)),url('/images/health-clinic.webp') center / cover no-repeat;
+  backdrop-filter:none;
+}
+.health-platform #guest-root>.card>.card-header{
+  min-height:145px;
+  background:linear-gradient(90deg,#103e3df5,#103e3d65),url('/images/health-clinic.webp') center 44% / cover;
+}
+.health-platform .role-home-header{
+  min-height:126px;padding:1rem;border-radius:.65rem;color:#fff;
+  background:linear-gradient(90deg,#103e3df5,#103e3d80),url('/images/health-clinic.webp') center 42% / cover;
+}
+.health-platform .role-home-header .btn{background:#fff;color:#145c55}
+.health-platform .health-shortcuts a{display:inline-flex;align-items:center;gap:.6rem;padding:.4rem .7rem .4rem .4rem}
+.health-platform .health-shortcuts a::before{
+  content:"";width:3.2rem;height:2.5rem;flex:none;border-radius:.35rem;background:center / cover no-repeat;
+}
+.health-platform .health-shortcuts a[href="/recherche-medicale.html"]::before{background-image:url('/images/health-research.webp')}
+.health-platform .health-shortcuts a[href="/canevas-assurance.html"]::before{background-image:url('/images/health-insurance.webp')}
+@media(max-width:600px){
+  .health-platform .auth-overlay{background-position:60% center}
+  .health-platform .health-shortcuts a::before{width:2.4rem;height:2rem}
+}
 .nav{background:var(--primary-dark);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.18)}
 .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .nav-brand-icon{width:36px;height:36px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px}

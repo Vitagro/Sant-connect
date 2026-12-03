@@ -3,6 +3,11 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Sora',sans-serif;background:var(--surface-2);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
 body[dir="rtl"]{font-family:'IBM Plex Sans Arabic','Sora',sans-serif}
+.health-platform{--primary:#12675e;--primary-dark:#103e3d;--primary-light:#247d72;--accent-light:#e3f3ee;--surface-2:#f0f7f5;--surface-3:#e7efed;--border:#cfdfda;color:#153732}
+.health-platform .auth-box{border-top:4px solid #1b7469}
+.health-shortcuts{display:flex;flex-wrap:wrap;gap:.55rem;margin:.8rem 0}
+.health-shortcuts a{display:inline-block;padding:.53rem .75rem;border-radius:.55rem;border:1px solid #9bbfb7;background:#eff8f5;color:#125c50;text-decoration:none;font-weight:650}
+.health-shortcuts a:hover{background:#e1f1ec}
 .nav{background:var(--primary-dark);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.18)}
 .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .nav-brand-icon{width:36px;height:36px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px}

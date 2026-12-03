@@ -88,9 +88,13 @@ function requireEvidenceAccount(req, res, next) {
 
 app.get('/api/evidence/topics', evidenceNoCache, requireAuth, requireDatabase, requireEvidenceAccount, evidenceTopics);
 
+const evidenceRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standardHeaders: true, legacyHeaders: false });
+app.post('/api/evidence/free',
+  evidenceNoCache, requireAuth, requireDatabase, requireEvidenceAccount, evidenceRateLimit,
+  evidenceHandler({freeText:true}));
 app.all('/api/evidence',
   evidenceNoCache, requireAuth, requireDatabase, requireEvidenceAccount,
-  rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standardHeaders: true, legacyHeaders: false }),
+  evidenceRateLimit,
   evidenceHandler());
 
 function requireDatabase(req, res, next) {

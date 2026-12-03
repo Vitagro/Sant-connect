@@ -2,6 +2,7 @@ const form = document.getElementById('evidence-form');
 const statusLine = document.getElementById('evidence-status');
 const results = document.getElementById('evidence-results');
 const topicPicker = document.getElementById('evidence-topic');
+const queryField = document.getElementById('evidence-query');
 let workspaceRole;
 
 async function showWorkspace() {
@@ -96,6 +97,13 @@ form.addEventListener('submit', async event => {
   const button = form.querySelector('button');
   button.disabled = true;
   results.replaceChildren();
+  const query = queryField.value.trim();
+  if (!query && !topicPicker.value) {
+    statusLine.textContent = 'Choisissez une question ou saisissez des mots-clés.';
+    button.disabled = false;
+    queryField.focus();
+    return;
+  }
   statusLine.textContent = 'Recherche en cours…';
   try {
     const search = new URLSearchParams({
@@ -104,13 +112,20 @@ form.addEventListener('submit', async event => {
     });
     const token = localStorage.getItem('sc_token');
     const headers = token ? { Authorization: 'Bearer ' + token } : {};
-    const response = await fetch('/api/evidence?' + search, { cache: 'no-store', headers });
+    const response = query
+      ? await fetch('/api/evidence/free', {
+        method:'POST', cache:'no-store', headers:{...headers,'Content-Type':'application/json'},
+        body:JSON.stringify({query,mode:search.get('mode')}),
+      })
+      : await fetch('/api/evidence?' + search, { cache: 'no-store', headers });
     if (response.status === 401 || response.status === 403) {
       statusLine.textContent = 'Vérifiez votre connexion à SantéConnect et rechargez cette page.';
       return;
     }
     if (response.status === 400) {
-      statusLine.textContent = 'Cette question ne fait plus partie de votre espace. Rechargez la page.';
+      statusLine.textContent = query
+        ? 'Saisissez des mots-clés généraux, sans identifiant ni adresse email.'
+        : 'Cette question ne fait plus partie de votre espace. Rechargez la page.';
       return;
     }
     if (response.status === 429) {

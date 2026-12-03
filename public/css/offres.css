@@ -29,10 +29,10 @@ a:focus-visible { outline: 3px solid #cf7d00; outline-offset: 4px; }
 .health-guides .offers article::before{
   content:"";width:100%;height:110px;margin-bottom:.8rem;border-radius:.5rem;background:center / cover no-repeat;
 }
-.health-guides .guide-consultation::before{background-image:url('/images/health-clinic.webp')}
-.health-guides .guide-pharmacy::before{background-image:url('/images/health-insurance.webp')}
-.health-guides .guide-lab::before{background-image:url('/images/health-research.webp')}
-.health-guides .guide-activity::before{background-image:url('/images/health-guides.webp')}
+.health-guides .offers .guide-consultation::before{background-image:url('/images/health-clinic.webp')}
+.health-guides .offers .guide-pharmacy::before{background-image:url('/images/health-insurance.webp')}
+.health-guides .offers .guide-lab::before{background-image:url('/images/health-research.webp')}
+.health-guides .offers .guide-activity::before{background-image:url('/images/health-guides.webp')}
 .public-offer { background: #e7f5f4; }
 .commercial-terms { margin: 24px 0 44px; border-top: 1px solid #cbdde3; padding-top: 18px; }
 select { font: inherit; color: inherit; border: 1px solid #79929c; border-radius: 6px; padding: 7px; max-width: 100%; }

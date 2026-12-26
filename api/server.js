@@ -20,7 +20,7 @@ const insuranceDelivery = require('../lib/insurance-delivery');
 const workspaceSummary = require('../lib/workspace-summary');
 const providerLocation = require('../lib/provider-location');
 const labServices = require('../lib/lab-services');
-const { specialtyCatalog, specialtyLabel } = require('../public/js/specialties');
+const { specialtyFields } = require('../public/js/specialties');
 const { termsAcceptance } = require('../lib/terms');
 const publicTrust = require('../lib/public-trust');
 const { isTeamRole, isEmailRequiredForRole, hashPassword, comparePassword, signToken, requireAuth, requireRole } = require('../lib/auth');
@@ -254,9 +254,10 @@ app.post('/api/auth/register', requireAccountService, termsAcceptance, async (re
     return res.status(400).json({ error: 'L’email est obligatoire pour ce type de compte.' });
   }
 
-  const specialty = profile?.specialty;
-  if (role === 'medecin' && specialty !== undefined && !specialtyCatalog.some(([code]) => code === specialty)) {
-    return res.status(400).json({ error: 'Choisissez une spécialité de la liste.' });
+  const specialty = role === 'medecin' && profile?.specialty !== undefined
+    ? specialtyFields(profile.specialty, profile.other) : null;
+  if (role === 'medecin' && profile?.specialty !== undefined && !specialty) {
+    return res.status(400).json({ error: 'Choisissez une spécialité ou indiquez son nom exact dans « Autre ».' });
   }
   const profileName = profile?.nom || nom;
   if (role === 'medecin' && (!nom || !prenom)) {
@@ -283,8 +284,7 @@ app.post('/api/auth/register', requireAccountService, termsAcceptance, async (re
     if (table) {
       stage = 'profile';
       const values = role === 'medecin'
-        ? { nom, prenom, titre: specialty ? specialtyLabel(specialty) : profile?.titre || 'generaliste',
-          ...(specialty && { specialty }), cabinet: profile?.cabinet || profileName,
+        ? { nom, prenom, ...(specialty || { titre: profile?.titre || 'generaliste' }), cabinet: profile?.cabinet || profileName,
           ville: profile?.ville || '', telephone: telephone || '', email: email || null }
         : { nom: profileName, adresse: profile?.adresse || null, ville: profile?.ville || null, telephone: telephone || null };
       const { data, error } = await supabase.from(table).insert(values).select('id').single();

@@ -43,6 +43,7 @@ const specialtyCatalog = [
   ['orthodontie', 'Orthodontie', 'Orthodontics', 'تقويم الأسنان'],
   ['parodontologie', 'Parodontologie', 'Periodontology', 'طب دواعم الأسنان'],
   ['stomatologie', 'Stomatologie', 'Stomatology', 'طب الفم'],
+  ['autre', 'Autre', 'Other', 'أخرى'],
 ];
 
 const specialtyAliases = {
@@ -70,10 +71,29 @@ function specialtyCode(value) {
   return specialtyCatalog.find(entry => entry.slice(1).some(label => normalizeSpecialty(label) === normalized))?.[0] || null;
 }
 
+function customSpecialty(value) {
+  if (typeof value !== 'string') return '';
+  const label = value.normalize('NFC').trim().replace(/ +/g, ' ');
+  if (label.length < 2 || label.length > 80 || !/^[\p{L}\p{M} .’'()\-–/]+$/u.test(label)) return '';
+  if (!/\p{L}/u.test(label) || specialtyCode(label) === 'autre') return '';
+  return label;
+}
+
+function specialtyFields(specialty, other) {
+  if (!specialtyCatalog.some(([code]) => code === specialty)) return null;
+  const titre = specialty === 'autre' ? customSpecialty(other) : specialtyLabel(specialty);
+  return titre ? { specialty, titre } : null;
+}
+
 function profileSpecialty(profile) {
   const saved = specialtyCode(profile?.specialty);
   const legacy = specialtyCode(profile?.titre);
   return saved === 'generaliste' && legacy ? legacy : saved || legacy;
+}
+
+function directorySpecialty(profile) {
+  const specialty = profileSpecialty(profile);
+  return specialty === 'autre' ? { specialty, other: customSpecialty(profile.titre) } : { specialty };
 }
 
 function specialtyLabel(code, lang = 'fr') {
@@ -85,12 +105,13 @@ function specialtyLabel(code, lang = 'fr') {
   return entry?.[column] || '';
 }
 
-if (typeof module !== 'undefined') module.exports = { specialtyCatalog, specialtyCode, specialtyLabel, profileSpecialty };
+if (typeof module !== 'undefined') module.exports = { specialtyCatalog, specialtyCode, specialtyLabel, profileSpecialty, specialtyFields, directorySpecialty };
 function renderSpecialtyOptions(select, firstOption) {
   if (!select) return;
   const previous = select.value;
-  const options = specialtyCatalog.map(([code]) => new Option(specialtyLabel(code, currentLang), code))
+  const options = specialtyCatalog.filter(([code]) => code !== 'autre').map(([code]) => new Option(specialtyLabel(code, currentLang), code))
     .sort((a, b) => a.text.localeCompare(b.text, currentLang === 'darija' ? 'ar' : currentLang));
+  if (select.id !== 'composer-specialty') options.push(new Option(specialtyLabel('autre', currentLang), 'autre'));
   if (firstOption !== undefined) options.unshift(new Option(firstOption, ''));
   select.replaceChildren(...options);
   if (options.some(option => option.value === previous)) select.value = previous;

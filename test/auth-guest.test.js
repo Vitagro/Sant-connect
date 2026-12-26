@@ -37,6 +37,9 @@ test('sign-up creates a linked account, acts on database errors and denies anony
         return res.end(JSON.stringify({ code: '42501', message: 'test database rejection' }));
       }
       if (url.searchParams.get('id')) {
+        if (url.searchParams.get('select') === 'profile_id') {
+          return res.end(JSON.stringify([{ profile_id: user.profile_id }]));
+        }
         return res.end(JSON.stringify(accountActive ? [{ role: currentRole, session_version: 0 }] : []));
       }
       return res.end('[]');
@@ -49,6 +52,14 @@ test('sign-up creates a linked account, acts on database errors and denies anony
     let text = '';
     for await (const chunk of req) text += chunk;
     const record = JSON.parse(text || '{}');
+    if (table === 'medecins' && req.method === 'GET') {
+      return res.end(JSON.stringify([lastProfile]));
+    }
+    if (table === 'medecins' && req.method === 'PATCH') {
+      assert.equal(url.searchParams.get('id'), 'eq.' + user.profile_id);
+      lastProfile = { ...lastProfile, ...record };
+      return res.end(JSON.stringify([{ id: user.profile_id }]));
+    }
     if (req.method === 'POST' && table === 'medecins') {
       lastProfile = record;
       res.statusCode = 201;
@@ -109,6 +120,20 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   assert.equal(result.user.password_hash, undefined);
 
   const headers = { Authorization: 'Bearer ' + result.token };
+  const specialtyUrl = base + '/api/appointments/specialty';
+  const updateSpecialty = (other, auth = headers) => fetch(specialtyUrl, {
+    method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ specialty: 'autre', other, profile_id: 'another-doctor' }),
+  });
+  for (const invalid of ['', '   ', '<script>', 'Autre', 'A'.repeat(81)]) {
+    assert.equal((await updateSpecialty(invalid)).status, 400);
+  }
+  const custom = { specialty: 'autre', other: 'Médecine du sommeil' };
+  const updated = await updateSpecialty('  Médecine   du sommeil ');
+  assert.equal(updated.status, 200);
+  assert.deepEqual(await updated.json(), custom);
+  assert.deepEqual(await (await fetch(specialtyUrl, { headers })).json(), custom);
+  assert.equal(lastProfile.titre, custom.other);
   for (const [method, route] of [
     ['GET', '/api/assurances/queue'], ['POST', '/api/assurances/verifier'],
     ['POST', '/api/ordonnances'], ['POST', '/api/confirmations/pharmacie'],
@@ -129,6 +154,8 @@ test('sign-up creates a linked account, acts on database errors and denies anony
     Authorization: 'Bearer ' + jwt.sign({ sub: user.id, role }, process.env.JWT_SECRET),
   });
   const patientHeaders = sessionHeaders('patient');
+  assert.equal((await updateSpecialty('Médecine du sport', patientHeaders)).status, 403);
+  assert.equal(lastProfile.titre, custom.other);
   assert.equal((await fetch(base + '/api/team', { headers: patientHeaders })).status, 403);
   assert.equal((await fetch(base + '/api/appointments/schedule?day=2026-11-27', { headers: patientHeaders })).status, 403);
   assert.equal((await fetch(base + '/api/appointments/doctors', { headers })).status, 401);

@@ -99,9 +99,9 @@
     const labFilter = search.elements.kind.value === 'labo' ? labSpecialty.value : '';
     shown = providerGeo.list(entries.filter(item =>
       (!labFilter || item.lab_service?.specialties?.includes(labFilter)) &&
-      providerGeo.matches(item, mode, byGps ? '' : search.elements.area.value, specialtyLabel(item.specialty,currentLang))), byGps);
+      providerGeo.matches(item, mode, byGps ? '' : search.elements.area.value, item.other || specialtyLabel(item.specialty,currentLang))), byGps);
     picker.replaceChildren(new Option(shown.length ? 'Choisir un professionnel' : 'Aucun résultat', ''));
-    for (const item of shown) picker.add(new Option(providerGeo.label(item),item.id));
+    for (const item of shown) picker.add(new Option([providerGeo.label(item), item.other].filter(Boolean).join(' · '),item.id));
     if (shown.some(item => item.id === previous)) picker.value = previous;
     showSelection();
     if (byGps && providerGeo.hasPatientPosition() && shown.length) {

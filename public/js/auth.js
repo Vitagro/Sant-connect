@@ -84,6 +84,7 @@ async function handleRegister(e) {
       nom: form.profile_nom.value.trim() || form.nom.value.trim(),
       ville: form.profile_ville.value.trim() || undefined,
       specialty: role === 'medecin' ? form.profile_specialty.value || undefined : undefined,
+      other: role === 'medecin' && form.profile_specialty.value === 'autre' ? form.elements.other.value.trim() : undefined,
     },
   };
   const errEl = document.getElementById('auth-error');

@@ -23,6 +23,8 @@ function render(update = false) {
   if (!record || !Object.hasOwn(VIDEO_LANGUAGES, lang)) return;
   const labels = VIDEO_LANGUAGES[lang];
   document.documentElement.lang = lang;
+  document.getElementById('role-relations').lang = lang;
+  void interfaceLanguage.use(lang === 'ary' ? 'darija' : lang);
   document.title = labels.roleTitle + ' | SantéConnect';
   for (const [id, key] of [
     ['role-page-title','roleTitle'], ['role-choice-label','role'], ['role-language-label','menu'],
@@ -44,7 +46,7 @@ function render(update = false) {
     const item = document.createElement('li');
     const label = document.createElement('strong');
     label.textContent = name;
-    item.append(label, ' · ' + action);
+    item.append(label, ' · ', action);
     return item;
   }));
   replaceVideoSource(video, source, lang);
@@ -54,6 +56,7 @@ function render(update = false) {
     url.searchParams.set('role', record.id);
     url.searchParams.set('lang', lang);
     history.replaceState(null, '', url);
+    saveSiteLanguage(lang === 'ary' ? 'darija' : lang);
     try { localStorage.setItem(localeKey, lang); } catch {}
   }
 }

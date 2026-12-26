@@ -44,6 +44,7 @@
     if (event.target.name === 'role') toggleOther(register);
   });
   window.addEventListener('santeconnect-language', refreshOptions);
+  window.addEventListener('santeconnect-localized', refreshOptions);
   composer.addEventListener('change', () => setSpecialty(composer.value));
   const title = document.getElementById('med-titre');
   const custom = document.getElementById('composer-other');

@@ -17,8 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let pending = false;
 
   const api = (path, options) => apiAuthFetch('/care' + path, options);
-  const formatDate = time => new Intl.DateTimeFormat('fr-MA', { timeZone: 'Africa/Casablanca', dateStyle: 'medium' }).format(new Date(time));
-  const money = amount => new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(amount);
+  const formatDate = time => new Intl.DateTimeFormat(interfaceLanguage.locale, { timeZone: 'Africa/Casablanca', dateStyle: 'medium' }).format(new Date(time));
+  const money = amount => new Intl.NumberFormat(interfaceLanguage.locale, { style: 'currency', currency: 'MAD' }).format(amount);
   const node = (tag, value) => {
     const element = document.createElement(tag);
     if (value) element.textContent = value;

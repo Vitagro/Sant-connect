@@ -177,7 +177,7 @@ async function readContributions() {
     contributionIds = entries.map(entry => entry.id);
     for (const entry of entries) {
       const row = document.createElement('li');
-      append(row, 'span', professionalLabels[entry.role] + ' · ' + new Date(entry.created_at).toLocaleDateString('fr-MA'));
+      append(row, 'span', interfaceLanguage.text(professionalLabels[entry.role]) + ' · ' + new Date(entry.created_at).toLocaleDateString(interfaceLanguage.locale));
       row.append(deliveryAction('Relire le PDF', async () => {
         const result = await deliveryFetch('/contributions/' + entry.id + '/file');
         saveBlob(await result.blob(), 'Piece-professionnelle-SanteConnect.pdf');
@@ -202,7 +202,7 @@ async function setupCareOrder() {
   const previous = selectedOrder.value || new URLSearchParams(location.search).get('ordonnance');
   selectedOrder.replaceChildren(new Option('Choisir une ordonnance', ''));
   for (const entry of orders) {
-    const label = new Date(entry.created_at).toLocaleString('fr-MA') + ' · ' + entry.id.slice(0, 8);
+    const label = new Date(entry.created_at).toLocaleString(interfaceLanguage.locale) + ' · ' + entry.id.slice(0, 8);
     selectedOrder.add(new Option(label, entry.id));
   }
   if (orders.some(entry => entry.id === previous)) selectedOrder.value = previous;
@@ -255,8 +255,8 @@ async function refreshDelivery() {
     for (const item of submissions) {
       const row = document.createElement('li');
       const other = role === 'patient' ? item.recipient_name : item.sender_name;
-      append(row, 'span', other + ' · ' + new Date(item.created_at).toLocaleDateString('fr-MA') + ' · ' +
-        (item.acknowledged_at ? 'Réception confirmée' : item.released_at ? 'Déposé' : 'En attente de validation RH'));
+      append(row, 'span', other + ' · ' + new Date(item.created_at).toLocaleDateString(interfaceLanguage.locale) + ' · ' +
+        interfaceLanguage.text(item.acknowledged_at ? 'Réception confirmée' : item.released_at ? 'Déposé' : 'En attente de validation RH'));
       row.append(deliveryAction('Télécharger le dossier', async () => {
         const response = await deliveryFetch('/submissions/' + item.id + '/file');
         saveBlob(await response.blob(), 'Dossier-assurance-SanteConnect.pdf');

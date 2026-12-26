@@ -31,7 +31,7 @@ function setLang(l, remember = true) {
   });
   document.querySelectorAll('.site-language-select').forEach(select => { select.value = l; });
   applyTranslations();
-  rebuildDynamicLists();
+  void interfaceLanguage.use(l);
   window.dispatchEvent(new Event('santeconnect-language'));
 }
 
@@ -48,11 +48,12 @@ async function initLanguage() {
 }
 
 function t(key) {
-  return (LANG[currentLang] && LANG[currentLang][key]) || (LANG['fr'] && LANG['fr'][key]) || key;
+  return LANG[currentLang]?.[key] || (currentLang === 'fr' ? LANG.fr[key] : interfaceLanguage.text(LANG.fr[key] || key)) || key;
 }
 
 function tArr(key) {
-  return (LANG[currentLang] && LANG[currentLang][key]) || (LANG['fr'] && LANG['fr'][key]) || [];
+  // Keep the underlying value of each option stable across language changes.
+  return LANG.fr[key] || [];
 }
 
 function applyTranslations() {
@@ -60,7 +61,7 @@ function applyTranslations() {
     const k = el.getAttribute('data-t');
     if (t(k) !== k) {
       el.textContent = t(k);
-      el.lang = !LANG[currentLang]?.[k] && LANG.fr[k] ? 'fr' : document.documentElement.lang;
+      el.lang = !LANG[currentLang]?.[k] && t(k) === LANG.fr[k] ? 'fr' : document.documentElement.lang;
     }
   });
   document.querySelectorAll('[data-t-ph]').forEach(el => {
@@ -72,15 +73,10 @@ function applyTranslations() {
   document.title = t('app_name');
 }
 
-function rebuildDynamicLists() {
-  rebuildTitreSelect();
-  rebuildRegionSelect();
-  rebuildAnalyseSelects();
-  rebuildInsuranceGrid();
-  rebuildInsuranceCoverage();
-  rebuildDrugRows();
-  rebuildSpecFields();
-}
+window.addEventListener('santeconnect-localized', () => {
+  applyTranslations();
+  document.querySelectorAll('.site-language-select').forEach(select => { select.value = currentLang; });
+});
 
 // ── ROLE ──────────────────────────────────────────────────────
 function setRole(role) {
@@ -538,7 +534,7 @@ function buildPreview() {
   };
 
   const medNom     = gv('med-nom') + ' ' + gv('med-prenom');
-  const medTitre   = prescriptionTitle();
+  const medTitre   = currentSpecialty === 'autre' ? prescriptionTitle() : document.getElementById('med-titre').selectedOptions[0]?.textContent || '';
   const medCabinet = gv('med-cabinet');
   const medVille   = gv('med-ville');
   const medTel     = gv('med-tel');
@@ -559,11 +555,15 @@ function buildPreview() {
   document.querySelectorAll('#drug-tbody tr').forEach((r, i) => {
     const drug = r.querySelector('.sel-drug')?.value;
     if (!drug) return;
-    const dosage = r.querySelector('.sel-dosage')?.value || '';
-    const freq   = r.querySelector('.sel-freq')?.value || '';
-    const duree  = r.querySelector('.sel-duree')?.value || '';
-    const cond   = r.querySelector('.sel-condition')?.value || '';
-    const moment = r.querySelector('.sel-moment')?.value || '';
+    const display = selector => {
+      const field = r.querySelector(selector);
+      return field?.value ? field.selectedOptions[0].textContent : '';
+    };
+    const dosage = display('.sel-dosage');
+    const freq   = display('.sel-freq');
+    const duree  = display('.sel-duree');
+    const cond   = display('.sel-condition');
+    const moment = display('.sel-moment');
     const noteD  = (r.querySelector('input[type="text"]')?.value || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     drugsHtml += `<tr>
       <td style="padding:5px 8px;font-weight:600;color:#0A5C7F;border-bottom:1px solid #eee">${i+1}. ${drug}</td>
@@ -582,13 +582,13 @@ function buildPreview() {
     const urg = document.getElementById('urgence-' + n);
     if (sel?.value) {
       analysesHtml += `<div style="padding:5px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between">
-        <span>🔬 ${sel.value}</span>
-        <span style="font-size:11px;background:#FEF0ED;color:#E5533D;padding:1px 8px;border-radius:10px">${urg?.value || ''}</span>
+        <span>🔬 ${sel.selectedOptions[0].textContent}</span>
+        <span style="font-size:11px;background:#FEF0ED;color:#E5533D;padding:1px 8px;border-radius:10px">${urg?.selectedOptions[0]?.textContent || ''}</span>
       </div>`;
     }
   });
 
-  const sigImg = hasSig && sigCanvas ? `<img src="${sigCanvas.toDataURL()}" style="max-height:55px">` : `<span style="color:#8A98AD;font-style:italic;font-size:11px">Non signé</span>`;
+  const sigImg = hasSig && sigCanvas ? `<img src="${sigCanvas.toDataURL()}" style="max-height:55px">` : `<span style="color:#8A98AD;font-style:italic;font-size:11px">${interfaceLanguage.text('Non signé')}</span>`;
 
   body.innerHTML = `
     <div class="preview-section">

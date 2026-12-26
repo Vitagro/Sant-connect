@@ -29,7 +29,10 @@ async function showWorkspace() {
     if (!response.ok) throw new Error('Session unavailable');
     const { role, label, questions } = await response.json();
     workspaceRole = role;
-    document.getElementById('evidence-workspace').textContent = 'Espace ' + label;
+    const workspace = document.getElementById('evidence-workspace');
+    const showLabel = () => { workspace.textContent = interfaceLanguage.text('Espace') + ' · ' + interfaceLanguage.text(label); };
+    window.addEventListener('santeconnect-localized', showLabel);
+    showLabel();
     for (const { id, label: question } of questions) {
       const option = document.createElement('option');
       option.value = id;
@@ -71,13 +74,14 @@ function render(data) {
   if (data.partial) notes.push('Certaines recherches n’ont pas abouti.');
   if (workspaceRole === 'medecin' && data.synthesis === 'disabled') notes.push('La synthèse IA pilote est désactivée pour cette session.');
   if (data.synthesis === 'unavailable') notes.push('Synthèse indisponible. Consultez les références originales.');
-  statusLine.textContent = notes.join(' ');
+  statusLine.replaceChildren(...notes.map(note => appendText(document.createDocumentFragment(), 'span', note + ' ')));
   if (data.claims.length) {
     appendText(results, 'h2', 'Synthèse avec contrôle automatisé');
     const list = appendText(results, 'ul', '');
     for (const claim of data.claims) {
       const source = data.sources.find(item => item.id === claim.id);
       const item = appendText(list, 'li', claim.text + ' ');
+      item.dataset.noI18n = '';
       item.append(sourceLink(source, 'PMID ' + source.id));
       appendText(item, 'blockquote', claim.quote).dir = 'auto';
     }

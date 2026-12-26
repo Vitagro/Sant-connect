@@ -15,6 +15,7 @@ menu.classList.add('page-language-menu');
 function applyPageLanguage(language) {
   menu.value = language;
   const locale = language === 'darija' ? 'ar' : language;
+  void interfaceLanguage.use(language);
   const title = localizedTitles?.[SITE_LANGUAGE_ORDER.indexOf(locale)];
   document.title = title ? title + ' | SantéConnect' : originalTitle;
   if (pageHeading && !pageHeading.id) {
@@ -23,6 +24,13 @@ function applyPageLanguage(language) {
     pageHeading.dir = 'auto';
   }
 }
+
+window.addEventListener('santeconnect-localized', event => {
+  const lang = event.detail;
+  const localized = localizedTitles?.[SITE_LANGUAGE_ORDER.indexOf(lang === 'darija' ? 'ar' : lang)];
+  document.title = localized ? localized + ' | SantéConnect' : interfaceLanguage.text(originalTitle);
+  if (pageHeading && !pageHeading.id) pageHeading.lang = document.documentElement.lang;
+});
 
 const preference = savedSiteLanguage();
 if (Object.hasOwn(SITE_LOCALES, preference)) {

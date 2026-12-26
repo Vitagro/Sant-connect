@@ -66,7 +66,10 @@
   const places = document.getElementById('admin-visits-places');
   const requests = document.getElementById('admin-privacy-requests');
   const feedback = document.getElementById('admin-public-trust-status');
-  const countries = new Intl.DisplayNames(['fr'],{type:'region'});
+  let countries = new Intl.DisplayNames(['fr'],{type:'region'});
+  window.addEventListener('santeconnect-localized', () => {
+    countries = new Intl.DisplayNames([interfaceLanguage.locale], { type:'region' });
+  });
   const reasons = { access:'Accès', rectification:'Rectification', opposition:'Opposition', erasure:'Effacement', other:'Autre demande' };
   async function adminView() {
     feedback.textContent = 'Chargement…';
@@ -74,13 +77,13 @@
       const [report,inbox] = await Promise.all([
         apiAuthFetch('/public-trust/visits'),apiAuthFetch('/public-trust/privacy'),
       ]);
-      total.textContent = report.total + ' visite(s) consentie(s)';
-      pageViews.textContent = new Intl.NumberFormat('fr').format(report.pageViews);
-      document.getElementById('admin-registrations').textContent = new Intl.NumberFormat('fr').format(report.registrations);
+      total.textContent = report.total + ' ' + interfaceLanguage.text('visite(s) consentie(s)');
+      pageViews.textContent = new Intl.NumberFormat(interfaceLanguage.locale).format(report.pageViews);
+      document.getElementById('admin-registrations').textContent = new Intl.NumberFormat(interfaceLanguage.locale).format(report.registrations);
       places.replaceChildren(...report.places.map(place => {
         const item = document.createElement('li');
         const country = place.country === 'ZZ' ? 'Lieu non disponible' : countries.of(place.country);
-        item.textContent = [country,place.city && place.city + ' (ville estimée par IP)',place.total + ' visite(s)'].filter(Boolean).join(' · ');
+        item.textContent = [country,place.city && place.city + ' ' + interfaceLanguage.text('(ville estimée par IP)'),place.total + ' ' + interfaceLanguage.text('visite(s)')].filter(Boolean).join(' · ');
         return item;
       }));
       const addRows = (target, rows) => target.replaceChildren(...rows.map(label => {
@@ -90,12 +93,12 @@
       }));
       if (report.details) {
         addRows(document.getElementById('admin-visitor-kinds'), [
-          'Session connectée · ' + report.details.accounts,
-          'Sans session · ' + report.details.guests,
-          'Anciennes visites, statut indisponible · ' + report.details.unknown,
+          interfaceLanguage.text('Session connectée ·') + ' ' + report.details.accounts,
+          interfaceLanguage.text('Sans session ·') + ' ' + report.details.guests,
+          interfaceLanguage.text('Anciennes visites, statut indisponible ·') + ' ' + report.details.unknown,
         ]);
         const districts = report.details.districts.map(place =>
-          [countries.of(place.country), place.city + ' (ville estimée par IP)', place.district + ' (quartier déclaré)', place.total + ' visite(s)'].join(' · '));
+          [countries.of(place.country), place.city + ' ' + interfaceLanguage.text('(ville estimée par IP)'), place.district + ' ' + interfaceLanguage.text('(quartier déclaré)'), place.total + ' ' + interfaceLanguage.text('visite(s)')].join(' · '));
         addRows(document.getElementById('admin-visit-districts'), districts.length ? districts : ['Aucun quartier ne réunit encore 3 visites déclarées.']);
       }
       requests.replaceChildren(...inbox.map(row => {

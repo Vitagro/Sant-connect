@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const tz = 'Africa/Casablanca';
   const dayFormatter = new Intl.DateTimeFormat('fr', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
   const hour = new Intl.DateTimeFormat('fr-MA', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
-  const fullDate = new Intl.DateTimeFormat('fr-MA', { timeZone: tz, dateStyle: 'medium', timeStyle: 'short' });
+  let fullDate = new Intl.DateTimeFormat('fr-MA', { timeZone: tz, dateStyle: 'medium', timeStyle: 'short' });
   const parts = Object.fromEntries(dayFormatter.formatToParts(new Date()).map(({ type, value }) => [type, value]));
   const today = [parts.year, parts.month, parts.day].join('-');
   const maxDay = new Date(Date.parse(today) + 90 * 86400000).toISOString().slice(0, 10);
@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
     available.replaceChildren();
     const selected = directory.find(entry => entry.id === doctor.value);
     providerGeo.mapLink(map, selected);
-    modeInfo.textContent = selected ? [selected.booking ? 'Sur rendez-vous' : '', selected.walk_in ? 'Sans rendez-vous accepté' : ''].filter(Boolean).join(' · ') : '';
+    modeInfo.textContent = selected ? [selected.booking ? 'Sur rendez-vous' : '', selected.walk_in ? 'Sans rendez-vous accepté' : ''].filter(Boolean).map(interfaceLanguage.text).join(' · ') : '';
     if (selected && !selected.booking) {
       available.append(element('p', 'Ce professionnel reçoit sans réservation en ligne.'));
       return;
@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const label = hour.format(new Date(slot.starts_at)) + ' – ' + hour.format(new Date(slot.ends_at));
         available.append(button(label, async () => {
           const movingSlot = moving;
-          if (!window.confirm((movingSlot ? 'Reporter au ' : 'Réserver le ') + fullDate.format(new Date(slot.starts_at)) + ' ?')) return;
+          if (!window.confirm(interfaceLanguage.text(movingSlot ? 'Reporter au' : 'Réserver le') + ' ' + fullDate.format(new Date(slot.starts_at)) + ' ?')) return;
           if (movingSlot) {
             await changePatient('/move/' + movingSlot.id, 'Rendez-vous reporté.', { target: slot.id });
           } else {
@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!slots.length) upcoming.append(element('li', 'Aucun rendez-vous à venir.'));
       for (const slot of slots) {
         const item = element('li', slot.doctor_name + ' · ' + fullDate.format(new Date(slot.starts_at)));
-        if (slot.arrived_at) item.append(element('span', ' · Arrivée signalée'));
+        if (slot.arrived_at) item.append(element('span', ' · ' + interfaceLanguage.text('Arrivée signalée')));
         if (!slot.arrived_at && Date.parse(slot.starts_at) - Date.now() <= 3600000) {
           item.append(button('Je suis arrivé', () => changePatient('/arrive/' + slot.id, 'Votre arrivée a été signalée.')));
         }
@@ -210,11 +210,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const label = reasonNames.get(slot.visit_reason);
         if (label) counts.set(label, (counts.get(label) || 0) + 1);
       }
-      totals.textContent = booked.length + ' réservation(s) · ' + booked.filter(slot => slot.arrived_at).length + ' arrivée(s)' +
+      totals.textContent = booked.length + ' ' + interfaceLanguage.text('réservation(s)') + ' · ' + booked.filter(slot => slot.arrived_at).length + ' ' + interfaceLanguage.text('arrivée(s)') +
         [...counts].map(([name, count]) => ' · ' + name + ' ' + count).join('');
       const states = { available: 'Disponible', blocked: 'Bloqué', booked: 'Réservé' };
       for (const slot of slots) {
-        schedule.append(element('li', [hour.format(new Date(slot.starts_at)) + ' – ' + hour.format(new Date(slot.ends_at)), slot.arrived_at ? 'Arrivé' : states[slot.status], slot.patient_name, reasonNames.get(slot.visit_reason)].filter(Boolean).join(' · ')));
+        schedule.append(element('li', [hour.format(new Date(slot.starts_at)) + ' – ' + hour.format(new Date(slot.ends_at)), interfaceLanguage.text(slot.arrived_at ? 'Arrivé' : states[slot.status]), slot.patient_name, interfaceLanguage.text(reasonNames.get(slot.visit_reason) || '')].filter(Boolean).join(' · ')));
       }
     } catch (err) {
       if (read === scheduleRead) status.textContent = err.message;
@@ -260,6 +260,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   fillSpecialties();
   window.addEventListener('santeconnect-language', fillSpecialties);
+  window.addEventListener('santeconnect-localized', () => {
+    fullDate = new Intl.DateTimeFormat(interfaceLanguage.locale, { timeZone: tz, dateStyle: 'medium', timeStyle: 'short' });
+    fillSpecialties();
+  });
   specialty.addEventListener('change', () => { moving = null; applyCity(); void readAvailable(); });
   window.addEventListener('santeconnect-location', () => { if (panel.open && !patient.hidden) { applyCity(); void readAvailable(); } });
   nearest.addEventListener('click', async () => {

@@ -197,6 +197,12 @@ if (typeof document !== 'undefined') {
     if (currentUser?.role === 'medecin') updateProfile(event.detail);
   });
   choice.addEventListener('change', updateChoice);
+  window.addEventListener('santeconnect-localized', () => {
+    for (const option of choice.options) option.textContent = specialtyLabel(option.value, currentLang);
+    if (choice.value !== 'autre') label.textContent = specialtyLabel(choice.value, currentLang);
+    else if (!other.value) label.textContent = interfaceLanguage.text('Consultation hors catalogue');
+    showOptions();
+  });
   other.addEventListener('input', () => {
     label.textContent = customSpecialty(other.value) || 'Consultation hors catalogue';
     results.replaceChildren();
@@ -249,7 +255,8 @@ if (typeof document !== 'undefined') {
     if (currentUser?.role !== 'medecin' || panel.hidden) return;
     const specialty = choice.value;
     const symptom = form.elements.symptom.value;
-    const description = [symptom === 'autre' ? '' : symptom, form.elements.description.value.trim()].join(' ').trim();
+    const extra = form.elements.description.value.trim();
+    const description = [symptom === 'autre' ? '' : symptom, extra].join(' ').trim();
     if (!description && form.elements.alert.value !== 'yes') return;
     results.replaceChildren();
     const item = clinicalReview.evaluate({
@@ -257,6 +264,9 @@ if (typeof document !== 'undefined') {
       alert: form.elements.alert.value, reviewed: form.elements.reviewed.checked,
     });
     if (item.message) return append('strong', item.message);
+    if (extra && currentLang !== 'fr') {
+      return append('strong', 'Les notes libres nécessitent une évaluation médicale. Pour l’analyse automatique, utilisez le menu des symptômes.');
+    }
     if (specialty === 'autre' && !customSpecialty(other.value)) {
       return append('strong', 'Indiquez le nom exact de votre spécialité.');
     }
@@ -264,7 +274,7 @@ if (typeof document !== 'undefined') {
     append('p', item.care);
     append('a', 'Consulter la référence clinique · NHS', 'https://www.nhs.uk/' + item.source + '/');
     if (item.drug) {
-      append('strong', 'Option à discuter après confirmation de l’indication · ' + item.drug.name);
+      append('strong', interfaceLanguage.text('Option à discuter après confirmation de l’indication ·') + ' ' + interfaceLanguage.text(item.drug.name));
       append('p', item.drug.check);
       append('a', 'Fiche marocaine · Medicament.ma', 'https://medicament.ma/medicament/' + item.drug.reference + '/');
       append('p', 'Stock à confirmer auprès de la pharmacie. Le médecin choisit le traitement et la posologie dans l’ordonnance.');

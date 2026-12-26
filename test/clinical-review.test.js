@@ -4,6 +4,13 @@ const { evaluate } = require('../public/js/clinical-review');
 
 const adult = { specialty: 'orl', age: 35, description: 'Mal de gorge', alert: 'no', reviewed: true };
 
+test('A custom specialty cannot unlock another specialty’s treatment or suppress a warning', () => {
+  const custom = { ...adult, specialty: 'autre' };
+  assert.equal(evaluate(custom).drug, undefined);
+  assert.equal(evaluate(custom).care, undefined);
+  assert.match(evaluate({ ...custom, description: 'Mal de gorge et dyspnée' }).message, /Alerte/);
+});
+
 test('Only a reviewed, matching presentation exposes a medicine and its local reference', () => {
   const result = evaluate(adult);
   assert.equal(result.drug.name, 'Paracétamol');

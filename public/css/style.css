@@ -392,7 +392,9 @@ canvas#sigCanvas{width:100%;height:100px;border:1.5px dashed var(--border-strong
 #clinical-review :is(label,textarea,select,input){font-size:1rem}
 #clinical-review .form-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 #clinical-results:not(:empty){background:var(--surface-2,#f0f8fa);padding:16px;border-radius:var(--radius)}
-@media print{#clinical-review{display:none!important}}
+@media print{#clinical-review,#consultation-symptoms{display:none!important}}
+#consultation-symptoms{margin-bottom:16px;line-height:1.5}
+#consultation-symptoms textarea,#composer-other{font-size:1rem}
 .security-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
 .security-form{display:grid;align-content:start;gap:10px}
 .security-form h3{color:var(--primary-dark);font-size:1rem}

@@ -104,7 +104,15 @@ function setSpecialty(spec) {
   const sc = document.querySelector(`.spec-card[data-spec="${spec}"]`);
   if (sc) sc.classList.add('active');
   rebuildSpecFields();
-  rebuildDrugRows();
+  const title = document.getElementById('med-titre');
+  const other = document.getElementById('composer-other');
+  other.parentElement.hidden = spec !== 'autre';
+  other.required = spec === 'autre';
+  if (spec === 'autre') title.value = 'autre';
+  else {
+    other.value = '';
+    if (title.value === 'autre') title.selectedIndex = 0;
+  }
 }
 
 function rebuildSpecFields() {
@@ -205,6 +213,21 @@ function rebuildTitreSelect() {
     if (cur === ti) o.selected = true;
     sel.appendChild(o);
   });
+  sel.add(new Option(specialtyLabel('autre', currentLang), 'autre'));
+  if (cur === 'autre') sel.value = cur;
+}
+
+function prescriptionTitle() {
+  const title = document.getElementById('med-titre').value;
+  return title === 'autre' ? customSpecialty(document.getElementById('composer-other').value) : title;
+}
+
+function validatePrescriptionSpecialty() {
+  const field = document.getElementById('composer-other');
+  const invalid = currentSpecialty === 'autre' && !prescriptionTitle();
+  field.parentElement.classList.toggle('has-error', invalid);
+  if (invalid) field.focus();
+  return !invalid;
 }
 
 function setTodayDate() {
@@ -447,6 +470,7 @@ function clearSignature() {
 
 // ── VALIDATION ────────────────────────────────────────────────
 function validateMedecin() {
+  if (!validatePrescriptionSpecialty()) return false;
   let ok = true;
   const required = ['med-nom','med-prenom','med-cabinet','med-ville','med-tel','pat-nom-m','pat-prenom-m','pat-dob-m','diag-main'];
   required.forEach(id => {
@@ -494,7 +518,7 @@ function buildPreview() {
   const gv = id => document.getElementById(id)?.value || '';
 
   const medNom     = gv('med-nom') + ' ' + gv('med-prenom');
-  const medTitre   = gv('med-titre');
+  const medTitre   = prescriptionTitle();
   const medCabinet = gv('med-cabinet');
   const medVille   = gv('med-ville');
   const medTel     = gv('med-tel');
@@ -694,7 +718,7 @@ function collectOrdoData() {
     if (nom) analyses.push({ nom, urgence: document.getElementById('urgence-' + n)?.value || 'Normal' });
   });
   return {
-    medecin: { nom: gv('med-nom'), prenom: gv('med-prenom'), titre: gv('med-titre'), cabinet: gv('med-cabinet'), ville: gv('med-ville'), telephone: gv('med-tel'), email: gv('med-email'), inpe: gv('med-inpe') },
+    medecin: { nom: gv('med-nom'), prenom: gv('med-prenom'), titre: prescriptionTitle(), cabinet: gv('med-cabinet'), ville: gv('med-ville'), telephone: gv('med-tel'), email: gv('med-email'), inpe: gv('med-inpe') },
     patient: { nom: gv('pat-nom-m'), prenom: gv('pat-prenom-m'), dob: gv('pat-dob-m'), cin: gv('pat-cin-m'), telephone: gv('pat-tel-m'), sexe: gv('pat-sexe-m'), poids: gv('pat-poids-m'), taille: gv('pat-taille-m'), allergies: gv('pat-allergies-m'), antecedents: gv('pat-antecedents-m') },
     pharmacie: { nom: document.getElementById('pharmacie-nom-wa')?.value || '', telephone: document.getElementById('pharmacie-tel')?.value || '' },
     laboratoire: { nom: document.getElementById('labo-nom-wa')?.value || '', telephone: document.getElementById('labo-tel')?.value || '' },

@@ -335,6 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   publish.addEventListener('submit', async event => {
     event.preventDefault();
+    if (!validatePrescriptionSpecialty()) return;
     const original = collectOrdoData();
     const medications = original.medicaments || [];
     const analyses = (original.analyses || []).map(item => ({ ...item, instructions: item.instructions || original.analyseNotes }));

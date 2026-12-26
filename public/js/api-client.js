@@ -127,7 +127,7 @@ function collectOrdoData() {
 
   return {
     medecin: {
-      nom: gv('med-nom'), prenom: gv('med-prenom'), titre: gv('med-titre'),
+      nom: gv('med-nom'), prenom: gv('med-prenom'), titre: prescriptionTitle(),
       cabinet: gv('med-cabinet'), ville: gv('med-ville'),
       telephone: gv('med-tel'), email: gv('med-email'), inpe: gv('med-inpe'),
     },
@@ -146,7 +146,7 @@ function collectOrdoData() {
     date_ordo:    gv('date-ordo'),
     lieu:         gv('lieu-ordo'),
     analyseNotes: gv('analyse-notes'),
-    specialty:    window.currentSpecialty || 'generaliste',
+    specialty:    currentSpecialty,
   };
 }
 

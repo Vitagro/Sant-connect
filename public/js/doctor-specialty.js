@@ -18,6 +18,10 @@
     doctor.value = profile.specialty || '';
     toggleOther(doctor);
     form.elements.other.value = profile.other || '';
+    if (profile.specialty === 'autre' && !custom.value) {
+      setSpecialty('autre');
+      custom.value = profile.other || '';
+    }
     window.dispatchEvent(new CustomEvent('santeconnect-doctor-profile', { detail: profile }));
   }
 
@@ -41,6 +45,17 @@
   });
   window.addEventListener('santeconnect-language', refreshOptions);
   composer.addEventListener('change', () => setSpecialty(composer.value));
+  const title = document.getElementById('med-titre');
+  const custom = document.getElementById('composer-other');
+  custom.addEventListener('input', () => custom.parentElement.classList.remove('has-error'));
+  title.addEventListener('change', () => {
+    if (title.value === 'autre') {
+      setSpecialty('autre');
+      custom.focus();
+    } else if (currentSpecialty === 'autre') {
+      setSpecialty(specialtyCode(title.value) || 'generaliste');
+    }
+  });
 
   window.addEventListener('santeconnect-session', async () => {
     panel.hidden = currentUser?.role !== 'medecin';

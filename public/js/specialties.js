@@ -111,7 +111,7 @@ function renderSpecialtyOptions(select, firstOption) {
   const previous = select.value;
   const options = specialtyCatalog.filter(([code]) => code !== 'autre').map(([code]) => new Option(specialtyLabel(code, currentLang), code))
     .sort((a, b) => a.text.localeCompare(b.text, currentLang === 'darija' ? 'ar' : currentLang));
-  if (select.id !== 'composer-specialty') options.push(new Option(specialtyLabel('autre', currentLang), 'autre'));
+  options.push(new Option(specialtyLabel('autre', currentLang), 'autre'));
   if (firstOption !== undefined) options.unshift(new Option(firstOption, ''));
   select.replaceChildren(...options);
   if (options.some(option => option.value === previous)) select.value = previous;

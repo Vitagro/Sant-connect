@@ -136,17 +136,37 @@ if (typeof document !== 'undefined') {
   const form = document.getElementById('clinical-form');
   const results = document.getElementById('clinical-results');
   const label = document.getElementById('clinical-specialty');
-  let specialty;
+  const choice = document.getElementById('clinical-choice');
+  const other = document.getElementById('clinical-other');
+  const notes = document.getElementById('prescription-symptoms');
+  const status = document.getElementById('consultation-status');
+  let profile;
 
-  function updateProfile(profile) {
-    specialty = specialtyCode(profile?.specialty);
-    form.reset();
-    form.hidden = !specialty;
-    label.textContent = specialty ? profile.other || specialtyLabel(specialty) : 'Enregistrez votre spécialité dans votre profil pour commencer.';
+  function updateChoice() {
+    const specialty = choice.value;
+    const custom = specialty === 'autre';
+    other.parentElement.hidden = !custom;
+    other.required = custom;
+    other.value = custom ? profile?.other || '' : '';
+    results.replaceChildren();
+    form.elements.alert.value = '';
+    form.elements.reviewed.checked = false;
+    other.setCustomValidity('');
+    form.hidden = false;
+    label.textContent = custom ? other.value || 'Consultation hors catalogue' : specialtyLabel(specialty);
     const titles = clinicalReview.available(specialty).map(item => item.title);
     document.getElementById('clinical-coverage').textContent = titles.length
       ? 'Fiches disponibles · ' + titles.join(' · ')
-      : specialty ? 'Pour cette spécialité, utilisez la recherche médicale approfondie.' : '';
+      : 'Pour cette spécialité, utilisez la recherche médicale approfondie avec des mots-clés anonymisés.';
+  }
+
+  function updateProfile(saved) {
+    profile = saved;
+    const code = specialtyCode(saved?.specialty);
+    choice.replaceChildren(new Option(specialtyLabel('autre', currentLang), 'autre'));
+    if (code && code !== 'autre') choice.prepend(new Option(specialtyLabel(code, currentLang), code));
+    choice.value = code || 'autre';
+    updateChoice();
   }
   function append(tag, text, href) {
     const element = document.createElement(tag);
@@ -160,13 +180,52 @@ if (typeof document !== 'undefined') {
   }
   window.addEventListener('santeconnect-session', () => {
     panel.hidden = currentUser?.role !== 'medecin';
+    document.getElementById('consultation-symptoms').hidden = panel.hidden;
+    form.reset();
     updateProfile(null);
   });
   window.addEventListener('santeconnect-doctor-profile', event => {
     if (currentUser?.role === 'medecin') updateProfile(event.detail);
   });
+  choice.addEventListener('change', updateChoice);
+  other.addEventListener('input', () => {
+    label.textContent = customSpecialty(other.value) || 'Consultation hors catalogue';
+    results.replaceChildren();
+    form.elements.alert.value = '';
+    form.elements.reviewed.checked = false;
+    other.setCustomValidity('');
+  });
   window.addEventListener('pagehide', () => form.reset());
-  form.addEventListener('reset', () => results.replaceChildren());
+  form.addEventListener('reset', () => {
+    results.replaceChildren();
+    notes.value = '';
+    status.textContent = '';
+  });
+  document.getElementById('consultation-review').addEventListener('click', () => {
+    if (currentUser?.role !== 'medecin') return;
+    const description = notes.value.trim();
+    if (form.elements.description.value.trim()) {
+      panel.open = true;
+      if (form.elements.description.value.trim() !== description) {
+        status.textContent = 'Un cas est déjà ouvert. Terminez-le avant de commencer un nouveau cas.';
+      }
+      panel.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (!validatePrescriptionSpecialty()) return;
+    if (currentSpecialty === 'autre') {
+      choice.value = 'autre';
+      updateChoice();
+      other.value = prescriptionTitle();
+      label.textContent = other.value;
+    }
+    status.textContent = '';
+    form.elements.description.value = description;
+    form.elements.description.dispatchEvent(new Event('input', { bubbles: true }));
+    panel.open = true;
+    panel.scrollIntoView({ block: 'start' });
+    form.elements.description.focus({ preventScroll: true });
+  });
   form.addEventListener('input', event => {
     results.replaceChildren();
     if (event.target === form.elements.description || event.target === form.elements.age) {
@@ -176,7 +235,13 @@ if (typeof document !== 'undefined') {
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (currentUser?.role !== 'medecin' || !specialty) return;
+    if (currentUser?.role !== 'medecin') return;
+    const specialty = choice.value;
+    if (specialty === 'autre' && !customSpecialty(other.value)) {
+      other.setCustomValidity('Indiquez le nom exact de votre spécialité, de 2 à 80 caractères.');
+      other.reportValidity();
+      return;
+    }
     results.replaceChildren();
     const item = clinicalReview.evaluate({
       specialty, description: form.elements.description.value, age: form.elements.age.valueAsNumber,

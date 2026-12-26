@@ -8,6 +8,7 @@ function selectLanguage(updateUrl = false) {
   const selected = language.value;
   const content = VIDEO_LANGUAGES[selected];
   document.documentElement.lang = selected;
+  void interfaceLanguage.use(selected === 'ary' ? 'darija' : selected);
   document.title = content.title + ' | SantéConnect';
   for (const [id, field] of [
     ['video-title','title'], ['video-intro','intro'], ['video-download','download'],
@@ -22,6 +23,7 @@ function selectLanguage(updateUrl = false) {
   if (updateUrl) {
     url.searchParams.set('lang', selected);
     history.replaceState(null, '', url);
+    saveSiteLanguage(selected === 'ary' ? 'darija' : selected);
     try { localStorage.setItem('sc_demo_narration', selected); } catch {}
   }
 }

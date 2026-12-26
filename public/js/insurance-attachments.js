@@ -114,7 +114,7 @@ const claimAttachments = (() => {
     list.replaceChildren(...records.map(record => {
       const item = document.createElement('li');
       const label = document.createElement('span');
-      label.textContent = [record.category,record.name,record.pages.length+' page(s)'].join(' · ');
+      label.textContent = [record.category,record.name,record.pages.length+' '+interfaceLanguage.text('page(s)')].join(' · ');
       item.append(label,action('Aperçu', () => {
         previewRecord = record;
         previewIndex = 0;

@@ -9,7 +9,7 @@ const providers = [
   ['lab', 'Laboratoire'], ['other', 'Autre intervenant'],
 ];
 let exporting = false;
-const formatter = new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' });
+let formatter = new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' });
 
 function parseCents(raw) {
   const value = raw.trim().replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x660))
@@ -54,8 +54,8 @@ function drawSummary() {
   append(list, 'dt', 'Total des montants renseignés');
   append(list, 'dd', data.invalid ? 'À recalculer' : data.recorded ? formatter.format(data.total / 100) : 'Non renseigné');
   const files = typeof claimAttachments === 'undefined' ? 0 : claimAttachments.count();
-  summary.querySelector('p').textContent = data.checked.length + ' pièce(s) cochée(s) sur ' +
-    form.querySelectorAll('[data-attachments] input[type=checkbox]').length + ' · ' + files + ' fichier(s) joint(s)';
+  summary.querySelector('p').textContent = data.checked.length + ' ' + interfaceLanguage.text('pièce(s) cochée(s) sur') + ' ' +
+    form.querySelectorAll('[data-attachments] input[type=checkbox]').length + ' · ' + files + ' ' + interfaceLanguage.text('fichier(s) joint(s)');
   fullExport.disabled = recapExport.disabled = data.invalid || exporting;
   status.textContent = data.invalid ? 'Saisissez des montants positifs avec au plus deux décimales. Exemple : 120,50.' : '';
   return data;
@@ -72,6 +72,10 @@ function formValue(field) {
   }
   return field.value.trim();
 }
+window.addEventListener('santeconnect-localized', () => {
+  formatter = new Intl.NumberFormat(interfaceLanguage.locale, { style: 'currency', currency: 'MAD' });
+  drawSummary();
+});
 
 function fullSections() {
   return [...form.querySelectorAll('fieldset:not([hidden])')].map(fieldset => ({

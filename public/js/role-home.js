@@ -52,8 +52,8 @@
   function render() {
     const role = currentUser?.role;
     if (!Object.hasOwn(layouts, role)) return;
-    const w = words[currentLang] || words.fr;
-    const locale = ['ar','darija'].includes(currentLang) ? 'ar-MA' : currentLang === 'en' ? 'en' : 'fr-MA';
+    const w = words[currentLang] || words.fr.map(interfaceLanguage.text);
+    const locale = ['ar','darija'].includes(currentLang) ? 'ar-MA' : currentLang;
     const format = new Intl.NumberFormat(locale);
     const labels = {
       calendar: [['appointments', role === 'patient' ? 10 : 11]],
@@ -77,7 +77,7 @@
         control.addEventListener('click', () => jump(destination));
       }
       const title = document.createElement('strong');
-      title.textContent = key === 'configuration' ? 'Configuration du compte' : w[label];
+      title.textContent = key === 'configuration' ? interfaceLanguage.text('Configuration du compte') : w[label];
       control.append(title);
       const indicators = (labels[key] || []).filter(([metric]) => Number.isInteger(counts[metric]));
       if (indicators.length) {
@@ -111,6 +111,6 @@
     if (currentUser?.role !== 'super_admin') void read();
     else refresh.hidden = true;
   });
-  window.addEventListener('santeconnect-language', render);
+  window.addEventListener('santeconnect-localized', render);
   refresh.addEventListener('click', () => void read());
 })();

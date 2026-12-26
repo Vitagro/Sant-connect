@@ -5,7 +5,7 @@
   if (!form) return;
   let english;
   const syncLanguage = () => {
-    english = !['fr','ar','ary','darija'].includes(document.documentElement.lang);
+    english = document.documentElement.lang === 'en';
     const labels = english ? ['Chat assistant','SantéConnect assistant','Ask a general question or ask about SantéConnect. Leave out personal and medical details.','Your question','Ask','Close chat'] : ['Discuter','Assistant SantéConnect','Posez une question générale ou sur SantéConnect. Évitez les données personnelles ou médicales.','Votre question','Demander','Fermer le chat'];
     ['support-open','support-title','support-description','support-label','support-send'].forEach((name, index) => {
       const node = id(name);
@@ -22,6 +22,7 @@
   };
   syncLanguage();
   window.addEventListener('santeconnect-language', syncLanguage);
+  window.addEventListener('santeconnect-localized', syncLanguage);
   const open = id('support-open');
   const panel = id('support-panel');
   if (open && panel) {
@@ -230,6 +231,7 @@
         }
       }
       if (typeof answer !== 'string' || !answer) throw new Error('No answer');
+      answer = interfaceLanguage.text(answer);
       history.push(message, {role:'assistant', content:answer});
       if (history.length > 6) history.splice(0, history.length - 6);
       display('user', question);

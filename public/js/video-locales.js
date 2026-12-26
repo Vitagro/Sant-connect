@@ -101,7 +101,7 @@ function chosenVideoLanguage(explicit) {
   const appLanguage = savedSiteLanguage();
   let videoLanguage;
   try { videoLanguage = localStorage.getItem('sc_demo_narration'); } catch {}
-  return [explicit, videoLanguage, appLanguage === 'darija' ? 'ary' : appLanguage, (navigator.language || '').toLowerCase().split('-')[0], 'fr']
+  return [explicit, appLanguage === 'darija' ? 'ary' : appLanguage, videoLanguage, (navigator.language || '').toLowerCase().split('-')[0], 'fr']
     .find(language => Object.hasOwn(VIDEO_LANGUAGES, language));
 }
 

@@ -34,3 +34,26 @@ test('Pediatric fever has a separate non-drug pathway and excludes infants', () 
   assert.equal(evaluate(child).drug, undefined);
   assert.equal(evaluate({ ...child, age: 0 }).care, undefined);
 });
+
+test('Specialist follow-up cards require matching profiles and suppress unrelated treatments', () => {
+  for (const [specialty, description] of [
+    ['cardio', 'HTA'], ['endocrino', 'Diabète de type 2'], ['pneumologie', 'Suivi de l’asthme'],
+    ['psychia', 'Insomnie'],
+  ]) {
+    const input = { ...adult, specialty, description };
+    const match = evaluate(input);
+    assert.ok(match.care);
+    assert.equal(match.drug, undefined);
+    assert.equal(evaluate({ ...input, specialty: 'orl' }).care, undefined);
+    assert.equal(evaluate({ ...input, description: description + ' et mal de gorge' }).care, undefined);
+  }
+});
+
+test('Context-specific warning signs override the selected card', () => {
+  for (const description of ['Céphalée et faiblesse', 'Mal de dos et rétention urinaire',
+    'Yeux secs et œil rouge', 'Douleur dentaire et gonflement', 'Reflux acide et perte de poids']) {
+    const result = evaluate({ ...adult, specialty: 'generaliste', description });
+    assert.match(result.message, /Alerte/);
+    assert.equal(result.care, undefined);
+  }
+});

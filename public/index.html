@@ -547,11 +547,12 @@
       <summary>Aide clinique · Maroc</summary>
       <div class="card-body calendar-stack">
         <h3 id="clinical-specialty"></h3>
-        <p>Décrivez le cas en français, sans nom ni coordonnées. L’analyse se fait sur cet appareil. Les pistes sont à valider par le médecin.</p>
+        <p>Fiches en cours de validation clinique. Décrivez le cas en français, sans nom ni coordonnées. L’analyse locale repère des mots-clés et peut manquer des signes d’alerte.</p>
+        <p id="clinical-coverage"></p>
         <form id="clinical-form" class="calendar-stack" autocomplete="off">
           <div class="form-group">
             <label for="clinical-description">Symptômes, durée, évolution et contexte</label>
-            <textarea id="clinical-description" name="description" maxlength="2000" required rows="4" spellcheck="false" placeholder="Ex. Mal de gorge depuis deux jours, douleur modérée…"></textarea>
+            <textarea id="clinical-description" name="description" maxlength="2000" required rows="4" spellcheck="false" placeholder="Décrivez les symptômes présents et leur évolution."></textarea>
           </div>
           <div class="form-grid">
             <div class="form-group">
@@ -567,7 +568,7 @@
               </select>
             </div>
           </div>
-          <label><input type="checkbox" name="reviewed"> J’ai vérifié les allergies, les traitements, les interactions, les contre-indications et les situations particulières (grossesse, allaitement, insuffisance rénale ou hépatique).</label>
+          <label><input type="checkbox" name="reviewed"> J’ai confirmé l’indication et vérifié les allergies, les traitements, les interactions, les contre-indications et les situations particulières (grossesse, allaitement, insuffisance rénale ou hépatique).</label>
           <div>
             <button type="submit" class="btn btn-primary">Afficher les pistes</button>
             <button type="reset" class="btn btn-outline">Nouveau cas</button>

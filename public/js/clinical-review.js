@@ -9,16 +9,19 @@ const clinicalReview = (() => {
   const cases = [
     {
       specialties: ['orl'], symptoms: /mal de gorge|gorge douloureuse|douleur (?:de la |a la )?gorge|pharyngite/,
+      caution: /bave|hypersalivation|stridor|trismus|voix etouffee/,
       title: 'Douleur pharyngée', care: 'Discuter de l’hydratation et d’aliments faciles à avaler.',
       source: 'symptoms/sore-throat', drug: paracetamol,
     },
     {
       specialties: ['neuro'], symptoms: /cephalees?|mal de tete|maux de tete/,
+      caution: /fievre|photophobie|vision|faiblesse|engourdissement|trouble de la parole|machoire|effort/,
       title: 'Céphalée', care: 'Vérifier l’hydratation, la régularité des repas et les prises répétées d’antalgiques.',
       source: 'symptoms/headaches', drug: paracetamol,
     },
     {
       specialties: ['dentiste', 'stomatologie', 'parodontologie'], symptoms: /mal aux dents|mal de dent|douleurs? dentaires?|odontalgie/,
+      caution: /gonfl|oedeme|fievre|trismus|abces/,
       title: 'Douleur dentaire', care: 'Rechercher et traiter la cause dentaire. En attendant, envisager une alimentation souple.',
       source: 'symptoms/toothache', drug: paracetamol,
     },
@@ -32,7 +35,8 @@ const clinicalReview = (() => {
       },
     },
     {
-      specialties: ['gastro'], symptoms: /reflux gastro|reflux acide|pyrosis|brulures? d estomac|rgo/,
+      specialties: ['gastro'], symptoms: /reflux gastro|reflux acide|pyrosis|brulures? d estomac|\brgo\b/,
+      caution: /perte de poids|aliment.*bloqu|selles noires|sang/,
       title: 'Reflux à confirmer', care: 'Discuter de repas moins copieux et d’un intervalle entre le dîner et le coucher.',
       source: 'conditions/heartburn-and-acid-reflux',
       drug: {
@@ -42,6 +46,7 @@ const clinicalReview = (() => {
     },
     {
       specialties: ['dermato'], symptoms: /mycose (?:du pied|interdigitale)|pied d athlete|tinea pedis/,
+      caution: /diabet|immunodepr|plaie|rouge|chaud|fievre/,
       title: 'Mycose du pied à confirmer', care: 'Sécher soigneusement les espaces interdigitaux et changer de chaussettes chaque jour.',
       source: 'conditions/Athletes-foot',
       drug: {
@@ -51,26 +56,57 @@ const clinicalReview = (() => {
     },
     {
       specialties: ['ortho', 'rhumatologie', 'med_physique', 'med_sport'], symptoms: /lombalgie|mal de dos|douleur lombaire/,
+      caution: /faiblesse|engourdissement|retention|diffic.*uriner|troubles? (?:urinaires?|sphincteriens?)|fievre|cancer|perte de poids/,
       title: 'Lombalgie simple après examen', care: 'Discuter du maintien des activités selon la tolérance et d’exercices adaptés.',
       source: 'conditions/back-pain',
     },
     {
       specialties: ['ophtalmo'], symptoms: /yeux secs|secheresse oculaire|oeil sec/,
+      caution: /rouge|douleur|vision|photophobie|lentilles/,
       title: 'Sécheresse oculaire', care: 'Discuter de pauses régulières devant les écrans et de l’humidification de l’air.',
       source: 'symptoms/dry-eyes',
     },
     {
       specialties: ['pedia'], child: true, symptoms: /fievre|hyperthermie/,
+      caution: /somnolen|eruption|refus de boire|marbrures|diffic.*reveil|apathie/,
       title: 'Fièvre de l’enfant', care: 'Évaluer l’hydratation, proposer des boissons régulières et préciser les critères de réévaluation.',
       source: 'symptoms/fever-in-children',
     },
+    {
+      specialties: ['cardio', 'med_interne'], symptoms: /hypertension arterielle|\bhta\b/,
+      title: 'Suivi de l’hypertension artérielle', care: 'Revoir les mesures à domicile, les apports en sel et l’activité physique adaptée.',
+      caution: /cephale|mal de tete|vision|trouble visuel|faiblesse/,
+      source: 'conditions/high-blood-pressure',
+    },
+    {
+      specialties: ['endocrino', 'med_interne'], symptoms: /diabete (?:de )?type (?:2|ii)\b|\bdt2\b/,
+      title: 'Suivi du diabète de type 2', care: 'Revoir les habitudes alimentaires et l’activité physique en fonction des capacités et du traitement.',
+      caution: /hypoglycem|hyperglycem|cetose|plaie|somnolen/,
+      source: 'conditions/type-2-diabetes/treatment',
+    },
+    {
+      specialties: ['pneumologie', 'allergologie'], symptoms: /asthme (?:stable|controle)|suivi (?:de l )?asthme/,
+      title: 'Suivi de l’asthme stable', care: 'Vérifier la technique d’inhalation et revoir le plan d’action personnalisé avec le patient.',
+      caution: /crise|sifflement|exacerbation|toux nocturne|difficulte a parler/,
+      source: 'conditions/asthma',
+    },
+    {
+      specialties: ['psychia'], symptoms: /insomnie|difficulte a s endormir|difficulte d endormissement/,
+      title: 'Insomnie', care: 'Explorer les horaires de sommeil, la caféine et les habitudes du soir. Discuter d’un horaire de lever régulier.',
+      caution: /manie|hallucination|apnee|somnolen.*conduite/,
+      source: 'conditions/insomnia',
+    },
   ];
+  function available(specialty) {
+    return cases.filter(item => specialty === 'generaliste' || item.specialties.includes(specialty));
+  }
   const warning = /thoracique|poitrine|oppression|dyspnee|essouffl|respir.*diffic|diffic.*respir|etouff|malaise|perte de conscience|confusion|convulsion|paralys|deficit neurologique|raideur (?:de la )?nuque|brutal|soudain|intense|violente?|hemorrag|saignement|hematemese|melena|dysphagie|diffic.*avaler|vomiss|perte de vision|baisse de vision|douleur oculaire|gonflement du visage|traumatis|incontinence|anesthesie en selle|suicid|anaphylax|purpura|deshydrat|amaigrissement|deterioration|aggravation|severe|urgence/;
 
   function evaluate({ specialty, description, age, alert, reviewed }) {
     const text = description.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
       .replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
-    if (alert === 'yes' || warning.test(text)) {
+    const reported = cases.filter(item => item.symptoms.test(text));
+    if (alert === 'yes' || warning.test(text) || reported.some(item => item.caution?.test(text))) {
       return { message: 'Alerte possible. Évaluez immédiatement la gravité et appliquez le protocole d’urgence si indiqué.' };
     }
     if (!text || !specialty || !Number.isInteger(age) || age < 0 || age > 120 || alert !== 'no') {
@@ -82,17 +118,16 @@ const clinicalReview = (() => {
     if (/\b(?:pas|sans|aucun|aucune|absence|nie|non|exclu|exclue)\b/.test(text)) {
       return { message: 'La description contient une négation. Précisez les symptômes présents pour éviter une interprétation erronée.' };
     }
-    const matches = cases.filter(item => (specialty === 'generaliste' || item.specialties.includes(specialty))
-      && Boolean(item.child) === (age < 18) && item.symptoms.test(text));
-    if (matches.length !== 1) {
+    const [item] = reported;
+    if (reported.length !== 1 || !available(specialty).includes(item) || Boolean(item.child) !== (age < 18)) {
       return { message: 'Aucune fiche unique pour ce contexte. Utilisez la recherche médicale avec des mots-clés anonymisés.' };
     }
-    const item = matches[0];
-    const canDiscuss = reviewed === true && !/grossesse|enceinte|allait|allergie|insuffisance|contre indication/.test(text)
+    const canDiscuss = reviewed === true && !/grossesse|enceinte|allait|allergie|insuffisance|contre indication|nourrisson|nouveau ne|bebe|enfant|adolescent|mineur/.test(text)
       && !item.drug?.avoid.test(text);
-    return { ...item, drug: canDiscuss ? item.drug : undefined };
+    return { title: item.title, care: item.care, source: item.source, drug: canDiscuss ? item.drug : undefined,
+      withheld: Boolean(item.drug && !canDiscuss) };
   }
-  return { evaluate };
+  return { evaluate, available };
 })();
 
 if (typeof module !== 'undefined') module.exports = clinicalReview;
@@ -108,6 +143,10 @@ if (typeof document !== 'undefined') {
     form.reset();
     form.hidden = !specialty;
     label.textContent = specialty ? specialtyLabel(specialty) : 'Enregistrez votre spécialité dans votre profil pour commencer.';
+    const titles = clinicalReview.available(specialty).map(item => item.title);
+    document.getElementById('clinical-coverage').textContent = titles.length
+      ? 'Fiches disponibles · ' + titles.join(' · ')
+      : specialty ? 'Pour cette spécialité, utilisez la recherche médicale approfondie.' : '';
   }
   function append(tag, text, href) {
     const element = document.createElement(tag);
@@ -130,6 +169,9 @@ if (typeof document !== 'undefined') {
   form.addEventListener('reset', () => results.replaceChildren());
   form.addEventListener('input', event => {
     results.replaceChildren();
+    if (event.target === form.elements.description || event.target === form.elements.age) {
+      form.elements.alert.value = '';
+    }
     if (event.target !== form.elements.reviewed) form.elements.reviewed.checked = false;
   });
   form.addEventListener('submit', event => {
@@ -149,7 +191,7 @@ if (typeof document !== 'undefined') {
       append('p', item.drug.check);
       append('a', 'Fiche marocaine · Medicament.ma', 'https://medicament.ma/medicament/' + item.drug.reference + '/');
       append('p', 'Stock à confirmer auprès de la pharmacie. Le médecin choisit le traitement et la posologie dans l’ordonnance.');
-    } else {
+    } else if (item.withheld) {
       append('p', 'Seules les mesures non médicamenteuses sont affichées pour ce contexte.');
     }
   });

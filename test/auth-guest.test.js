@@ -40,9 +40,19 @@ test('sign-up creates a linked account, acts on database errors and denies anony
         if (url.searchParams.get('select') === 'profile_id') {
           return res.end(JSON.stringify([{ profile_id: user.profile_id }]));
         }
-        return res.end(JSON.stringify(accountActive ? [{ role: currentRole, session_version: 0 }] : []));
+        return res.end(JSON.stringify(accountActive ? [{ role: currentRole, session_version: 0, care_authorized: true }] : []));
       }
+      if (url.searchParams.has('care_patient_code')) return res.end(JSON.stringify([{ id: 'patient-test' }]));
       return res.end('[]');
+    }
+    if (table === 'appointment_slots' && req.method === 'GET') {
+      assert.equal(url.searchParams.get('doctor_id'), 'eq.' + user.id);
+      if (url.searchParams.has('patient_id')) {
+        assert.equal(url.searchParams.get('patient_id'), 'eq.patient-test');
+        assert.equal(url.searchParams.get('status'), 'eq.booked');
+        return res.end('[]');
+      }
+      return res.end(JSON.stringify([{ id:'slot', status:'booked', patient:{ nom:'Test', prenom:'Adil' } }]));
     }
     if (req.method === 'DELETE' && table === 'medecins') {
       cleanup++;
@@ -134,6 +144,26 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   assert.deepEqual(await updated.json(), custom);
   assert.deepEqual(await (await fetch(specialtyUrl, { headers })).json(), custom);
   assert.equal(lastProfile.titre, custom.other);
+  const profileUrl = base + '/api/appointments/professional-profile';
+  const profile = await fetch(profileUrl, { headers });
+  assert.equal(profile.status, 200);
+  const details = await profile.json();
+  assert.equal(details.cabinet, 'Cabinet test');
+  const saveDetails = await fetch(profileUrl, {
+    method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...details, inpe:'', rpps:'', adresse:'', assurance:'', cabinet:'Cabinet modifié' }),
+  });
+  assert.equal(saveDetails.status, 200);
+  assert.equal(lastProfile.cabinet, 'Cabinet modifié');
+  const schedule = await fetch(base + '/api/appointments/schedule?day=2026-11-27', { headers });
+  assert.equal(schedule.status, 200);
+  assert.equal((await schedule.json())[0].patient_name, 'Adil Test');
+  const mismatched = await fetch(base + '/api/care/prescriptions', {
+    method:'POST', headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ patientCode:'00000000-0000-4000-8000-000000000001',
+      slotId:'00000000-0000-4000-8000-000000000002', medications:[{ nom:'Test' }], analyses:[] }),
+  });
+  assert.equal(mismatched.status, 409);
   for (const [method, route] of [
     ['GET', '/api/assurances/queue'], ['POST', '/api/assurances/verifier'],
     ['POST', '/api/ordonnances'], ['POST', '/api/confirmations/pharmacie'],
@@ -154,6 +184,7 @@ test('sign-up creates a linked account, acts on database errors and denies anony
     Authorization: 'Bearer ' + jwt.sign({ sub: user.id, role }, process.env.JWT_SECRET),
   });
   const patientHeaders = sessionHeaders('patient');
+  assert.equal((await fetch(profileUrl, { headers:patientHeaders })).status, 403);
   assert.equal((await updateSpecialty('Médecine du sport', patientHeaders)).status, 403);
   assert.equal(lastProfile.titre, custom.other);
   assert.equal((await fetch(base + '/api/team', { headers: patientHeaders })).status, 403);

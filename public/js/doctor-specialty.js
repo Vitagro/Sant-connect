@@ -5,6 +5,9 @@
   const doctor = form.elements.specialty;
   const save = form.querySelector('button');
   const status = document.getElementById('doctor-specialty-status');
+  function notifyProfile(specialty) {
+    window.dispatchEvent(new CustomEvent('santeconnect-doctor-profile', { detail: specialty }));
+  }
 
   function refreshOptions() {
     renderSpecialtyOptions(register, '');
@@ -24,6 +27,7 @@
     try {
       const profile = await apiAuthFetch('/appointments/specialty');
       doctor.value = profile.specialty || '';
+      notifyProfile(doctor.value);
     } catch (error) {
       status.textContent = error.message;
     } finally {
@@ -35,9 +39,10 @@
     event.preventDefault();
     save.disabled = true;
     try {
-      await apiAuthFetch('/appointments/specialty', {
+      const profile = await apiAuthFetch('/appointments/specialty', {
         method: 'PUT', body: JSON.stringify({ specialty: doctor.value }),
       });
+      notifyProfile(profile.specialty);
       status.textContent = 'Votre spécialité a été enregistrée dans l’annuaire.';
     } catch (error) {
       status.textContent = error.message;

@@ -12,7 +12,7 @@
   };
   const layouts = {
     patient: ['calendar','directory','care','insurance','employment'],
-    medecin: ['calendar','care','team','location','insurance'],
+    medecin: ['clinical','calendar','care','team','location','insurance'],
     assistant: ['calendar'],
     infirmier: ['calendar'],
     pharmacie: ['care','location','insurance'],
@@ -22,6 +22,7 @@
     super_admin: ['admin','employment'],
   };
   const targets = {
+    clinical: ['clinical-review', 20],
     calendar: ['appointment-calendar', 2],
     care: ['care-flow', 3],
     insurance: ['/canevas-assurance.html?depot=1', 4],
@@ -76,7 +77,7 @@
         control.addEventListener('click', () => jump(destination));
       }
       const title = document.createElement('strong');
-      title.textContent = w[label];
+      title.textContent = key === 'clinical' ? 'Aide clinique · Maroc' : w[label];
       control.append(title);
       const indicators = (labels[key] || []).filter(([metric]) => Number.isInteger(counts[metric]));
       if (indicators.length) {

@@ -1,8 +1,19 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { evaluate } = require('../public/js/clinical-review');
+const { evaluate, symptoms } = require('../public/js/clinical-review');
 
 const adult = { specialty: 'orl', age: 35, description: 'Mal de gorge', alert: 'no', reviewed: true };
+
+test('All clinical menu options match a card and respect specialty and age', () => {
+  assert.deepEqual(symptoms('orl'), ['Mal de gorge', 'Éternuements liés au pollen']);
+  assert.deepEqual(symptoms('autre'), []);
+  for (const description of symptoms('generaliste')) {
+    const age = description === 'Fièvre' ? 5 : 35;
+    const result = evaluate({ ...adult, specialty: 'generaliste', age, description });
+    assert.ok(result.care, description);
+    assert.equal(evaluate({ ...adult, specialty: 'generaliste', age, description, reviewed: false }).drug, undefined);
+  }
+});
 
 test('A custom specialty cannot unlock another specialty’s treatment or suppress a warning', () => {
   const custom = { ...adult, specialty: 'autre' };

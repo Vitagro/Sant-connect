@@ -91,7 +91,7 @@ function setRole(role) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   const pg = document.getElementById('page-' + role);
   if (pg) pg.classList.add('active');
-  if (role === 'medecin') initMedecinPage();
+  if (role === 'medecin' && !sigCanvas) initMedecinPage();
   if (role === 'patient') rebuildRegionSelect();
 }
 
@@ -111,7 +111,13 @@ function setSpecialty(spec) {
   if (spec === 'autre') title.value = 'autre';
   else {
     other.value = '';
-    if (title.value === 'autre') title.selectedIndex = 0;
+    const matching = Array.from(title.options).find(option => specialtyCode(option.value) === spec);
+    if (matching) title.value = matching.value;
+    else if (specialtyCode(spec)) {
+      const name = specialtyLabel(spec);
+      title.add(new Option(name, name));
+      title.value = name;
+    } else if (title.value === 'autre') title.selectedIndex = 0;
   }
 }
 
@@ -226,7 +232,10 @@ function validatePrescriptionSpecialty() {
   const field = document.getElementById('composer-other');
   const invalid = currentSpecialty === 'autre' && !prescriptionTitle();
   field.parentElement.classList.toggle('has-error', invalid);
-  if (invalid) field.focus();
+  if (invalid) {
+    document.getElementById('doctor-configuration').open = true;
+    field.focus();
+  }
   return !invalid;
 }
 
@@ -486,7 +495,15 @@ function validateMedecin() {
       el.classList.remove('error');
     }
   });
-  if (!ok) { showToast('⚠ ' + t('fill_required'), true); return false; }
+  if (!ok) {
+    const missing = document.querySelector('#doctor-configuration .error');
+    if (missing) {
+      document.getElementById('doctor-configuration').open = true;
+      missing.focus();
+    }
+    showToast('⚠ ' + t('fill_required'), true);
+    return false;
+  }
 
   const drugs = document.querySelectorAll('#drug-tbody tr');
   let hasDrug = false;
@@ -515,7 +532,10 @@ function buildPreview() {
   const body = document.getElementById('preview-body');
   if (!body) return;
 
-  const gv = id => document.getElementById(id)?.value || '';
+  const gv = id => {
+    const value = document.getElementById(id)?.value || '';
+    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  };
 
   const medNom     = gv('med-nom') + ' ' + gv('med-prenom');
   const medTitre   = prescriptionTitle();
@@ -544,7 +564,7 @@ function buildPreview() {
     const duree  = r.querySelector('.sel-duree')?.value || '';
     const cond   = r.querySelector('.sel-condition')?.value || '';
     const moment = r.querySelector('.sel-moment')?.value || '';
-    const noteD  = r.querySelector('input[type="text"]')?.value || '';
+    const noteD  = (r.querySelector('input[type="text"]')?.value || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     drugsHtml += `<tr>
       <td style="padding:5px 8px;font-weight:600;color:#0A5C7F;border-bottom:1px solid #eee">${i+1}. ${drug}</td>
       <td style="padding:5px 8px;border-bottom:1px solid #eee;font-size:12px">${dosage}</td>

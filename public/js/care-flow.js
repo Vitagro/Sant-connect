@@ -258,7 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const role = currentUser.role;
     codePanel.hidden = role !== 'patient';
     code.textContent = data.patientCode || '';
-    document.getElementById('care-doctor-publish').hidden = role !== 'medecin';
+    document.getElementById('care-doctor-publish').hidden = role !== 'medecin' || document.getElementById('active-consultation').hidden;
     notices.replaceChildren();
     items.replaceChildren();
     if (!data.notices.length) notices.append(node('li', 'Aucune notification.'));
@@ -344,7 +344,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     try {
-      await write('/prescriptions', { patientCode: publish.elements.patientCode.value.trim(), medications, analyses, notes: original.notes }, 'POST', 'Ordonnance envoyée au compte patient.');
+      const slotId = document.getElementById('care-doctor-publish').dataset.slot;
+      await write('/prescriptions', { patientCode: publish.elements.patientCode.value.trim(), slotId, medications, analyses, notes: original.notes }, 'POST', 'Ordonnance envoyée au compte patient.');
       publish.reset();
     } catch (error) { status.textContent = error.message; }
   });

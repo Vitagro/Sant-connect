@@ -392,7 +392,13 @@ canvas#sigCanvas{width:100%;height:100px;border:1.5px dashed var(--border-strong
 #clinical-review :is(label,textarea,select,input){font-size:1rem}
 #clinical-review .form-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 #clinical-results:not(:empty){background:var(--surface-2,#f0f8fa);padding:16px;border-radius:var(--radius)}
-@media print{#clinical-review,#consultation-symptoms{display:none!important}}
+@media print{#clinical-review,#consultation-symptoms,#doctor-patients,#doctor-configuration{display:none!important}}
+#doctor-patients[hidden],#doctor-configuration[hidden],#doctor-prescription[hidden]{display:none}
+#doctor-patients .form-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+#doctor-patients :is(input,select){font-size:1rem;min-width:0}
+#doctor-patients .form-group{min-width:0}
+#active-consultation:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+#doctor-configuration,#doctor-prescription,#clinical-review{scroll-margin-top:75px}
 #consultation-symptoms{margin-bottom:16px;line-height:1.5}
 #consultation-symptoms textarea,#composer-other{font-size:1rem}
 .security-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
@@ -429,13 +435,13 @@ canvas#sigCanvas{width:100%;height:100px;border:1.5px dashed var(--border-strong
 .role-home-action:focus-visible{outline:2px solid var(--accent,#058172);outline-offset:3px}
 .role-home-action small{color:var(--text-2,#48626e)}
 .health-platform .role-home-action[data-action="care"]{--health-thumb:url('/images/health-clinic.webp')}
-.health-platform .role-home-action[data-action="clinical"]{--health-thumb:url('/images/health-clinic.webp')}
+.health-platform .role-home-action[data-action="configuration"]{--health-thumb:url('/images/health-accounts.webp')}
 .health-platform .role-home-action[data-action="research"]{--health-thumb:url('/images/health-research.webp')}
 .health-platform .role-home-action[data-action="insurance"]{--health-thumb:url('/images/health-insurance.webp')}
 .health-platform .role-home-action[data-action="admin"]{--health-thumb:url('/images/health-accounts.webp')}
 .health-platform .role-home-action[data-action="employment"]{--health-thumb:url('/images/health-employment.webp')}
 .health-platform .role-home-action[data-action="security"]{--health-thumb:url('/images/health-security.webp')}
-.health-platform .role-home-action:is([data-action="care"],[data-action="research"],[data-action="insurance"],[data-action="admin"],[data-action="employment"],[data-action="security"])::before{
+.health-platform .role-home-action:is([data-action="care"],[data-action="research"],[data-action="insurance"],[data-action="admin"],[data-action="employment"],[data-action="security"],[data-action="configuration"])::before{
   content:"";display:block;height:4.25rem;margin-bottom:.25rem;border-radius:.4rem;background:var(--health-thumb) center / cover no-repeat;
 }
 #role-home-status:empty{display:none}

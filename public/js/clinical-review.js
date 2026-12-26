@@ -8,25 +8,25 @@ const clinicalReview = (() => {
   };
   const cases = [
     {
-      specialties: ['orl'], symptoms: /mal de gorge|gorge douloureuse|douleur (?:de la |a la )?gorge|pharyngite/,
+      symptom: "Mal de gorge", specialties: ['orl'], symptoms: /mal de gorge|gorge douloureuse|douleur (?:de la |a la )?gorge|pharyngite/,
       caution: /bave|hypersalivation|stridor|trismus|voix etouffee/,
       title: 'Douleur pharyngée', care: 'Discuter de l’hydratation et d’aliments faciles à avaler.',
       source: 'symptoms/sore-throat', drug: paracetamol,
     },
     {
-      specialties: ['neuro'], symptoms: /cephalees?|mal de tete|maux de tete/,
+      symptom: "Mal de tête", specialties: ['neuro'], symptoms: /cephalees?|mal de tete|maux de tete/,
       caution: /fievre|photophobie|vision|faiblesse|engourdissement|trouble de la parole|machoire|effort/,
       title: 'Céphalée', care: 'Vérifier l’hydratation, la régularité des repas et les prises répétées d’antalgiques.',
       source: 'symptoms/headaches', drug: paracetamol,
     },
     {
-      specialties: ['dentiste', 'stomatologie', 'parodontologie'], symptoms: /mal aux dents|mal de dent|douleurs? dentaires?|odontalgie/,
+      symptom: "Douleur dentaire", specialties: ['dentiste', 'stomatologie', 'parodontologie'], symptoms: /mal aux dents|mal de dent|douleurs? dentaires?|odontalgie/,
       caution: /gonfl|oedeme|fievre|trismus|abces/,
       title: 'Douleur dentaire', care: 'Rechercher et traiter la cause dentaire. En attendant, envisager une alimentation souple.',
       source: 'symptoms/toothache', drug: paracetamol,
     },
     {
-      specialties: ['allergologie', 'orl'], symptoms: /rhinite allergique|rhume des foins|pollen.*eternu|eternu.*pollen/,
+      symptom: "Éternuements liés au pollen", specialties: ['allergologie', 'orl'], symptoms: /rhinite allergique|rhume des foins|pollen.*eternu|eternu.*pollen/,
       title: 'Rhinite allergique à confirmer', care: 'Réduire l’exposition aux pollens et changer de vêtements après une sortie.',
       source: 'conditions/hay-fever',
       drug: {
@@ -35,7 +35,7 @@ const clinicalReview = (() => {
       },
     },
     {
-      specialties: ['gastro'], symptoms: /reflux gastro|reflux acide|pyrosis|brulures? d estomac|\brgo\b/,
+      symptom: "Brûlures d’estomac", specialties: ['gastro'], symptoms: /reflux gastro|reflux acide|pyrosis|brulures? d estomac|\brgo\b/,
       caution: /perte de poids|aliment.*bloqu|selles noires|sang/,
       title: 'Reflux à confirmer', care: 'Discuter de repas moins copieux et d’un intervalle entre le dîner et le coucher.',
       source: 'conditions/heartburn-and-acid-reflux',
@@ -45,7 +45,7 @@ const clinicalReview = (() => {
       },
     },
     {
-      specialties: ['dermato'], symptoms: /mycose (?:du pied|interdigitale)|pied d athlete|tinea pedis/,
+      symptom: "Mycose du pied", specialties: ['dermato'], symptoms: /mycose (?:du pied|interdigitale)|pied d athlete|tinea pedis/,
       caution: /diabet|immunodepr|plaie|rouge|chaud|fievre/,
       title: 'Mycose du pied à confirmer', care: 'Sécher soigneusement les espaces interdigitaux et changer de chaussettes chaque jour.',
       source: 'conditions/Athletes-foot',
@@ -55,43 +55,43 @@ const clinicalReview = (() => {
       },
     },
     {
-      specialties: ['ortho', 'rhumatologie', 'med_physique', 'med_sport'], symptoms: /lombalgie|mal de dos|douleur lombaire/,
+      symptom: "Douleur lombaire", specialties: ['ortho', 'rhumatologie', 'med_physique', 'med_sport'], symptoms: /lombalgie|mal de dos|douleur lombaire/,
       caution: /faiblesse|engourdissement|retention|diffic.*uriner|troubles? (?:urinaires?|sphincteriens?)|fievre|cancer|perte de poids/,
       title: 'Lombalgie simple après examen', care: 'Discuter du maintien des activités selon la tolérance et d’exercices adaptés.',
       source: 'conditions/back-pain',
     },
     {
-      specialties: ['ophtalmo'], symptoms: /yeux secs|secheresse oculaire|oeil sec/,
+      symptom: "Yeux secs", specialties: ['ophtalmo'], symptoms: /yeux secs|secheresse oculaire|oeil sec/,
       caution: /rouge|douleur|vision|photophobie|lentilles/,
       title: 'Sécheresse oculaire', care: 'Discuter de pauses régulières devant les écrans et de l’humidification de l’air.',
       source: 'symptoms/dry-eyes',
     },
     {
-      specialties: ['pedia'], child: true, symptoms: /fievre|hyperthermie/,
+      symptom: "Fièvre", specialties: ['pedia'], child: true, symptoms: /fievre|hyperthermie/,
       caution: /somnolen|eruption|refus de boire|marbrures|diffic.*reveil|apathie/,
       title: 'Fièvre de l’enfant', care: 'Évaluer l’hydratation, proposer des boissons régulières et préciser les critères de réévaluation.',
       source: 'symptoms/fever-in-children',
     },
     {
-      specialties: ['cardio', 'med_interne'], symptoms: /hypertension arterielle|\bhta\b/,
+      symptom: "Hypertension artérielle", specialties: ['cardio', 'med_interne'], symptoms: /hypertension arterielle|\bhta\b/,
       title: 'Suivi de l’hypertension artérielle', care: 'Revoir les mesures à domicile, les apports en sel et l’activité physique adaptée.',
       caution: /cephale|mal de tete|vision|trouble visuel|faiblesse/,
       source: 'conditions/high-blood-pressure',
     },
     {
-      specialties: ['endocrino', 'med_interne'], symptoms: /diabete (?:de )?type (?:2|ii)\b|\bdt2\b/,
+      symptom: "Diabète de type 2", specialties: ['endocrino', 'med_interne'], symptoms: /diabete (?:de )?type (?:2|ii)\b|\bdt2\b/,
       title: 'Suivi du diabète de type 2', care: 'Revoir les habitudes alimentaires et l’activité physique en fonction des capacités et du traitement.',
       caution: /hypoglycem|hyperglycem|cetose|plaie|somnolen/,
       source: 'conditions/type-2-diabetes/treatment',
     },
     {
-      specialties: ['pneumologie', 'allergologie'], symptoms: /asthme (?:stable|controle)|suivi (?:de l )?asthme/,
+      symptom: "Suivi de l’asthme", specialties: ['pneumologie', 'allergologie'], symptoms: /asthme (?:stable|controle)|suivi (?:de l )?asthme/,
       title: 'Suivi de l’asthme stable', care: 'Vérifier la technique d’inhalation et revoir le plan d’action personnalisé avec le patient.',
       caution: /crise|sifflement|exacerbation|toux nocturne|difficulte a parler/,
       source: 'conditions/asthma',
     },
     {
-      specialties: ['psychia'], symptoms: /insomnie|difficulte a s endormir|difficulte d endormissement/,
+      symptom: "Insomnie", specialties: ['psychia'], symptoms: /insomnie|difficulte a s endormir|difficulte d endormissement/,
       title: 'Insomnie', care: 'Explorer les horaires de sommeil, la caféine et les habitudes du soir. Discuter d’un horaire de lever régulier.',
       caution: /manie|hallucination|apnee|somnolen.*conduite/,
       source: 'conditions/insomnia',
@@ -127,7 +127,10 @@ const clinicalReview = (() => {
     return { title: item.title, care: item.care, source: item.source, drug: canDiscuss ? item.drug : undefined,
       withheld: Boolean(item.drug && !canDiscuss) };
   }
-  return { evaluate, available };
+  function symptoms(specialty) {
+    return available(specialty).map(item => item.symptom);
+  }
+  return { evaluate, available, symptoms };
 })();
 
 if (typeof module !== 'undefined') module.exports = clinicalReview;
@@ -154,10 +157,17 @@ if (typeof document !== 'undefined') {
     other.setCustomValidity('');
     form.hidden = false;
     label.textContent = custom ? other.value || 'Consultation hors catalogue' : specialtyLabel(specialty);
-    const titles = clinicalReview.available(specialty).map(item => item.title);
-    document.getElementById('clinical-coverage').textContent = titles.length
-      ? 'Fiches disponibles · ' + titles.join(' · ')
-      : 'Pour cette spécialité, utilisez la recherche médicale approfondie avec des mots-clés anonymisés.';
+    const options = clinicalReview.symptoms(specialty);
+    const picker = form.elements.symptom;
+    picker.replaceChildren(new Option('Choisir un symptôme', ''));
+    for (const symptom of options) picker.add(new Option(symptom, symptom));
+    for (const symptom of ['Douleur thoracique', 'Essoufflement', 'Malaise', 'Fièvre', 'Toux', 'Douleur abdominale']) {
+      if (!options.includes(symptom)) picker.add(new Option(symptom, symptom));
+    }
+    picker.add(new Option('Autre · Décrire le symptôme', 'autre'));
+    const coverage = document.getElementById('clinical-coverage');
+    coverage.hidden = options.length > 0;
+    coverage.textContent = 'Pour cette spécialité, utilisez la recherche médicale approfondie avec des mots-clés anonymisés.';
   }
 
   function updateProfile(saved) {
@@ -179,8 +189,7 @@ if (typeof document !== 'undefined') {
     results.append(element);
   }
   window.addEventListener('santeconnect-session', () => {
-    panel.hidden = currentUser?.role !== 'medecin';
-    document.getElementById('consultation-symptoms').hidden = panel.hidden;
+    panel.hidden = true;
     form.reset();
     updateProfile(null);
   });
@@ -194,6 +203,7 @@ if (typeof document !== 'undefined') {
     form.elements.alert.value = '';
     form.elements.reviewed.checked = false;
     other.setCustomValidity('');
+    showOptions();
   });
   window.addEventListener('pagehide', () => form.reset());
   form.addEventListener('reset', () => {
@@ -204,7 +214,7 @@ if (typeof document !== 'undefined') {
   document.getElementById('consultation-review').addEventListener('click', () => {
     if (currentUser?.role !== 'medecin') return;
     const description = notes.value.trim();
-    if (form.elements.description.value.trim()) {
+    if (form.elements.description.value.trim() || form.elements.symptom.value) {
       panel.open = true;
       if (form.elements.description.value.trim() !== description) {
         status.textContent = 'Un cas est déjà ouvert. Terminez-le avant de commencer un nouveau cas.';
@@ -228,26 +238,28 @@ if (typeof document !== 'undefined') {
   });
   form.addEventListener('input', event => {
     results.replaceChildren();
-    if (event.target === form.elements.description || event.target === form.elements.age) {
+    if (event.target === form.elements.description || event.target === form.elements.age || event.target === form.elements.symptom) {
       form.elements.alert.value = '';
     }
     if (event.target !== form.elements.reviewed) form.elements.reviewed.checked = false;
+    showOptions();
   });
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    if (currentUser?.role !== 'medecin') return;
+  form.addEventListener('submit', event => event.preventDefault());
+  function showOptions() {
+    if (currentUser?.role !== 'medecin' || panel.hidden) return;
     const specialty = choice.value;
-    if (specialty === 'autre' && !customSpecialty(other.value)) {
-      other.setCustomValidity('Indiquez le nom exact de votre spécialité, de 2 à 80 caractères.');
-      other.reportValidity();
-      return;
-    }
+    const symptom = form.elements.symptom.value;
+    const description = [symptom === 'autre' ? '' : symptom, form.elements.description.value.trim()].join(' ').trim();
+    if (!description && form.elements.alert.value !== 'yes') return;
     results.replaceChildren();
     const item = clinicalReview.evaluate({
-      specialty, description: form.elements.description.value, age: form.elements.age.valueAsNumber,
+      specialty, description, age: form.elements.age.valueAsNumber,
       alert: form.elements.alert.value, reviewed: form.elements.reviewed.checked,
     });
     if (item.message) return append('strong', item.message);
+    if (specialty === 'autre' && !customSpecialty(other.value)) {
+      return append('strong', 'Indiquez le nom exact de votre spécialité.');
+    }
     append('h3', item.title);
     append('p', item.care);
     append('a', 'Consulter la référence clinique · NHS', 'https://www.nhs.uk/' + item.source + '/');
@@ -259,5 +271,5 @@ if (typeof document !== 'undefined') {
     } else if (item.withheld) {
       append('p', 'Seules les mesures non médicamenteuses sont affichées pour ce contexte.');
     }
-  });
+  }
 }

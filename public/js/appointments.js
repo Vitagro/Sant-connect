@@ -43,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const parts = Object.fromEntries(dayFormatter.formatToParts(new Date()).map(({ type, value }) => [type, value]));
   const today = [parts.year, parts.month, parts.day].join('-');
   const maxDay = new Date(Date.parse(today) + 90 * 86400000).toISOString().slice(0, 10);
+  document.getElementById('consultation-day').value = today;
   for (const input of [pickDate, planDate]) {
     input.min = input.value = today;
     input.max = maxDay;

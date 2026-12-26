@@ -138,11 +138,11 @@ if (typeof document !== 'undefined') {
   const label = document.getElementById('clinical-specialty');
   let specialty;
 
-  function updateProfile(code) {
-    specialty = specialtyCode(code);
+  function updateProfile(profile) {
+    specialty = specialtyCode(profile?.specialty);
     form.reset();
     form.hidden = !specialty;
-    label.textContent = specialty ? specialtyLabel(specialty) : 'Enregistrez votre spécialité dans votre profil pour commencer.';
+    label.textContent = specialty ? profile.other || specialtyLabel(specialty) : 'Enregistrez votre spécialité dans votre profil pour commencer.';
     const titles = clinicalReview.available(specialty).map(item => item.title);
     document.getElementById('clinical-coverage').textContent = titles.length
       ? 'Fiches disponibles · ' + titles.join(' · ')

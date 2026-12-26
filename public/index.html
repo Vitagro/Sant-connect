@@ -105,7 +105,14 @@
       </div>
       <div class="form-grid-2">
         <div class="form-group"><label data-t="auth_etablissement">Établissement / Cabinet</label><input name="profile_nom"></div>
-        <div class="form-group" id="register-specialty-field" hidden><label for="register-specialty">Spécialité principale</label><select id="register-specialty" name="profile_specialty"></select></div>
+        <div class="form-group" id="register-specialty-field" hidden>
+          <label for="register-specialty">Spécialité principale</label><select id="register-specialty" name="profile_specialty"></select>
+          <div class="form-group" hidden>
+            <label for="register-other">Nom exact de votre spécialité médicale</label>
+            <input id="register-other" name="other" maxlength="80" minlength="2" placeholder="Ex. Médecine du sommeil" disabled>
+            <small>Ce nom sera visible dans l’annuaire. Indiquez uniquement la spécialité.</small>
+          </div>
+        </div>
         <div class="form-group"><label data-t="auth_ville">Ville</label><input name="profile_ville"></div>
       </div>
       <div class="legal-acceptance">
@@ -531,12 +538,17 @@
   </section>
   <div id="page-medecin" class="page">
 
-    <section class="card" aria-labelledby="doctor-specialty-title">
+    <section class="card" id="doctor-directory-profile" aria-labelledby="doctor-specialty-title" hidden>
       <div class="card-body">
         <h2 id="doctor-specialty-title">Mon profil dans l’annuaire</h2>
         <p>Les patients peuvent filtrer les rendez-vous selon la spécialité déclarée sur votre profil.</p>
         <form id="doctor-specialty-form" class="calendar-stack">
           <div class="form-group"><label for="doctor-specialty">Spécialité principale</label><select id="doctor-specialty" name="specialty" required></select></div>
+          <div class="form-group" hidden>
+            <label for="doctor-other">Nom exact de votre spécialité médicale</label>
+            <input id="doctor-other" name="other" maxlength="80" minlength="2" placeholder="Ex. Médecine du sommeil" disabled>
+            <small>Ce nom sera visible dans l’annuaire. Indiquez uniquement la spécialité.</small>
+          </div>
           <div><button class="btn btn-outline" type="submit">Enregistrer ma spécialité</button></div>
           <p id="doctor-specialty-status" role="status"></p>
         </form>

@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
       (kind.value === 'labo' || !specialty.value || entry.specialty === specialty.value));
     doctor.replaceChildren(new Option(matches.length ? 'Sélectionner un professionnel' : 'Aucun professionnel disponible', ''));
     for (const entry of providerGeo.list(matches)) {
-      const label = [providerGeo.label(entry), specialtyLabel(entry.specialty, currentLang)].filter(Boolean).join(' · ');
+      const label = [providerGeo.label(entry), entry.other || specialtyLabel(entry.specialty, currentLang)].filter(Boolean).join(' · ');
       doctor.add(new Option(label, entry.id));
     }
     if (matches.some(entry => entry.id === selected)) doctor.value = selected;

@@ -543,6 +543,41 @@
       </div>
     </section>
 
+    <details class="card account-security" id="clinical-review" hidden>
+      <summary>Aide clinique · Maroc</summary>
+      <div class="card-body calendar-stack">
+        <h3 id="clinical-specialty"></h3>
+        <p>Décrivez le cas en français, sans nom ni coordonnées. L’analyse se fait sur cet appareil. Les pistes sont à valider par le médecin.</p>
+        <form id="clinical-form" class="calendar-stack" autocomplete="off">
+          <div class="form-group">
+            <label for="clinical-description">Symptômes, durée, évolution et contexte</label>
+            <textarea id="clinical-description" name="description" maxlength="2000" required rows="4" spellcheck="false" placeholder="Ex. Mal de gorge depuis deux jours, douleur modérée…"></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="clinical-age">Âge en années révolues</label>
+              <input id="clinical-age" name="age" type="number" min="0" max="120" required>
+            </div>
+            <div class="form-group">
+              <label for="clinical-alert">Signes d’alerte après examen</label>
+              <select id="clinical-alert" name="alert" required>
+                <option value="">À évaluer</option>
+                <option value="yes">Présents ou suspectés</option>
+                <option value="no">Écartés après examen</option>
+              </select>
+            </div>
+          </div>
+          <label><input type="checkbox" name="reviewed"> J’ai vérifié les allergies, les traitements, les interactions, les contre-indications et les situations particulières (grossesse, allaitement, insuffisance rénale ou hépatique).</label>
+          <div>
+            <button type="submit" class="btn btn-primary">Afficher les pistes</button>
+            <button type="reset" class="btn btn-outline">Nouveau cas</button>
+          </div>
+        </form>
+        <div id="clinical-results" class="calendar-stack" role="status"></div>
+        <a href="/recherche-medicale.html">Recherche médicale approfondie</a>
+      </div>
+    </details>
+
     <!-- Sélecteur de spécialité -->
     <div class="card">
       <div class="card-header">
@@ -1173,6 +1208,7 @@
 <script src="js/employment.js"></script>
 <script src="js/role-home.js"></script>
 <script src="js/doctor-specialty.js"></script>
+<script src="js/clinical-review.js"></script>
 <script src="js/provider-location.js"></script>
 <script src="js/lab-services.js"></script>
 

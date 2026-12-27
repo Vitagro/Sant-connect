@@ -14,6 +14,7 @@ async function listen(t, server) {
 test('sign-up creates a linked account, acts on database errors and denies anonymous private requests', async t => {
   let accountActive = true;
   let currentRole = 'medecin';
+  let shared = false;
   let lastProfile;
   let user;
   let failLookup = false;
@@ -47,12 +48,23 @@ test('sign-up creates a linked account, acts on database errors and denies anony
     }
     if (table === 'appointment_slots' && req.method === 'GET') {
       assert.equal(url.searchParams.get('doctor_id'), 'eq.' + user.id);
+      if (url.searchParams.get('select').startsWith('patient_id,')) {
+        assert.equal(url.searchParams.get('status'), 'eq.booked');
+        assert.equal(url.searchParams.get('patient.is_active'), 'eq.true');
+        return res.end(JSON.stringify(url.searchParams.get('id').endsWith('01') ? [{ patient_id:'patient-test' }] : []));
+      }
       if (url.searchParams.has('patient_id')) {
         assert.equal(url.searchParams.get('patient_id'), 'eq.patient-test');
         assert.equal(url.searchParams.get('status'), 'eq.booked');
         return res.end('[]');
       }
       return res.end(JSON.stringify([{ id:'slot', status:'booked', patient:{ nom:'Test', prenom:'Adil' } }]));
+    }
+    if (table === 'patient_private_profiles' && req.method === 'GET') {
+      assert.equal(url.searchParams.get('select'), 'birth_date');
+      assert.equal(url.searchParams.get('patient_id'), 'eq.patient-test');
+      assert.equal(url.searchParams.get('share_birth_date'), 'eq.true');
+      return res.end(JSON.stringify(shared ? [{ birth_date:'2000-01-01' }] : []));
     }
     if (req.method === 'DELETE' && table === 'medecins') {
       cleanup++;
@@ -158,6 +170,11 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   const schedule = await fetch(base + '/api/appointments/schedule?day=2026-11-27', { headers });
   assert.equal(schedule.status, 200);
   assert.equal((await schedule.json())[0].patient_name, 'Adil Test');
+  const birthUrl = base + '/api/appointments/consultation/00000000-0000-4000-8000-000000000001/birth-date';
+  assert.deepEqual(await (await fetch(birthUrl, { headers })).json(), { birthDate:null });
+  shared = true;
+  assert.deepEqual(await (await fetch(birthUrl, { headers })).json(), { birthDate:'2000-01-01' });
+  assert.equal((await fetch(birthUrl.replace('001/', '002/'), { headers })).status, 404);
   const mismatched = await fetch(base + '/api/care/prescriptions', {
     method:'POST', headers: { ...headers, 'Content-Type': 'application/json' },
     body: JSON.stringify({ patientCode:'00000000-0000-4000-8000-000000000001',
@@ -184,6 +201,7 @@ test('sign-up creates a linked account, acts on database errors and denies anony
     Authorization: 'Bearer ' + jwt.sign({ sub: user.id, role }, process.env.JWT_SECRET),
   });
   const patientHeaders = sessionHeaders('patient');
+  assert.equal((await fetch(birthUrl, { headers:patientHeaders })).status, 403);
   assert.equal((await fetch(profileUrl, { headers:patientHeaders })).status, 403);
   assert.equal((await updateSpecialty('Médecine du sport', patientHeaders)).status, 403);
   assert.equal(lastProfile.titre, custom.other);

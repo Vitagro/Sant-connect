@@ -474,7 +474,31 @@ function clearSignature() {
 }
 
 // ── VALIDATION ────────────────────────────────────────────────
+function validateClinicalDraft() {
+  const confirm = document.getElementById('confirm-diagnosis');
+  const diagnosis = document.getElementById('diag-main');
+  const notes = document.getElementById('diag-notes');
+  if ((diagnosis.value.trim() || notes.value.trim() || document.getElementById('prescription-symptoms').value.trim()) &&
+      (!confirm.checked || !diagnosis.value.trim())) {
+    showToast(interfaceLanguage.text('Vérifiez et confirmez le diagnostic et les notes cliniques.'), true);
+    document.getElementById('doctor-prescription').open = true;
+    (diagnosis.value.trim() ? confirm : diagnosis).focus();
+    return false;
+  }
+  for (const row of document.querySelectorAll('#drug-tbody tr[data-proposal]')) {
+    if (!row.querySelector('.sel-drug').value) continue;
+    const missing = Array.from(row.querySelectorAll('.sel-dosage, .sel-freq, .sel-duree')).find(field => !field.value);
+    if (!missing) continue;
+    document.getElementById('doctor-prescription').open = true;
+    showToast(interfaceLanguage.text('Précisez la posologie, la fréquence et la durée du traitement.'), true);
+    missing.focus();
+    return false;
+  }
+  return true;
+}
+
 function validateMedecin() {
+  if (!validateClinicalDraft()) return false;
   if (!validatePrescriptionSpecialty()) return false;
   let ok = true;
   const required = ['med-nom','med-prenom','med-cabinet','med-ville','med-tel','pat-nom-m','pat-prenom-m','pat-dob-m','diag-main'];

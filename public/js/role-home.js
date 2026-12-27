@@ -23,6 +23,7 @@
   };
   const targets = {
     configuration: ['doctor-configuration', 20],
+    packs: ['/offres.html#abonnements', 21],
     calendar: ['appointment-calendar', 2],
     care: ['care-flow', 3],
     insurance: ['/canevas-assurance.html?depot=1', 4],
@@ -64,7 +65,9 @@
     title.textContent = w[0];
     refresh.textContent = w[1];
     status.textContent = partial ? w[16] : '';
-    list.replaceChildren(...[...layouts[role], 'research', 'security'].map(key => {
+    const actions = [...layouts[role], 'research', 'security'];
+    if (['medecin', 'pharmacie', 'labo'].includes(role)) actions.push('packs');
+    list.replaceChildren(...actions.map(key => {
       const [base, label] = targets[key];
       const destination = key === 'insurance' && role === 'rh' ? 'employment-panel' : base;
       const link = destination.startsWith('/');
@@ -77,7 +80,8 @@
         control.addEventListener('click', () => jump(destination));
       }
       const title = document.createElement('strong');
-      title.textContent = key === 'configuration' ? interfaceLanguage.text('Configuration du compte') : w[label];
+      title.textContent = key === 'packs' ? interfaceLanguage.text('Abonnements professionnels')
+        : key === 'configuration' ? interfaceLanguage.text('Configuration du compte') : w[label];
       control.append(title);
       const indicators = (labels[key] || []).filter(([metric]) => Number.isInteger(counts[metric]));
       if (indicators.length) {

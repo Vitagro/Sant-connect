@@ -10,6 +10,8 @@
 <script defer src="/js/site-locales.js"></script>
 <script defer src="/js/localization.js"></script>
 <script defer src="/js/page-language.js"></script>
+<script defer src="/js/subscription-checkout.js"></script>
+<meta name="referrer" content="no-referrer">
 </head>
 <body>
   <header><div class="wrap"><a href="/" aria-label="Accueil SantéConnect"><img src="/icon-192.png" alt="" width="36" height="36"> SantéConnect</a></div></header>
@@ -22,9 +24,11 @@
     </section>
     <section id="abonnements" aria-labelledby="pack-title">
       <h2 id="pack-title">Abonnements professionnels</h2>
+      <p id="payment-status" role="status"></p>
       <p>Au mois ou à l’année, sur devis. Choisissez votre métier et précisez le nombre de sites et de comptes.</p>
+      <p>Paiement unique en euros pour la période du devis. Le renouvellement se fait sur demande.</p>
       <div class="offers professional-packs">
-        <article>
+        <article data-pack="medecin">
           <h2>Médecin · Cabinet</h2>
           <ul>
             <li>Agenda, consultations et suivi des patients</li>
@@ -33,7 +37,7 @@
           </ul>
           <a class="button" href="mailto:contact@vita-agro.com?subject=Sant%C3%A9Connect%20-%20Cabinet">Demander un devis pour mon cabinet</a>
         </article>
-        <article>
+        <article data-pack="pharmacie">
           <h2>Pharmacien · Officine</h2>
           <ul>
             <li>Réception des demandes de préparation</li>
@@ -42,7 +46,7 @@
           </ul>
           <a class="button" href="mailto:contact@vita-agro.com?subject=Sant%C3%A9Connect%20-%20Officine">Demander un devis pour ma pharmacie</a>
         </article>
-        <article>
+        <article data-pack="labo">
           <h2>Laboratoire d’analyses</h2>
           <ul>
             <li>Catalogue des analyses et spécialités</li>

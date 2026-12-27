@@ -99,6 +99,11 @@ const interfaceLanguage = (() => {
 })();
 
 const MOROCCAN_LABELS = {
+  'Payer avec PayPal':'خلّص بـ PayPal', 'Reprendre le paiement':'كمّل الخلاص',
+  'Se connecter pour payer':'دخل للحساب باش تخلص', 'Paiement confirmé.':'تأكد الخلاص.',
+  'Paiement en ligne momentanément indisponible.':'الخلاص عبر الإنترنت ما متوفرش دابا.',
+  'Un mois':'شهر واحد', 'Un an':'عام واحد', 'Créer le devis':'وجد عرض الثمن',
+  'Montant total en euros':'المبلغ الكامل بالأورو',
   '+ Ajouter un symptôme':'+ زيد عَرَض', 'Symptôme supplémentaire':'عَرَض آخر',
   'Retirer':'حيد', 'Vérifiez la date de naissance.':'تأكد من تاريخ الازدياد.',
   'Saisissez la date de naissance si elle n’a pas été partagée.':'دخل تاريخ الازدياد إلا ما تشاركش معاك.',

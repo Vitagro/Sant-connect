@@ -67,6 +67,7 @@ app.use('/api/', rateLimit({ windowMs: 15*60*1000, max: 100, standardHeaders: tr
 app.use('/api/auth/', rateLimit({ windowMs: 15*60*1000, max: 5, skipSuccessfulRequests: true }));
 app.use('/api/paiements/', rateLimit({ windowMs: 60*60*1000, max: 10 }));
 app.use('/api/appointments', appointments);
+app.use('/api/subscriptions', require('../lib/subscriptions'));
 app.use('/api/care', careFlow);
 app.use('/api/employment', employment);
 app.use('/api/insurance-delivery', insuranceDelivery);

@@ -11,6 +11,9 @@ h2 { margin: 0; font-size: 1.3rem; line-height: 1.3; }
 .offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .professional-packs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 20px 36px; }
 .professional-packs article { border-top: 4px solid #05685d; gap: 14px; }
+.checkout { display:grid; gap:10px; width:100%; }
+.checkout .button { border:0; cursor:pointer; font:inherit; }
+.checkout .button:disabled { opacity:.65; cursor:wait; }
 @media (max-width: 850px) { .professional-packs { grid-template-columns: 1fr; } }
 article { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(16px, 3vw, 25px); background: white; border: 1px solid #cbdde3; border-radius: 12px; }
 article p { margin-block: 10px; }

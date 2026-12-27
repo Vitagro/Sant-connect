@@ -257,6 +257,14 @@ function renderUsersTable(users) {
         }
       });
       actions.append(authorization);
+      if (user.is_active && user.role !== 'assurance') {
+        const quote = document.createElement('button');
+        quote.type = 'button';
+        quote.className = 'btn-sm';
+        quote.textContent = 'Abonnement';
+        quote.addEventListener('click', () => openSubscriptionQuote(user));
+        actions.append(quote);
+      }
     }
   }
   document.getElementById('users-table').replaceChildren(table);

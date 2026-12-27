@@ -99,6 +99,14 @@ const interfaceLanguage = (() => {
 })();
 
 const MOROCCAN_LABELS = {
+  '+ Ajouter un symptôme':'+ زيد عَرَض', 'Symptôme supplémentaire':'عَرَض آخر',
+  'Retirer':'حيد', 'Vérifiez la date de naissance.':'تأكد من تاريخ الازدياد.',
+  'Saisissez la date de naissance si elle n’a pas été partagée.':'دخل تاريخ الازدياد إلا ما تشاركش معاك.',
+  'Je confirme le diagnostic et les notes cliniques.':'كنأكد التشخيص والملاحظات الطبية.',
+  'Confirmer et ajouter à l’ordonnance':'أكد وزيد للوصفة',
+  'Abonnements professionnels':'اشتراكات المهنيين',
+  'Médecin · Cabinet':'طبيب · كابيني', 'Pharmacien · Officine':'صيدلي · صيدلية',
+  'Laboratoire d’analyses':'مختبر التحاليل',
   'Mes patients':'المرضى ديالي', 'Patients du jour':'مرضى اليوم', 'Patient':'المريض',
   'Choisir un patient':'اختار المريض', 'Date des rendez-vous':'تاريخ المواعيد',
   'Actualiser':'حدّث', 'Configuration du compte':'إعدادات الحساب',

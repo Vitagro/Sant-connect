@@ -329,12 +329,14 @@ document.addEventListener('DOMContentLoaded', () => {
     catch { status.textContent = 'Sélectionnez le code pour le copier.'; }
   });
   document.getElementById('care-open-publish').addEventListener('click', () => {
+    if (!validateClinicalDraft()) return;
     panel.open = true;
     panel.scrollIntoView({ block: 'start' });
     document.getElementById('care-patient-key').focus();
   });
   publish.addEventListener('submit', async event => {
     event.preventDefault();
+    if (!validateClinicalDraft()) return;
     if (!validatePrescriptionSpecialty()) return;
     const original = collectOrdoData();
     const medications = original.medicaments || [];

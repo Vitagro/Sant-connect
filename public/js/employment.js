@@ -174,6 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const values = await api('/private-profile');
       if (currentUser !== user || !profile.parentElement.open) return;
       profile.elements.birthDate.value = values.birth_date || '';
+      profile.elements.shareBirthDate.checked = values.share_birth_date === true;
       profile.elements.history.value = values.medical_history || '';
       profile.elements.spouse.value = values.spouse_covered == null ? '' : values.spouse_covered ? 'yes' : 'no';
       profile.elements.children.value = values.children_covered ?? '';
@@ -184,7 +185,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const submit = profile.querySelector('button');
     submit.disabled = true;
     try {
-      await api('/private-profile', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(profile))) });
+      const values = Object.fromEntries(new FormData(profile));
+      values.shareBirthDate = profile.elements.shareBirthDate.checked;
+      await api('/private-profile', { method: 'POST', body: JSON.stringify(values) });
       status.textContent = 'Profil privé enregistré.';
     } catch (error) { status.textContent = error.message; }
     finally { submit.disabled = false; }

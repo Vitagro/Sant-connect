@@ -235,6 +235,8 @@
           <div class="form-group">
             <label for="clinical-symptom">Symptôme principal</label>
             <select id="clinical-symptom" name="symptom"></select>
+            <div id="clinical-additional" class="calendar-stack"></div>
+            <div><button type="button" id="clinical-add" class="btn btn-outline">+ Ajouter un symptôme</button></div>
           </div>
           <div class="form-group">
             <label for="clinical-description">Autres symptômes, durée et évolution</label>
@@ -242,8 +244,11 @@
           </div>
           <div class="form-grid">
             <div class="form-group">
+              <label for="clinical-birth">Date de naissance</label>
+              <input id="clinical-birth" type="date" min="1900-01-01" required>
               <label for="clinical-age">Âge en années révolues</label>
-              <input id="clinical-age" name="age" type="number" min="0" max="120" required>
+              <input id="clinical-age" name="age" type="number" readonly>
+              <small id="birth-status" role="status"></small>
             </div>
             <div class="form-group">
               <label for="clinical-alert">Signes d’alerte après examen</label>
@@ -275,7 +280,7 @@
         <div class="form-grid">
           <div class="form-group"><label><span data-t="pat_nom">Nom</span> <span class="req">*</span></label><input type="text" id="pat-nom-m"><span class="error-msg">Obligatoire</span></div>
           <div class="form-group"><label><span data-t="pat_prenom">Prénom</span> <span class="req">*</span></label><input type="text" id="pat-prenom-m"><span class="error-msg">Obligatoire</span></div>
-          <div class="form-group"><label><span data-t="pat_dob">Date de naissance</span> <span class="req">*</span></label><input type="date" id="pat-dob-m"><span class="error-msg">Obligatoire</span></div>
+          <div class="form-group"><label><span data-t="pat_dob">Date de naissance</span> <span class="req">*</span></label><input type="date" id="pat-dob-m" min="1900-01-01"><span class="error-msg">Obligatoire</span></div>
           <div class="form-group"><label data-t="pat_cin">N° CIN / Assurance</label><input type="text" id="pat-cin-m" placeholder="AB123456"></div>
           <div class="form-group"><label><span data-t="pat_tel">Téléphone</span> <span class="req">*</span></label><input type="tel" id="pat-tel-m" placeholder="0661 23 45 67" oninput="document.getElementById('wa-patient-tel').value=this.value"><div class="hint">📱 Notification WhatsApp</div><span class="error-msg">Obligatoire</span></div>
           <div class="form-group"><label data-t="pat_sexe">Sexe</label><select id="pat-sexe-m"><option value="">—</option><option value="M" data-t="pat_sexe_m">Masculin</option><option value="F" data-t="pat_sexe_f">Féminin</option></select></div>
@@ -299,8 +304,11 @@
           <div><button type="button" class="btn btn-outline" id="consultation-review">Ouvrir dans l’aide clinique</button></div>
           <p id="consultation-status" role="status"></p>
         </div>
-        <div class="form-group" style="margin-bottom:12px"><label><span data-t="diag_label">Diagnostic principal</span> <span class="req">*</span></label><input type="text" id="diag-main" data-t-ph="diag_placeholder"><span class="error-msg">Obligatoire</span></div>
+        <p>Le brouillon reprend les symptômes et la fiche correspondante. Confirmez ou corrigez le diagnostic après examen.</p>
+        <div class="form-group" style="margin-bottom:12px"><label for="diag-main"><span data-t="diag_label">Diagnostic principal</span> <span class="req">*</span></label><input type="text" id="diag-main" data-t-ph="diag_placeholder"><span class="error-msg">Obligatoire</span></div>
         <div class="form-group"><label data-t="diag_notes">Notes cliniques</label><textarea id="diag-notes" placeholder="Observations, contexte clinique, résultats précédents..."></textarea></div>
+        <label><input type="checkbox" id="confirm-diagnosis"> Je confirme le diagnostic et les notes cliniques.</label>
+        <p>Les notes cliniques sont transmises au patient avec l’ordonnance.</p>
       </div>
     </div>
 
@@ -308,6 +316,10 @@
     <div class="card">
       <div class="card-header"><div class="card-header-icon">💊</div><div><h2 data-t="drugs_title">Prescription médicamenteuse</h2><p data-t="drugs_sub">Sélectionnez médicament et conditions d'utilisation</p></div></div>
       <div class="card-body">
+        <div id="drug-proposal" class="calendar-stack" hidden>
+          <strong id="proposed-drug"></strong>
+          <button type="button" class="btn btn-outline" id="accept-drug">Confirmer et ajouter à l’ordonnance</button>
+        </div>
         <div class="drug-table-wrap">
           <table class="drug-table">
             <thead><tr>
@@ -710,6 +722,7 @@
           <p>Ces renseignements restent dans votre compte et ne sont pas transmis aux RH.</p>
           <form id="employment-private-profile" class="calendar-stack">
             <label>Date de naissance<input name="birthDate" type="date" min="1900-01-01"></label>
+            <label><input type="checkbox" name="shareBirthDate"> Autoriser les médecins de mes rendez-vous à consulter ma date de naissance pour calculer mon âge.</label>
             <label>Antécédents médicaux<textarea name="history" maxlength="3000" rows="3"></textarea></label>
             <label>Conjoint couvert<select name="spouse"><option value="">Non renseigné</option><option value="yes">Oui</option><option value="no">Non</option></select></label>
             <label>Nombre d’enfants couverts<input name="children" type="number" min="0" max="20" step="1"></label>

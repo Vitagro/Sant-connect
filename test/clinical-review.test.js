@@ -1,6 +1,17 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { evaluate, symptoms } = require('../public/js/clinical-review');
+const { completedYears } = require('../public/js/doctor-consultation');
+
+test('Age uses completed years on the local calendar and rejects invalid dates', () => {
+  assert.equal(completedYears('2008-12-28', '2026-12-27'), 17);
+  assert.equal(completedYears('2008-12-28', '2026-12-28'), 18);
+  assert.equal(completedYears('2026-12-27', '2026-12-27'), 0);
+  assert.equal(completedYears('2004-02-29', '2025-02-28'), 20);
+  for (const date of ['2026-12-28', '2026-02-29', '', '1900-01-01']) {
+    assert.equal(completedYears(date, '2026-12-27'), null);
+  }
+});
 
 const adult = { specialty: 'orl', age: 35, description: 'Mal de gorge', alert: 'no', reviewed: true };
 

@@ -120,7 +120,7 @@ const clinicalReview = (() => {
     }
     const [item] = reported;
     if (reported.length !== 1 || !available(specialty).includes(item) || Boolean(item.child) !== (age < 18)) {
-      return { message: 'Aucune fiche unique pour ce contexte. Utilisez la recherche médicale avec des mots-clés anonymisés.' };
+      return { unmatched: true, message: 'Aucune fiche unique pour ce contexte. Utilisez la recherche médicale avec des mots-clés anonymisés.' };
     }
     const canDiscuss = reviewed === true && !/grossesse|enceinte|allait|allergie|insuffisance|contre indication|nourrisson|nouveau ne|bebe|enfant|adolescent|mineur/.test(text)
       && !item.drug?.avoid.test(text);
@@ -143,9 +143,81 @@ if (typeof document !== 'undefined') {
   const other = document.getElementById('clinical-other');
   const notes = document.getElementById('prescription-symptoms');
   const status = document.getElementById('consultation-status');
+  const additional = document.getElementById('clinical-additional');
+  const add = document.getElementById('clinical-add');
+  const diagnosis = document.getElementById('diag-main');
+  const clinicalNotes = document.getElementById('diag-notes');
+  const confirm = document.getElementById('confirm-diagnosis');
+  const proposal = document.getElementById('drug-proposal');
+  const accept = document.getElementById('accept-drug');
+  let proposedDrug;
   let profile;
 
+  function invalidateDraft() {
+    confirm.checked = false;
+    proposal.hidden = true;
+    proposedDrug = undefined;
+    for (const field of [notes, diagnosis, clinicalNotes]) {
+      if (field.dataset.generated === field.value) field.value = '';
+      delete field.dataset.generated;
+    }
+    for (const row of document.querySelectorAll('#drug-tbody tr[data-proposal]')) {
+      for (const field of row.querySelectorAll('input,select')) field.value = '';
+      delete row.dataset.proposal;
+    }
+  }
+
+  function fillDraft(field, value) {
+    if (!field.value || field.dataset.generated === field.value) {
+      field.value = value;
+      field.dataset.generated = value;
+    }
+  }
+
+  function refreshSymptoms() {
+    const values = [...new Set([...form.querySelectorAll('select[data-symptom]')].map(field => field.value)
+      .filter(value => value && value !== 'autre'))];
+    const extra = form.elements.description.value.trim();
+    return { values, extra, description: [...values, extra].filter(Boolean).join(' · ') };
+  }
+
+  function updateCase() {
+    invalidateDraft();
+    form.elements.alert.value = '';
+    form.elements.reviewed.checked = false;
+    showOptions();
+  }
+  add.addEventListener('click', () => {
+    const row = document.createElement('div');
+    row.className = 'symptom-row';
+    const select = document.createElement('select');
+    for (const option of form.elements.symptom.options) {
+      const label = option.value === 'autre' ? 'Autre · Décrire le symptôme' : option.value || 'Choisir un symptôme';
+      select.add(new Option(label, option.value));
+    }
+    select.dataset.symptom = '';
+    select.value = '';
+    select.setAttribute('aria-label', 'Symptôme supplémentaire');
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn btn-outline';
+    remove.textContent = 'Retirer';
+    remove.addEventListener('click', () => {
+      row.remove();
+      add.disabled = false;
+      updateCase();
+    });
+    row.append(select, remove);
+    additional.append(row);
+    add.disabled = additional.children.length >= 9;
+    select.focus();
+    updateCase();
+  });
+
   function updateChoice() {
+    additional.replaceChildren();
+    add.disabled = false;
+    invalidateDraft();
     const specialty = choice.value;
     const custom = specialty === 'autre';
     other.parentElement.hidden = !custom;
@@ -159,6 +231,7 @@ if (typeof document !== 'undefined') {
     label.textContent = custom ? other.value || 'Consultation hors catalogue' : specialtyLabel(specialty);
     const options = clinicalReview.symptoms(specialty);
     const picker = form.elements.symptom;
+    picker.dataset.symptom = '';
     picker.replaceChildren(new Option('Choisir un symptôme', ''));
     for (const symptom of options) picker.add(new Option(symptom, symptom));
     for (const symptom of ['Douleur thoracique', 'Essoufflement', 'Malaise', 'Fièvre', 'Toux', 'Douleur abdominale']) {
@@ -209,10 +282,13 @@ if (typeof document !== 'undefined') {
     form.elements.alert.value = '';
     form.elements.reviewed.checked = false;
     other.setCustomValidity('');
-    showOptions();
+    updateCase();
   });
   window.addEventListener('pagehide', () => form.reset());
   form.addEventListener('reset', () => {
+    additional.replaceChildren();
+    add.disabled = false;
+    invalidateDraft();
     results.replaceChildren();
     notes.value = '';
     status.textContent = '';
@@ -220,9 +296,9 @@ if (typeof document !== 'undefined') {
   document.getElementById('consultation-review').addEventListener('click', () => {
     if (currentUser?.role !== 'medecin') return;
     const description = notes.value.trim();
-    if (form.elements.description.value.trim() || form.elements.symptom.value) {
+    if (refreshSymptoms().description) {
       panel.open = true;
-      if (form.elements.description.value.trim() !== description) {
+      if (notes.dataset.generated !== description) {
         status.textContent = 'Un cas est déjà ouvert. Terminez-le avant de commencer un nouveau cas.';
       }
       panel.scrollIntoView({ block: 'start' });
@@ -243,10 +319,10 @@ if (typeof document !== 'undefined') {
     form.elements.description.focus({ preventScroll: true });
   });
   form.addEventListener('input', event => {
+    if (event.target.id === 'clinical-birth') return;
     results.replaceChildren();
-    if (event.target === form.elements.description || event.target === form.elements.age || event.target === form.elements.symptom) {
-      form.elements.alert.value = '';
-    }
+    if (event.target === form.elements.description || event.target === form.elements.age || event.target.matches('[data-symptom]')) return updateCase();
+    invalidateDraft();
     if (event.target !== form.elements.reviewed) form.elements.reviewed.checked = false;
     showOptions();
   });
@@ -254,15 +330,19 @@ if (typeof document !== 'undefined') {
   function showOptions() {
     if (currentUser?.role !== 'medecin' || panel.hidden) return;
     const specialty = choice.value;
-    const symptom = form.elements.symptom.value;
-    const extra = form.elements.description.value.trim();
-    const description = [symptom === 'autre' ? '' : symptom, extra].join(' ').trim();
+    const { values, extra, description } = refreshSymptoms();
     if (!description && form.elements.alert.value !== 'yes') return;
     results.replaceChildren();
+    const summary = [...values.map(interfaceLanguage.text), extra].filter(Boolean).join(' · ');
+    fillDraft(notes, summary);
+    fillDraft(clinicalNotes, summary);
     const item = clinicalReview.evaluate({
       specialty, description, age: form.elements.age.valueAsNumber,
       alert: form.elements.alert.value, reviewed: form.elements.reviewed.checked,
     });
+    if (values.length > 1 && (!item.message || item.unmatched)) {
+      return append('strong', 'Plusieurs symptômes à évaluer ensemble. Confirmez le diagnostic manuellement.');
+    }
     if (item.message) return append('strong', item.message);
     if (extra && currentLang !== 'fr') {
       return append('strong', 'Les notes libres nécessitent une évaluation médicale. Pour l’analyse automatique, utilisez le menu des symptômes.');
@@ -271,9 +351,13 @@ if (typeof document !== 'undefined') {
       return append('strong', 'Indiquez le nom exact de votre spécialité.');
     }
     append('h3', item.title);
+    fillDraft(diagnosis, interfaceLanguage.text(item.title));
     append('p', item.care);
     append('a', 'Consulter la référence clinique · NHS', 'https://www.nhs.uk/' + item.source + '/');
     if (item.drug) {
+      proposedDrug = item.drug.name;
+      proposal.hidden = [...document.querySelectorAll('.sel-drug')].some(field => field.value === proposedDrug);
+      document.getElementById('proposed-drug').textContent = proposedDrug;
       append('strong', interfaceLanguage.text('Option à discuter après confirmation de l’indication ·') + ' ' + interfaceLanguage.text(item.drug.name));
       append('p', item.drug.check);
       append('a', 'Fiche marocaine · Medicament.ma', 'https://medicament.ma/medicament/' + item.drug.reference + '/');
@@ -282,4 +366,28 @@ if (typeof document !== 'undefined') {
       append('p', 'Seules les mesures non médicamenteuses sont affichées pour ce contexte.');
     }
   }
+  for (const field of [diagnosis, clinicalNotes, notes]) {
+    field.addEventListener('input', () => {
+      delete field.dataset.generated;
+      confirm.checked = false;
+    });
+  }
+  accept.addEventListener('click', () => {
+    if (!proposedDrug || currentUser?.role !== 'medecin' || proposal.hidden) return;
+    const rows = [...document.querySelectorAll('#drug-tbody tr')];
+    if (rows.some(row => row.querySelector('.sel-drug').value === proposedDrug)) return;
+    let row = rows.find(row => [...row.querySelectorAll('input,select')].every(field => !field.value));
+    if (!row) {
+      addDrugRow();
+      row = document.querySelector('#drug-tbody tr:last-child');
+    }
+    const field = row.querySelector('.sel-drug');
+    if (!Array.from(field.options).some(option => option.value === proposedDrug)) {
+      field.add(new Option(proposedDrug, proposedDrug));
+    }
+    field.value = proposedDrug;
+    row.dataset.proposal = '';
+    proposal.hidden = true;
+    row.querySelector('.sel-dosage').focus();
+  });
 }

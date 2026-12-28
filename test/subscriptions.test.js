@@ -10,6 +10,7 @@ test('Professional checkout verifies the server quote, merchant capture and acco
   const order = { id:'PAYPALTESTORDER', status:'PAYER_ACTION_REQUIRED',
     links:[{ rel:'payer-action', href:'https://www.paypal.com/checkoutnow?token=PAYPALTESTORDER' }] };
   let captures = 0;
+  const trials = new Set();
   const realFetch = global.fetch;
   t.after(() => { global.fetch = realFetch; });
   Object.assign(process.env, { SUPABASE_URL:'https://database.invalid', SUPABASE_SERVICE_KEY:'test-only', JWT_SECRET:'test-only' });
@@ -19,6 +20,16 @@ test('Professional checkout verifies the server quote, merchant capture and acco
     if (url.hostname === 'database.invalid') {
       const table = url.pathname.split('/').at(-1);
       if (table === 'users') return reply([{ role:'medecin', session_version:0 }]);
+      if (table === 'professional_trials') {
+        if (options.method === 'POST') {
+          const entry = JSON.parse(options.body);
+          assert.equal(entry.role, 'medecin');
+          if (trials.has(entry.user_id)) return Response.json({code:'23505'}, {status:409});
+          trials.add(entry.user_id);
+          return new Response(null, {status:201});
+        }
+        return reply(trials.has(url.searchParams.get('user_id').slice(3)) ? [{completed_at:'2026-12-28'}] : []);
+      }
       assert.equal(table, 'professional_subscriptions');
       const params = url.searchParams;
       if (params.has('user_id') && params.get('user_id') !== 'eq.' + user) return reply([]);
@@ -52,6 +63,17 @@ test('Professional checkout verifies the server quote, merchant capture and acco
     body:JSON.stringify({quoteId:quote.id, token, cents:1}),
   });
   assert.equal((await post('/checkout')).status, 503);
+  const trial = (body, id = user) => realFetch('http://127.0.0.1:' + server.address().port + '/trial', {
+    method:body ? 'POST' : 'GET',
+    headers:{Authorization:'Bearer ' + signToken({id, role:'medecin'}), 'Content-Type':'application/json'},
+    body:body && JSON.stringify(body),
+  });
+  assert.equal((await trial({role:'labo'})).status, 400);
+  assert.equal((await (await trial()).json()).used, false);
+  assert.equal((await trial({})).status, 201);
+  assert.equal((await trial({})).status, 409);
+  assert.equal((await (await trial()).json()).used, true);
+  assert.equal((await (await trial(null, randomUUID())).json()).used, false);
   Object.assign(process.env, { PAYPAL_MODE:'live', PAYPAL_CLIENT_ID:'test', PAYPAL_CLIENT_SECRET:'test' });
   assert.equal((await post('/checkout', randomUUID())).status, 409);
   assert.equal((await post('/quotes')).status, 403);

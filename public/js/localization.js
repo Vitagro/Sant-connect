@@ -99,6 +99,9 @@ const interfaceLanguage = (() => {
 })();
 
 const MOROCCAN_LABELS = {
+  'Mes abonnements':'الاشتراكات ديالي', 'Demander ce pack':'طلب هاد الباقة',
+  'Essai gratuit · 0 MAD':'تجربة مجانية · 0 درهم', 'MAD / mois':'درهم فالشهر',
+  'Essai terminé.':'سالات التجربة.', 'Se connecter pour voir mes offres':'دخل لحسابك باش تشوف العروض ديالك',
   'Payer avec PayPal':'خلّص بـ PayPal', 'Reprendre le paiement':'كمّل الخلاص',
   'Se connecter pour payer':'دخل للحساب باش تخلص', 'Paiement confirmé.':'تأكد الخلاص.',
   'Paiement en ligne momentanément indisponible.':'الخلاص عبر الإنترنت ما متوفرش دابا.',

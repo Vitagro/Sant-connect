@@ -80,7 +80,7 @@
         control.addEventListener('click', () => jump(destination));
       }
       const title = document.createElement('strong');
-      title.textContent = key === 'packs' ? interfaceLanguage.text('Abonnements professionnels')
+      title.textContent = key === 'packs' ? interfaceLanguage.text('Mes abonnements')
         : key === 'configuration' ? interfaceLanguage.text('Configuration du compte') : w[label];
       control.append(title);
       const indicators = (labels[key] || []).filter(([metric]) => Number.isInteger(counts[metric]));

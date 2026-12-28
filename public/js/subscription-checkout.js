@@ -1,6 +1,38 @@
 (() => {
   const status = document.getElementById('payment-status');
-  const packs = document.querySelectorAll('[data-pack]');
+  const profiles = {
+    medecin: {
+      label: 'Médecin · Cabinet', prices: [149, 299, 499],
+      features: [
+        ['Agenda et rendez-vous', 'Dossiers et consultations', 'Ordonnances électroniques'],
+        ['Équipe du cabinet', 'Demandes d’analyses', 'Suivi des dossiers d’assurance'],
+        ['Gestion des lits et services', 'Caisse et rapports du centre', 'Mode hors ligne'],
+      ],
+      trial: ['Nadia Exemple demande une consultation mardi à 10 h 30.', 'Confirmer le créneau fictif', 'Créneau réservé dans la simulation.'],
+    },
+    pharmacie: {
+      label: 'Pharmacien · Officine', prices: [99, 199, 349],
+      features: [
+        ['Demandes de préparation', 'Confirmation des disponibilités', 'Montant communiqué au patient'],
+        ['Propositions de remplacement', 'Validation par le médecin', 'Pièces d’assurance'],
+        ['Stock et alertes de rupture', 'Sorties liées aux visites', 'Encaissements hors ligne'],
+      ],
+      trial: ['Une demande fictive porte sur le produit Démo A. Deux unités sont disponibles.', 'Confirmer la disponibilité', 'Disponibilité confirmée dans la simulation.'],
+    },
+    labo: {
+      label: 'Laboratoire d’analyses', prices: [199, 399, 699],
+      features: [
+        ['Catalogue des analyses', 'Demandes des patients', 'Accueil sans rendez-vous'],
+        ['Agenda des prélèvements', 'Créneaux et reports', 'Pièces d’assurance'],
+        ['Coordination avec les centres', 'Suivi des demandes par équipe', 'Accompagnement au déploiement'],
+      ],
+      trial: ['Nadia Exemple demande un prélèvement jeudi à 9 h.', 'Valider le prélèvement fictif', 'Rendez-vous confirmé dans la simulation.'],
+    },
+  };
+  const login = document.getElementById('login-offers');
+  const trial = document.getElementById('try');
+  const result = document.getElementById('trial-result');
+  const block = document.getElementById('personal-quote');
   const params = new URLSearchParams(location.search);
   const returned = params.get('payment') === 'return';
   const token = params.get('token');
@@ -18,20 +50,18 @@
       body: body && JSON.stringify(body),
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Vérifiez votre connexion et votre devis.');
+    if (!response.ok) {
+      const error = new Error(data.error || 'Service momentanément indisponible.');
+      error.status = response.status;
+      throw error;
+    }
     return data;
   }
   function render() {
     if (!account) return;
-    const { quote, enabled, role } = account;
-    const pack = document.querySelector('[data-pack="' + role + '"]');
-    if (!pack) return;
-    const block = pack.querySelector('.checkout');
-    block.replaceChildren();
-    if (!quote) {
-      block.textContent = 'Demandez un devis pour payer votre abonnement en ligne.';
-      return;
-    }
+    const { quote, enabled } = account;
+    block.hidden = !quote;
+    if (!quote) return;
     const price = new Intl.NumberFormat(interfaceLanguage.locale, { style:'currency', currency:'EUR' }).format(quote.cents / 100);
     const duration = interfaceLanguage.text(quote.months === 1 ? 'Un mois' : 'Un an');
     const total = document.createElement('strong');
@@ -71,23 +101,90 @@
     } catch (error) { status.textContent = error.message; }
     finally { busy = false; render(); }
   }
-  for (const pack of packs) {
-    const block = document.createElement('div');
-    block.className = 'checkout';
-    pack.querySelector('a').before(block);
-    if (!session) {
-      const login = document.createElement('a');
-      login.href = '/?market=MA';
-      login.textContent = 'Se connecter pour payer';
-      block.append(login);
+  function display(profile) {
+    login.hidden = true;
+    document.getElementById('profile-offers').hidden = false;
+    document.getElementById('profession').textContent = profile.label;
+    const grid = document.querySelector('.professional-packs');
+    ['Essentiel', 'Pro', 'Premium'].forEach((name, index) => {
+      const card = document.createElement('article');
+      const heading = document.createElement('h2');
+      heading.textContent = name;
+      const price = document.createElement('p');
+      price.className = 'price';
+      price.textContent = profile.prices[index] + ' ';
+      const period = document.createElement('span');
+      period.textContent = 'MAD / mois';
+      price.append(period);
+      const items = document.createElement('ul');
+      for (const item of profile.features[index]) {
+        const li = document.createElement('li');
+        li.textContent = item;
+        items.append(li);
+      }
+      if (index) {
+        const inherited = document.createElement('li');
+        inherited.textContent = index === 1 ? 'Tout le pack Essentiel' : 'Tout le pack Pro';
+        items.prepend(inherited);
+      }
+      const link = document.createElement('a');
+      link.className = 'button';
+      link.textContent = 'Demander ce pack';
+      const subject = 'SantéConnect · ' + profile.label + ' · ' + name;
+      const body = 'Je souhaite recevoir une proposition pour le pack ' + name + ' (' + price.textContent + ').';
+      link.href = 'mailto:contact@vita-agro.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      card.append(heading, price, items, link);
+      grid.append(card);
+    });
+    const [scenario, action, outcome] = profile.trial;
+    document.getElementById('scenario').textContent = scenario;
+    trial.textContent = action;
+    function complete() {
+      trial.hidden = true;
+      result.textContent = outcome;
+      const ended = document.createElement('strong');
+      ended.textContent = 'Essai terminé.';
+      result.append(' ', ended);
     }
+    trial.onclick = async () => {
+      trial.disabled = true;
+      try {
+        await api('/trial', {});
+        complete();
+      } catch (error) {
+        if (error.status === 409) complete();
+        else result.textContent = error.message;
+      } finally { trial.disabled = false; }
+    };
+    api('/trial').then(({used}) => {
+      if (used) complete();
+      else trial.hidden = false;
+    }).catch(error => { result.textContent = error.message; });
   }
   window.addEventListener('santeconnect-localized', render);
-  if (!session) return;
+  window.addEventListener('storage', event => { if (event.key === 'sc_token') location.reload(); });
+  if (!session) {
+    document.getElementById('institutional').hidden = false;
+    return;
+  }
+  login.hidden = true;
   api('').then(data => {
+    if (!Object.hasOwn(profiles, data.role)) return;
     account = data;
+    display(profiles[data.role]);
     render();
     if (returned && token) void pay(true);
     if (params.get('payment') === 'cancel') status.textContent = 'Paiement interrompu. Vous pouvez reprendre votre devis.';
-  }).catch(error => { status.textContent = error.message; });
+  }).catch(error => {
+    if (error.status === 403) {
+      status.textContent = 'Votre profil ne nécessite pas d’abonnement professionnel.';
+      const home = document.createElement('a');
+      home.href = '/';
+      home.textContent = 'Retour à mon espace';
+      status.after(home);
+      return;
+    }
+    login.hidden = false;
+    status.textContent = error.message;
+  });
 })();

@@ -74,6 +74,12 @@ test('sign-up creates a linked account, acts on database errors and denies anony
     let text = '';
     for await (const chunk of req) text += chunk;
     const record = JSON.parse(text || '{}');
+    if (table === 'admin_remove_account' && req.method === 'POST') {
+      assert.equal(record.p_actor, user.id);
+      assert.equal(record.p_target, 'd0213c0f-2ffa-4551-b114-8b0698121234');
+      assert.equal(record.p_username, 'test-account');
+      return res.end(JSON.stringify('removed'));
+    }
     if (table === 'medecins' && req.method === 'GET') {
       return res.end(JSON.stringify([lastProfile]));
     }
@@ -227,8 +233,15 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   assert.ok((await patientMenu.json()).questions.some(question => question.id === 'patient-sleep'));
   assert.equal((await fetch(base + '/api/evidence?topic=diabetes&mode=standard', { headers: patientHeaders })).status, 400);
   const adminHeaders = sessionHeaders('super_admin');
+  const removal = (headers, target = user.id) => fetch(base + '/api/admin/users/' + target, {
+    method: 'DELETE', headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'test-account' }),
+  });
+  assert.equal((await removal(patientHeaders)).status, 403);
   assert.equal((await fetch(base + '/api/admin/users', { headers: adminHeaders })).status, 401);
   currentRole = 'super_admin';
+  assert.equal((await removal(adminHeaders)).status, 403);
+  assert.equal((await removal(adminHeaders, 'd0213c0f-2ffa-4551-b114-8b0698121234')).status, 204);
   assert.equal((await fetch(base + '/api/admin/users', { headers: adminHeaders })).status, 200);
   accountActive = false;
   assert.equal((await fetch(base + '/api/admin/users', { headers: adminHeaders })).status, 401);

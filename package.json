@@ -7,7 +7,8 @@
     "test": "node --test test/*.test.js",
     "start": "node api/server.js",
     "dev": "nodemon api/server.js",
-    "build": "echo 'Static build ready'",
+    "build": "npm run build:centres",
+    "build:centres": "tsc -p centres && esbuild centres/api.ts --platform=node --format=cjs --outfile=lib/centres.js && esbuild centres/client.ts --bundle --format=iife --target=es2022 --outfile=public/js/centre.js",
     "android:add": "npx cap add android",
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android",
@@ -45,7 +46,13 @@
     "xss-clean": "^0.1.4"
   },
   "devDependencies": {
-    "nodemon": "^3.0.2"
+    "@electric-sql/pglite": "^0.3.14",
+    "@types/express": "^4.17.25",
+    "@types/jsonwebtoken": "^9.0.10",
+    "esbuild": "^0.25.12",
+    "fake-indexeddb": "^6.2.9",
+    "nodemon": "^3.0.2",
+    "typescript": "^5.9.3"
   },
   "engines": {
     "node": ">=22.13.0"

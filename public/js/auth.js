@@ -118,6 +118,10 @@ async function handleLogin(e) {
 }
 
 function onAuthSuccess() {
+  if (sessionStorage.getItem('sc-centre-link')) {
+    location.replace('/centre.html');
+    return;
+  }
   hideAuthOverlay();
   document.getElementById('guest-root').classList.add('hidden');
   document.getElementById('app-root').classList.remove('hidden');
@@ -159,6 +163,8 @@ function onAuthSuccess() {
 }
 
 function logout() {
+  localStorage.removeItem('sc-centre-index');
+  sessionStorage.removeItem('sc-centre-link');
   setAuthToken(null);
   currentUser = null;
   location.reload();

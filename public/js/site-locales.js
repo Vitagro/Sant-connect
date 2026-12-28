@@ -89,6 +89,7 @@ const SITE_INTERFACE_LABELS = {
   evidence_link: ['Medical research','Investigación médica','Investigação médica','Ricerca medica','Medizinische Recherche']
 };
 const PAGE_LABELS = {
+  centre: ['Health centre','Centro de salud','Centro de saúde','Centro sanitario','Gesundheitszentrum','المركز الصحي'],
   'canevas-assurance': ['Insurance claim form','Formulario de reembolso','Formulário de reembolso','Modulo di rimborso','Erstattungsformular','نموذج ملف التأمين'],
   conditions: ['Terms of use','Condiciones de uso','Condições de utilização','Condizioni d’uso','Nutzungsbedingungen','شروط الاستخدام'],
   confidentialite: ['Privacy and data rights','Privacidad y derechos','Privacidade e direitos','Privacy e diritti','Datenschutz und Rechte','الخصوصية والحقوق'],

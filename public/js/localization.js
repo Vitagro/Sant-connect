@@ -99,6 +99,8 @@ const interfaceLanguage = (() => {
 })();
 
 const MOROCCAN_LABELS = {
+  'Supprimer':'مسح', 'Compte protégé':'حساب محمي', 'Compte supprimé.':'تم مسح الحساب.',
+  'Suppression définitive du compte. Les accès seront révoqués et les dossiers de soins conservés. Saisissez l’identifiant pour confirmer.':'الحساب غادي يتمسح نهائيا. الدخول غادي يتحبس والملفات الطبية غادي تبقى. كتب اسم المستخدم باش تأكد.',
   'Mes abonnements':'الاشتراكات ديالي', 'Demander ce pack':'طلب هاد الباقة',
   'Essai gratuit · 0 MAD':'تجربة مجانية · 0 درهم', 'MAD / mois':'درهم فالشهر',
   'Essai terminé.':'سالات التجربة.', 'Se connecter pour voir mes offres':'دخل لحسابك باش تشوف العروض ديالك',

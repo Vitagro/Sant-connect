@@ -219,6 +219,28 @@ async function updatePermission(role, key, value) {
   }
 }
 
+async function removeAccount(user, button) {
+  const warning = interfaceLanguage.text('Suppression définitive du compte. Les accès seront révoqués et les dossiers de soins conservés. Saisissez l’identifiant pour confirmer.');
+  const username = window.prompt(warning + '\n\n' + user.username);
+  if (username === null) return;
+  if (username !== user.username) {
+    showToast(interfaceLanguage.text('Identifiant incorrect. Aucune suppression effectuée.'), true);
+    return;
+  }
+  button.disabled = true;
+  try {
+    await apiAuthFetch('/admin/users/' + user.id, {
+      method: 'DELETE', body: JSON.stringify({ username }),
+    });
+    button.closest('tr').remove();
+    showToast(interfaceLanguage.text('Compte supprimé.'));
+  } catch (err) {
+    showToast(interfaceLanguage.text(err.message), true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function renderUsersTable(users) {
   const table = document.createElement('table');
   table.className = 'stock-table';
@@ -235,12 +257,16 @@ function renderUsersTable(users) {
     for (const value of [user.username, user.email || '—', user.role, user.is_active ? '✅' : '❌']) {
       row.insertCell().textContent = value;
     }
+    const actions = row.insertCell();
+    if (user.role === 'super_admin') {
+      actions.textContent = 'Compte protégé';
+      continue;
+    }
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'btn-sm';
     toggle.textContent = user.is_active ? t('admin_deactivate') : t('admin_activate');
     toggle.addEventListener('click', () => toggleUserActive(user.id, !user.is_active));
-    const actions = row.insertCell();
     actions.append(toggle);
     if (['medecin', 'pharmacie', 'labo', 'assurance'].includes(user.role)) {
       const authorization = document.createElement('button');
@@ -272,6 +298,12 @@ function renderUsersTable(users) {
         actions.append(quote);
       }
     }
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn-sm btn-sm-reject';
+    remove.textContent = 'Supprimer';
+    remove.addEventListener('click', () => removeAccount(user, remove));
+    actions.append(remove);
   }
   document.getElementById('users-table').replaceChildren(table);
 }

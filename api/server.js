@@ -133,13 +133,13 @@ function excludeTeamAccounts(req, res, next) {
 
 // ── LISTS ─────────────────────────────────────────────────────
 app.get('/api/pharmacies', requireAuth, excludeTeamAccounts, requireDatabase, async (req, res) => {
-  const { data, error } = await supabase.from('pharmacies').select('*').order('nom');
+  const { data, error } = await supabase.from('pharmacies').select('*').is('archived_at', null).order('nom');
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 });
 
 app.get('/api/laboratoires', requireAuth, excludeTeamAccounts, requireDatabase, async (req, res) => {
-  const { data, error } = await supabase.from('laboratoires').select('*').order('nom');
+  const { data, error } = await supabase.from('laboratoires').select('*').is('archived_at', null).order('nom');
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 });
@@ -396,11 +396,32 @@ app.put('/api/admin/permissions/:role', requireAuth, requireRole('super_admin'),
 
 // ── ADMIN: USER LIST (Super Admin) ────────────────────────────
 app.get('/api/admin/users', requireAuth, requireRole('super_admin'), requireDatabase, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
   const { data, error } = await supabase.from('users')
     .select('id, username, email, role, nom, prenom, telephone, is_active, care_authorized, created_at')
+    .is('deleted_at', null)
     .order('created_at', { ascending: false });
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
+});
+
+app.delete('/api/admin/users/:id', requireAuth, requireRole('super_admin'), requireDatabase, async (req, res) => {
+  const { id } = req.params;
+  const { username } = req.body || {};
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id) ||
+      typeof username !== 'string' || !username || Object.keys(req.body).length !== 1) {
+    return res.status(400).json({ error: 'Confirmez l’identifiant du compte.' });
+  }
+  if (id.toLowerCase() === req.user.sub) return res.sendStatus(403);
+  const { data, error } = await supabase.rpc('admin_remove_account', {
+    p_actor: req.user.sub, p_target: id, p_username: username,
+  });
+  if (error) return res.status(503).json({ error: 'Suppression momentanément indisponible.' });
+  if (data === 'removed') return res.sendStatus(204);
+  if (data === 'forbidden') return res.status(403).json({ error: 'Compte super administrateur protégé.' });
+  if (data === 'missing') return res.status(404).json({ error: 'Compte introuvable.' });
+  if (data === 'team') return res.status(409).json({ error: 'Supprimez d’abord les comptes de l’équipe rattachée à ce médecin.' });
+  return res.status(409).json({ error: 'Identifiant incorrect. Vérifiez le compte sélectionné.' });
 });
 
 app.put('/api/admin/users/:id', requireAuth, requireRole('super_admin'), requireDatabase, async (req, res) => {
@@ -416,8 +437,10 @@ app.put('/api/admin/users/:id', requireAuth, requireRole('super_admin'), require
   if (typeof is_active === 'boolean') updates.is_active = is_active;
 
   const { data, error } = await supabase.from('users').update(updates).eq('id', req.params.id)
-    .select('id, username, email, role, is_active, care_authorized').single();
+    .is('deleted_at', null).neq('role', 'super_admin')
+    .select('id, username, email, role, is_active, care_authorized').maybeSingle();
   if (error) return res.status(500).json({ error: error.message });
+  if (!data) return res.status(404).json({ error: 'Compte introuvable.' });
   res.json(data);
 });
 

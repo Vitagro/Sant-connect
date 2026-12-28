@@ -35,6 +35,9 @@ Les anciens parcours restent accessibles. Les nouveaux dossiers sont propres au 
 
 ## Limites et fonctionnement
 
+- Les professionnels doivent disposer de l’autorisation de soins SantéConnect. Pour les assistants et infirmiers, elle dépend du médecin référent. Le gestionnaire du centre accède au journal. Les assistants et laboratoires voient les références des consultations, les pharmacies voient aussi l’ordonnance.
+- Pour une téléconsultation, le numéro de téléphone doit correspondre au dossier et le compte patient doit être compatible avec le rattachement antérieur. Le médecin vérifie l’identité avant la première association. Un numéro partagé ne suffit pas à établir l’identité.
+
 - Chaque message de synchronisation porte un identifiant unique. Le serveur sérialise les écritures par centre, contrôle la version et conserve les refus métier. Une interruption réseau laisse la file locale intacte. La reprise automatique nécessite la page ouverte et le coffre déverrouillé. Les corrections et les ajustements sont conservés dans le journal protégé par déclencheur. Un administrateur PostgreSQL reste capable de modifier le schéma.
 - Le coffre est chiffré avec AES-GCM et une clé dérivée de la phrase secrète. Les identifiants de centre, le rôle et l’empreinte de session servent à retrouver le coffre. La déconnexion verrouille l’accès et conserve les opérations chiffrées. Une phrase perdue ou une suppression des données du navigateur rend les opérations locales irrécupérables. La révocation distante est vérifiée à la reconnexion.
 - Les comptes de centre sont distincts des dossiers historiques. Le gestionnaire initie les invitations et le super administrateur valide la publication. Les liens de suivi expirent après six mois, exigent le compte patient d’origine et affichent la version courante de la consultation. Les ordonnances sont saisies par le médecin. Aucun diagnostic automatique ni signature électronique qualifiée.

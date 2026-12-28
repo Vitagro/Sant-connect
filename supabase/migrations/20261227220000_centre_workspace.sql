@@ -68,6 +68,12 @@ declare
 begin
  select * into u from public.users where id=a and is_active;
  if not found then return '{"error":"Accès refusé"}'; end if;
+ if u.role in ('medecin','pharmacie','labo') and not u.care_authorized then
+   return '{"error":"Autorisation de soins requise. Contactez l’administrateur."}';
+ end if;
+ if u.role in ('assistant','infirmier') and not exists(
+   select 1 from public.users where id=u.team_owner_id and role='medecin' and is_active and care_authorized
+ ) then return '{"error":"Autorisation de soins requise."}'; end if;
  if action='list' then
    return jsonb_build_object('role',u.role,'actor',a,'centres',coalesce((
     select jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'city',s.city,'currency',s.currency,'permission',m.permission))
@@ -77,7 +83,7 @@ begin
     from public.sc_checks k join public.sc_centres s on s.id=k.centre
     join public.sc_checks h on h.centre=s.id and h.subject=s.id and h.state='approved'
     left join public.sc_members m on m.centre=s.id and m.actor=k.subject and m.active
-    left join public.users p on p.id=m.actor and p.is_active and p.role='medecin'
+    left join public.users p on p.id=m.actor and p.is_active and p.role='medecin' and p.care_authorized
     where k.state='approved' and (k.subject=s.id or p.id is not null)
    ),'[]'),'requests',coalesce((
     select jsonb_agg(jsonb_build_object('centre',v.centre,'id',v.id,'body',v.body,'version',v.version,'name',s.name))
@@ -102,7 +108,7 @@ begin
  if action='request' and u.role='patient' then
    subject_id := (d->>'doctor')::uuid;
    if not exists(select 1 from public.sc_checks k join public.sc_members m on m.centre=k.centre and m.actor=k.subject and m.active
-     join public.users p on p.id=m.actor and p.role='medecin' and p.is_active
+     join public.users p on p.id=m.actor and p.role='medecin' and p.is_active and p.care_authorized
      where k.centre=c and k.subject=subject_id and k.state='approved')
      or not exists(select 1 from public.sc_checks where centre=c and subject=c and state='approved')
    then return '{"error":"Médecin indisponible"}'; end if;
@@ -120,7 +126,10 @@ begin
     (perm='care' and u.role not in ('medecin','assistant','infirmier','pharmacie','labo')) then return '{"error":"Accès refusé"}'; end if;
  if action='snapshot' then
    return jsonb_build_object('centre',c,'actor',a,'role',u.role,'permission',perm,'currency',site.currency,
-   'records',coalesce((select jsonb_agg(to_jsonb(v) order by created_at desc) from public.sc_records v
+   'records',coalesce((select jsonb_agg(case
+     when v.kind='visit' and u.role='pharmacie' then to_jsonb(v)||jsonb_build_object('body',jsonb_build_object('prescription',v.body->>'prescription'))
+     when v.kind='visit' and u.role in ('assistant','labo') then to_jsonb(v)||'{"body":{}}'::jsonb
+     else to_jsonb(v) end order by created_at desc) from public.sc_records v
      where v.centre=c and (v.kind<>'tele' or v.actor=a) and (v.kind not in ('receipt','invoice') or perm='manager' or v.actor=a)),'[]'),
    'members',coalesce((select jsonb_agg(jsonb_build_object('actor',m.actor,'role',p.role,'name',p.username))
      from public.sc_members m join public.users p on p.id=m.actor where m.centre=c and m.active),'[]'),
@@ -130,7 +139,7 @@ begin
      and (perm='manager' or (l.kind='follow' and exists(select 1 from public.sc_records v where v.centre=c and v.id=l.target and v.actor=a)))),'[]'));
  end if;
  if action='invite' and perm='manager' then
-   select id into subject_id from public.users where lower(username)=lower(d->>'username') and is_active and role in ('medecin','infirmier','assistant','pharmacie','labo');
+   select id into subject_id from public.users where username=d->>'username' and is_active and role in ('medecin','infirmier','assistant','pharmacie','labo');
    if subject_id is null or exists(select 1 from public.sc_members where centre=c and actor=subject_id and active) then return '{"error":"Compte indisponible"}'; end if;
    if d->>'permission'='manager' and (u.role<>'super_admin' or not exists(select 1 from public.users where id=subject_id and role='medecin')) then return '{"error":"Accès refusé"}'; end if;
    update public.sc_grants set revoked=true where centre=c and subject=subject_id and kind='invite';
@@ -194,9 +203,13 @@ begin
  elsif action='visit' and u.role='medecin' then
    if not exists(select 1 from public.sc_records where centre=c and id=ref and kind='patient') then failure:='Patient absent';
    elsif details ? 'tele' then
-     select patient_user into patient_id from public.sc_records where centre=c and kind='tele' and id=(details->>'tele')::uuid and actor=a and body->>'status'='accepted';
+     select t.patient_user into patient_id from public.sc_records t
+       join public.sc_records p on p.centre=t.centre and p.id=ref and p.kind='patient'
+       where t.centre=c and t.kind='tele' and t.id=(details->>'tele')::uuid and t.actor=a and t.body->>'status'='accepted'
+       and t.body->>'phone'=p.body->>'phone' and (p.patient_user is null or p.patient_user=t.patient_user);
      if patient_id is null then failure:='Téléconsultation non validée';
      else
+       update public.sc_records set patient_user=patient_id where centre=c and id=ref and patient_user is null;
        update public.sc_records set body=body||jsonb_build_object('status','closed','visit',rid),version=version+1 where centre=c and id=(details->>'tele')::uuid;
      end if;
    end if;

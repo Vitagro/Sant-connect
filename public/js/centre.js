@@ -566,7 +566,9 @@
       );
     if (old) field(f, "reason", "Motif de correction");
     else if (online) {
-      const requests = rows("tele").filter((t) => t.body.status === "accepted");
+      const requests = rows("tele").filter(
+        (t) => t.body.status === "accepted" && t.body.phone === patient.body.phone
+      );
       if (requests.length)
         select(
           f,
@@ -625,7 +627,8 @@
             card,
             date(v.created_at) + " \xB7 Consultation cl\xF4tur\xE9e \xB7 v" + v.version
           );
-          clinicalReport(visit, v.body);
+          if (s.role === "pharmacie") node("p", String(v.body.prescription), visit);
+          else if (!["assistant", "labo"].includes(s.role)) clinicalReport(visit, v.body);
           if (s.role === "medecin" && s.actor === v.actor) {
             visitForm(section(visit, "Corriger avec historique"), patient, v);
             if (online && v.body.tele)

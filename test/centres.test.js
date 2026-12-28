@@ -97,6 +97,9 @@ test("Centre · accès, corrections, caisse, stocks, lits, annuaire et suivi", a
   await call("doctor", "accept", { token: invite.token });
   await call("doctor", "accept", { token: invite.token }, 403);
   await call("doctor", "snapshot", { centre: other }, 403);
+  await db.query("update users set care_authorized=false where id=$1",[ids.doctor]);
+  await call("doctor", "snapshot", { centre }, 403);
+  await db.query("update users set care_authorized=true where id=$1",[ids.doctor]);
   const manager = await call("admin", "invite", {
     centre: other,
     username: "other",
@@ -266,6 +269,9 @@ test("Centre · accès, corrections, caisse, stocks, lits, annuaire et suivi", a
     { ...visit, tele: request.id },
     { parent: patient.id },
   );
+  const unrelated=change("patient",{name:"B",number:"B2",phone:"0600000001"});
+  await call("doctor","sync",unrelated);
+  await call("doctor","sync",{...remote,op:randomUUID(),id:randomUUID(),parent:unrelated.id},409);
   await call("doctor", "sync", remote);
   const link = await call("doctor", "issue", { centre, id: remote.id });
   await call("patient", "follow", { token: link.token + "X" }, 403);

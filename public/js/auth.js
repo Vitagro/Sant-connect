@@ -241,6 +241,69 @@ async function removeAccount(user, button) {
   }
 }
 
+function editAccount(user, users) {
+  const dialog = document.getElementById('account-editor');
+  const form = document.getElementById('account-edit-form');
+  const fields = form.elements;
+  const error = document.getElementById('edit-error');
+  const submit = form.querySelector('[type=submit]');
+  const cancel = document.getElementById('edit-cancel');
+  const roles = ['patient','medecin','pharmacie','labo','assurance','rh','assistant','infirmier'];
+  const protectedRole = user.role === 'super_admin';
+  form.reset();
+  error.textContent = '';
+  document.getElementById('edit-account-name').textContent = user.username;
+  for (const key of ['username','email','nom','prenom','telephone']) fields[key].value = user[key] || '';
+  fields.role.replaceChildren(...(protectedRole ? ['super_admin'] : roles).map(role =>
+    new Option(t('role_' + (role === 'super_admin' ? 'superadmin' : role)), role)));
+  fields.role.value = user.role;
+  fields.role.disabled = protectedRole;
+  const doctors = users.filter(item => item.role === 'medecin' && item.is_active && item.id !== user.id);
+  fields.team_owner_id.replaceChildren(new Option(interfaceLanguage.text('Sélectionnez un médecin actif.'), ''),
+    ...doctors.map(item => new Option([item.prenom, item.nom, item.username].filter(Boolean).join(' · '), item.id)));
+  fields.team_owner_id.value = user.team_owner_id || '';
+  function adjust() {
+    const role = fields.role.value;
+    const team = ['assistant','infirmier'].includes(role);
+    const changed = role !== user.role;
+    const site = changed && ['medecin','pharmacie','labo','assurance'].includes(role);
+    fields.email.required = EMAIL_REQUIRED_ROLES.has(role);
+    fields.nom.required = fields.prenom.required = role === 'medecin';
+    document.getElementById('edit-owner-group').hidden = !team;
+    fields.team_owner_id.required = team;
+    document.getElementById('edit-site-group').hidden = !site;
+    fields.establishment.required = site;
+    document.getElementById('edit-role-note').hidden = !changed && (!team || fields.team_owner_id.value === user.team_owner_id);
+  }
+  fields.role.onchange = fields.team_owner_id.onchange = adjust;
+  adjust();
+  cancel.onclick = () => dialog.close();
+  dialog.oncancel = event => { if (submit.disabled) event.preventDefault(); };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const payload = { version:user.session_version, role:fields.role.value };
+    for (const key of ['username','email','nom','prenom','telephone']) payload[key] = fields[key].value.trim() || null;
+    if (fields.team_owner_id.required) payload.team_owner_id = fields.team_owner_id.value;
+    if (fields.establishment.required) payload.establishment = fields.establishment.value.trim();
+    if (payload.role !== user.role && !window.confirm(interfaceLanguage.text('Confirmer le changement de rôle ?'))) return;
+    submit.disabled = cancel.disabled = true;
+    error.textContent = '';
+    try {
+      await apiAuthFetch('/admin/users/' + user.id, { method:'PUT', body:JSON.stringify(payload) });
+      dialog.close();
+      if (user.id === currentUser.id) return logout();
+      document.getElementById('subscription-quote').hidden = true;
+      await loadSuperAdminPanel();
+      showToast(interfaceLanguage.text('Compte modifié.'));
+    } catch (err) {
+      error.textContent = err.message;
+    } finally {
+      submit.disabled = cancel.disabled = false;
+    }
+  };
+  dialog.showModal();
+}
+
 function renderUsersTable(users) {
   const table = document.createElement('table');
   table.className = 'stock-table';
@@ -258,8 +321,14 @@ function renderUsersTable(users) {
       row.insertCell().textContent = value;
     }
     const actions = row.insertCell();
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'btn-sm';
+    edit.textContent = 'Modifier';
+    edit.addEventListener('click', () => editAccount(user, users));
+    actions.append(edit);
     if (user.role === 'super_admin') {
-      actions.textContent = 'Compte protégé';
+      actions.append(' ', document.createTextNode('Compte protégé'));
       continue;
     }
     const toggle = document.createElement('button');

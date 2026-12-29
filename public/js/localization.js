@@ -99,6 +99,10 @@ const interfaceLanguage = (() => {
 })();
 
 const MOROCCAN_LABELS = {
+  'Modifier':'بدّل', 'Modifier le compte':'بدّل معلومات الحساب', 'Médecin référent':'الطبيب المسؤول',
+  'Compte modifié.':'تبدلات معلومات الحساب.', 'Confirmer le changement de rôle ?':'واش كتأكد تغيير الدور؟',
+  'La modification déconnectera ce compte de tous les appareils.':'من بعد التسجيل، غادي يتسد هاد الحساب فكل الأجهزة.',
+  'Le changement de rôle retire les habilitations et les accès aux centres. Vérifiez les nouveaux droits après enregistrement.':'تغيير الدور كيحيد الصلاحيات والدخول للمراكز. تأكد من الصلاحيات الجديدة من بعد التسجيل.',
   'Supprimer':'مسح', 'Compte protégé':'حساب محمي', 'Compte supprimé.':'تم مسح الحساب.',
   'Suppression définitive du compte. Les accès seront révoqués et les dossiers de soins conservés. Saisissez l’identifiant pour confirmer.':'الحساب غادي يتمسح نهائيا. الدخول غادي يتحبس والملفات الطبية غادي تبقى. كتب اسم المستخدم باش تأكد.',
   'Mes abonnements':'الاشتراكات ديالي', 'Demander ce pack':'طلب هاد الباقة',

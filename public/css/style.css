@@ -288,6 +288,14 @@ canvas#sigCanvas{width:100%;height:100px;border:1.5px dashed var(--border-strong
 .btn-sm-reject:hover{background:var(--danger);color:#fff}
 /* STOCK */
 .stock-table{width:100%;border-collapse:collapse}
+#account-editor{width:min(580px,94vw);max-height:90dvh;border:0;border-radius:16px;padding:24px;color:inherit;background:var(--surface);box-shadow:var(--shadow-lg)}
+#account-editor::backdrop{background:rgba(0,30,45,.58)}
+#account-editor [hidden]{display:none}
+#account-editor p{margin:12px 0;font-size:14px;overflow-wrap:anywhere}
+#account-editor .edit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#account-editor .edit-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#account-editor #edit-error{color:var(--danger)}
+@media(max-width:520px){#account-editor{padding:16px}#account-editor .edit-fields{grid-template-columns:1fr}}
 .stock-table th{background:var(--surface-3);padding:8px 11px;font-size:11px;font-weight:600;color:var(--text-2);text-align:left;border-bottom:2px solid var(--border)}
 .stock-table td{padding:7px 11px;font-size:12px;border-bottom:1px solid var(--border)}
 .stock-level{display:flex;align-items:center;gap:7px}

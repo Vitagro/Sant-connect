@@ -7,6 +7,7 @@ const helmet   = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path     = require('path');
 const crypto   = require('crypto');
+const Joi      = require('joi');
 const { supabase } = require('../lib/supabase');
 const { serveDocumentAsset } = require('../lib/document-assets');
 const { evidenceHandler } = require('../lib/evidence');
@@ -398,7 +399,7 @@ app.put('/api/admin/permissions/:role', requireAuth, requireRole('super_admin'),
 app.get('/api/admin/users', requireAuth, requireRole('super_admin'), requireDatabase, async (req, res) => {
   res.set('Cache-Control', 'private, no-store');
   const { data, error } = await supabase.from('users')
-    .select('id, username, email, role, nom, prenom, telephone, is_active, care_authorized, created_at')
+    .select('id, username, email, role, nom, prenom, telephone, is_active, care_authorized, created_at, team_owner_id, session_version')
     .is('deleted_at', null)
     .order('created_at', { ascending: false });
   if (error) return res.status(500).json({ error: error.message });
@@ -424,17 +425,50 @@ app.delete('/api/admin/users/:id', requireAuth, requireRole('super_admin'), requ
   return res.status(409).json({ error: 'Identifiant incorrect. Vérifiez le compte sélectionné.' });
 });
 
+const accountEdit = Joi.object({
+  username: Joi.string().trim().max(255).pattern(/^[^\u0000-\u001f\u007f]+$/),
+  email: Joi.string().trim().email({ tlds: { allow: false } }).max(254).allow(null),
+  nom: Joi.string().trim().max(80).allow(null),
+  prenom: Joi.string().trim().max(80).allow(null),
+  telephone: Joi.string().trim().max(32).pattern(/^\+?[0-9 ()-]{6,32}$/).allow(null),
+  role: Joi.string().valid(...PUBLIC_ROLES, 'assistant', 'infirmier', 'super_admin'),
+  team_owner_id: Joi.string().guid().allow(null),
+  establishment: Joi.string().trim().max(160),
+  version: Joi.number().integer().min(0),
+}).or('username','email','nom','prenom','telephone','role','team_owner_id');
+const editErrors = {
+  forbidden: 'Rôle super administrateur protégé.',
+  missing: 'Compte introuvable.',
+  stale: 'Ce compte a changé. Actualisez la liste avant de réessayer.',
+  duplicate: 'Ce nom d’utilisateur est déjà pris.',
+  email: 'Une adresse email est obligatoire pour ce rôle.',
+  name: 'Le nom et le prénom du médecin sont obligatoires.',
+  staff_name: 'Utilisez un identifiant d’équipe en minuscules de 3 à 32 caractères.',
+  owner: 'Sélectionnez un médecin actif.',
+  invitation: 'Le membre doit d’abord accepter son invitation.',
+  team: 'Ce médecin a encore des membres dans son équipe.',
+  pending: 'Terminez les rendez-vous, demandes ou abonnements en cours avant de changer le rôle.',
+  establishment: 'Indiquez le nom de l’établissement.',
+};
 app.put('/api/admin/users/:id', requireAuth, requireRole('super_admin'), requireDatabase, async (req, res) => {
-  const { role, is_active, care_authorized } = req.body;
-  const updates = {};
-  if (role && PUBLIC_ROLES.includes(role)) {
-    updates.role = role;
-    updates.care_authorized = false;
-    if (role !== 'rh') updates.employer_id = null;
-  } else if (typeof care_authorized === 'boolean') {
-    updates.care_authorized = care_authorized;
+  if (Joi.string().guid().validate(req.params.id).error) return res.sendStatus(400);
+  const { is_active, care_authorized } = req.body || {};
+  if (is_active === undefined && care_authorized === undefined) {
+    const { value, error } = accountEdit.validate(req.body, {convert:false});
+    if (error || !value) return res.status(400).json({ error: 'Vérifiez les informations du compte.' });
+    if (value.username?.toLowerCase() === SUPERADMIN_USERNAME.trim().toLowerCase() && req.user.sub !== req.params.id)
+      return res.status(409).json({ error: editErrors.duplicate });
+    const result = await supabase.rpc('admin_edit_account', {
+      p_actor: req.user.sub, p_target: req.params.id, p_data: value,
+    });
+    if (result.data === 'saved' && !result.error) return res.json({saved:true});
+    if (result.error || !Object.hasOwn(editErrors, result.data))
+      return res.status(503).json({error:'Modification momentanément indisponible.'});
+    const code = result.data === 'forbidden' ? 403 : result.data === 'missing' ? 404 : 409;
+    return res.status(code).json({error:editErrors[result.data]});
   }
-  if (typeof is_active === 'boolean') updates.is_active = is_active;
+  const updates = req.body;
+  if (Object.keys(updates).length !== 1 || typeof (is_active ?? care_authorized) !== 'boolean') return res.sendStatus(400);
 
   const { data, error } = await supabase.from('users').update(updates).eq('id', req.params.id)
     .is('deleted_at', null).neq('role', 'super_admin')

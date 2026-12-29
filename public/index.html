@@ -1249,6 +1249,29 @@
       <div class="card-header"><div class="card-header-icon">👥</div><div><h2 data-t="admin_users_title">Utilisateurs</h2><p data-t="admin_users_sub">Comptes enregistrés sur la plateforme</p></div></div>
       <div class="card-body">
         <div id="users-table" style="overflow-x:auto"></div>
+        <dialog id="account-editor" aria-labelledby="edit-title">
+          <form id="account-edit-form">
+            <h2 id="edit-title">Modifier le compte</h2>
+            <p id="edit-account-name" data-no-i18n></p>
+            <div class="edit-fields">
+              <div class="form-group"><label for="edit-username" data-t="auth_username">Identifiant</label><input id="edit-username" name="username" required maxlength="255"></div>
+              <div class="form-group"><label for="edit-role" data-t="admin_col_role">Rôle</label><select id="edit-role" name="role"></select></div>
+              <div class="form-group"><label for="edit-first" data-t="auth_prenom">Prénom</label><input id="edit-first" name="prenom" maxlength="80"></div>
+              <div class="form-group"><label for="edit-last" data-t="auth_nom">Nom</label><input id="edit-last" name="nom" maxlength="80"></div>
+              <div class="form-group"><label for="edit-email" data-t="admin_col_email">Email</label><input id="edit-email" name="email" type="email" maxlength="254"></div>
+              <div class="form-group"><label for="edit-phone" data-t="auth_telephone">Téléphone</label><input id="edit-phone" name="telephone" type="tel" maxlength="32"></div>
+              <div class="form-group full" id="edit-owner-group" hidden><label for="edit-owner">Médecin référent</label><select id="edit-owner" name="team_owner_id"></select></div>
+              <div class="form-group full" id="edit-site-group" hidden><label for="edit-site" data-t="auth_etablissement">Établissement</label><input id="edit-site" name="establishment" maxlength="160"></div>
+            </div>
+            <p>La modification déconnectera ce compte de tous les appareils.</p>
+            <p id="edit-role-note" hidden>Le changement de rôle retire les habilitations et les accès aux centres. Vérifiez les nouveaux droits après enregistrement.</p>
+            <p id="edit-error" role="alert"></p>
+            <div class="edit-actions">
+              <button type="button" class="btn btn-outline" id="edit-cancel">Annuler</button>
+              <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+          </form>
+        </dialog>
         <form id="subscription-quote" hidden class="calendar-stack">
           <h3>Devis d’abonnement professionnel</h3>
           <strong id="quote-account" data-no-i18n></strong>

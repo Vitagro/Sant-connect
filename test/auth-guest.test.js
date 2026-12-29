@@ -74,6 +74,11 @@ test('sign-up creates a linked account, acts on database errors and denies anony
     let text = '';
     for await (const chunk of req) text += chunk;
     const record = JSON.parse(text || '{}');
+    if (table === 'admin_edit_account' && req.method === 'POST') {
+      assert.equal(record.p_actor, user.id);
+      assert.deepEqual(record.p_data, {nom:'Exemple',role:'patient',version:0});
+      return res.end(JSON.stringify('saved'));
+    }
     if (table === 'admin_remove_account' && req.method === 'POST') {
       assert.equal(record.p_actor, user.id);
       assert.equal(record.p_target, 'd0213c0f-2ffa-4551-b114-8b0698121234');
@@ -233,6 +238,10 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   assert.ok((await patientMenu.json()).questions.some(question => question.id === 'patient-sleep'));
   assert.equal((await fetch(base + '/api/evidence?topic=diabetes&mode=standard', { headers: patientHeaders })).status, 400);
   const adminHeaders = sessionHeaders('super_admin');
+  const edit = (headers, data) => fetch(base + '/api/admin/users/' + user.id, {
+    method:'PUT', headers:{...headers, 'Content-Type':'application/json'}, body:JSON.stringify(data),
+  });
+  assert.equal((await edit(patientHeaders,{role:'patient'})).status,403);
   const removal = (headers, target = user.id) => fetch(base + '/api/admin/users/' + target, {
     method: 'DELETE', headers: { ...headers, 'Content-Type': 'application/json' },
     body: JSON.stringify({ username: 'test-account' }),
@@ -240,6 +249,8 @@ test('sign-up creates a linked account, acts on database errors and denies anony
   assert.equal((await removal(patientHeaders)).status, 403);
   assert.equal((await fetch(base + '/api/admin/users', { headers: adminHeaders })).status, 401);
   currentRole = 'super_admin';
+  assert.equal((await edit(adminHeaders,{role:'patient',password_hash:'bad'})).status,400);
+  assert.equal((await edit(adminHeaders,{role:'patient',nom:'Exemple',version:0})).status,200);
   assert.equal((await removal(adminHeaders)).status, 403);
   assert.equal((await removal(adminHeaders, 'd0213c0f-2ffa-4551-b114-8b0698121234')).status, 204);
   assert.equal((await fetch(base + '/api/admin/users', { headers: adminHeaders })).status, 200);
